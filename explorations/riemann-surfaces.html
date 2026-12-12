@@ -1,0 +1,667 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark"><title>Riemann Surface Explorer v1.6.1 · Double-Pole Refinement</title>
+<style>:root{color-scheme:dark;background:#101921;color:#e2ebef;font:14px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;}*{box-sizing:border-box}
+body{margin:0;padding:clamp(7px,2vw,22px);min-height:100svh}main{max-width:1100px;margin:auto}
+#error{display:none;color:#ffcccc;background:#4a2830;border-radius:8px;padding:12px;margin-top:10px}</style></head>
+<body><main><div id="app"></div><div id="error" role="alert"></div></main>
+<script type="module">
+let THREE;
+try{THREE=await import('https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js');}
+catch(e){try{THREE=await import('https://unpkg.com/three@0.180.0/build/three.module.js');}
+catch(e2){const el=document.getElementById('error');el.style.display='block';
+el.textContent='Could not load Three.js. Connect to the internet and reload the file.';throw e2;}}
+// Riemann Surface Explorer v1.6.1 — adaptive double-pole tessellation.
+// Shared implementation; keep the meshes and shader math identical between deliverables.
+function createRiemannExploration(THREE) {
+  const TAU = 2 * Math.PI;
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const specs = {
+    square: {
+      rMin: .0003, rMax: 1.55, scale: .72, camera: 7.3,
+      tMin: 0, tMax: TAU, radiusSteps: 88, angleSteps: 152,
+      raw: (r,t) => [r*r*Math.cos(2*t),r*r*Math.sin(2*t)],
+      description: 'Single-valued · two saddle surfaces'
+    },
+    sqrt: {
+      rMin: .0003, rMax: 2.15, scale: 1.27, camera: 7.9,
+      tMin: 0, tMax: 2*TAU, radiusSteps: 98, angleSteps: 240,
+      raw: (r,t) => [Math.sqrt(r)*Math.cos(t/2),Math.sqrt(r)*Math.sin(t/2)],
+      description: 'Two sheets joined at a branch point'
+    },
+    log: {
+      rMin: .0030, rMax: 2.25, scale: .66, camera: 8.3,
+      tMin: -TAU, tMax: 2*TAU, radiusSteps: 122, angleSteps: 276,
+      raw: (r,t) => [Math.log(r),t],
+      description: 'Infinite branching · a logarithmic funnel and helicoid'
+    },
+    reciprocal: {
+      rMin: .008, rMax: 2.3, scale: .96, camera: 9.0,
+      tMin: 0, tMax: TAU, radiusSteps: 130, angleSteps: 176,
+      raw: (r,t) => [Math.cos(t)/r,-Math.sin(t)/r],
+      description: 'Simple pole · both components diverge near the origin'
+    },
+    reciprocalSquare: {
+      // The r^(-2) pole produces angularly narrow visible corridors near r=0.
+      // Use a small, still-excluded inner disk and extra radial/angle resolution.
+      rMin: .004, rMax: 2.30, scale: .96, camera: 9.0,
+      tMin: 0, tMax: TAU, radiusSteps: 192, angleSteps: 384,
+      raw: (r,t) => [Math.cos(2*t)/(r*r),-Math.sin(2*t)/(r*r)],
+      description: 'Double pole · four alternating lobes near the origin'
+    },
+    cbrt: {
+      rMin: .0003, rMax: 2.15, scale: 1.28, camera: 8.3,
+      tMin: 0, tMax: 3*TAU, radiusSteps: 100, angleSteps: 336,
+      raw: (r,t) => [Math.cbrt(r)*Math.cos(t/3),Math.cbrt(r)*Math.sin(t/3)],
+      description: 'Three sheets · a full return takes three revolutions'
+    },
+    sqrtOneMinus: {
+      rMin: 0, rMax: 2.30, scale: .95, camera: 8.9,
+      // Elliptic coordinates z=cos(q), f(z)=sin(q) with complex q.
+      // This globally parameterizes the two-sheeted algebraic curve
+      // f(z)^2=1-z^2, and its z-domain has an EXACT circular boundary.
+      radiusSteps: 112, angleSteps: 280,
+      description: 'Two branch points at z=−1 and z=+1 · two joined sheets'
+    },
+    arcsin: {
+      rMin: 0, rMax: 2.30, scale: .76, camera: 8.95,
+      // z=sin(q), f(z)=q. A finite interval in Re(q) shows several
+      // continuously connected branches without a principal cut.
+      // |z|² = sin²(Re(q)) + sinh²(Im(q)) gives an exact disk edge.
+      radiusSteps: 120, angleSteps: 360,
+      description: 'Inverse sine · branch points at z=−1 and z=+1 · infinitely many sheets'
+    }
+  };
+
+  const host=document.createElement('div');
+  host.style.width='100%';host.style.maxWidth='1100px';
+  const root=host.attachShadow({mode:'open'});
+  root.innerHTML=`
+<style>
+:host { display:block; }
+* { box-sizing:border-box; }
+.wrap {container-type:inline-size;background:#18232c;color:#e5ebef;border:1px solid #3b4c59;
+  border-radius:13px;padding:10px;font:14px/1.4 system-ui,-apple-system,Segoe UI,sans-serif;overflow:hidden;}
+.controls {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:9px;}
+.actions {display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+select,button,input {font:inherit;}
+select,button {background:#273642;color:#edf3f7;border:1px solid #51616d;border-radius:7px;
+  padding:6px 9px;min-height:35px;}
+select {min-width:107px;max-width:174px;}button {cursor:pointer;white-space:nowrap;}
+button:hover,select:hover {background:#354752;}
+button:focus-visible,select:focus-visible,summary:focus-visible,input:focus-visible {outline:2px solid #c3aa7b;outline-offset:2px;}
+button[aria-pressed="true"] {background:#41545e;border-color:#a8bdc6;}
+button[hidden] {display:none!important;}
+.views {display:grid;grid-template-columns:minmax(0,1fr);gap:8px;}
+.panel {position:relative;aspect-ratio:1.36;overflow:hidden;background:#25333c;border:1px solid #40535f;
+  border-radius:10px;touch-action:none;cursor:grab;}
+.panel:active {cursor:grabbing;}
+.panel canvas {width:100%;height:100%;display:block;}
+.panelTitle {position:absolute;left:10px;top:8px;color:#eaf1f3;font-size:13px;font-weight:620;
+  text-shadow:0 1px 4px #14252a;pointer-events:none;z-index:1;}
+.bottom {display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px 2px 2px;
+  color:#9cb0bc;font-size:11px;}
+details {margin-top:5px;border-top:1px solid #344653;padding:6px 2px 0;color:#a9bbc6;}
+summary {cursor:pointer;user-select:none;width:fit-content;font-size:11px;}
+.lab {display:flex;gap:10px 14px;align-items:end;flex-wrap:wrap;padding:10px 2px 4px;}
+.control {display:grid;gap:4px;min-width:0;}.control label {font-size:11px;color:#adbfca;}
+@container (min-width:760px) {.views {grid-template-columns:repeat(2,minmax(0,1fr));}.panel {aspect-ratio:1.25;}}
+@media(max-width:420px) {.wrap {padding:8px;}select,button {padding:6px 8px;min-height:34px;}.panel {aspect-ratio:1.18;}.bottom .description {display:none;}}
+</style>
+<section class="wrap">
+ <div class="controls">
+  <div class="actions"><select id="function" aria-label="Function">
+   <option value="square">z²</option><option value="sqrt" selected>√z</option>
+   <option value="log">log z</option><option value="reciprocal">1/z</option>
+   <option value="reciprocalSquare">1/z²</option>
+   <option value="cbrt">∛z</option><option value="sqrtOneMinus">√(1−z²)</option>
+   <option value="arcsin">arcsin z</option>
+  </select></div>
+  <div class="actions"><button id="principal" aria-pressed="false" title="Toggle the principal branch (otherwise show the continued surface)" hidden>Principal</button>
+  <button id="axes" aria-pressed="true" title="Show or hide positive axes and domain disk">Axes</button></div>
+ </div>
+ <div class="views">
+  <div class="panel" id="realPanel"><div class="panelTitle">Real · u(x, y)</div></div>
+  <div class="panel" id="imagPanel"><div class="panelTitle">Imaginary · v(x, y)</div></div>
+ </div>
+ <div class="bottom"><span class="description" id="description"></span><span>Drag to orbit · scroll or pinch to zoom</span></div>
+ <details id="diagnostics"><summary>Surface diagnostics</summary>
+  <div class="lab">
+   <div class="control"><label for="finish">Surface finish</label><select id="finish">
+    <option value="matte" selected>Soft matte</option><option value="satin">Satin highlight</option>
+    <option value="contours">Height contours</option><option value="grid">Domain lattice</option>
+   </select></div>
+   <div class="control"><label for="palette">Color palette</label><select id="palette">
+    <option value="mineral" selected>Mineral blue</option><option value="pearl">Warm pearl</option>
+    <option value="sage">Muted sage</option>
+   </select></div>
+   <div class="control"><label for="sky">Background</label><select id="sky">
+    <option value="drum">Drum charcoal</option><option value="quiet">Quiet slate</option>
+    <option value="clouds">Gamma clouds</option><option value="deepdrum" selected>Deep charcoal</option>
+    <option value="night">Midnight slate</option><option value="duskclouds">Dusk clouds</option>
+   </select></div>
+  </div>
+ </details>
+</section>`;
+  const $=id=>root.getElementById(id);
+  const panels=[$('realPanel'),$('imagPanel')];
+  const state={function:'sqrt',principal:false,axes:true,finish:'matte',palette:'mineral',sky:'deepdrum',
+    azimuth:-1.1,elevation:.49,zoom:1,disposed:false};
+  const isMultivalued=key=>key==='sqrt'||key==='cbrt'||key==='log'||
+    key==='sqrtOneMinus'||key==='arcsin';
+
+  // The shader owns both body shading and continuation fades. The same mesh
+  // is rendered in TWO complementary passes: a fully opaque, depth-writing
+  // core and (only for functions with fades) a transparent, non-depth-writing
+  // fringe. No adjustable whole-surface transparency or blending of the core.
+  // The fade reaches zero BEFORE the geometry cap to conceal truncation.
+  const vertexShader=`
+    attribute float aTheta;
+    attribute float aFade;
+    varying vec3 vPos;
+    varying vec3 vNormal;
+    varying vec3 vViewDir;
+    varying float vTheta;
+    varying float vFade;
+    void main(){
+      vPos=position;
+      vTheta=aTheta;
+      vFade=aFade;
+      vec4 p=modelViewMatrix*vec4(position,1.0);
+      vViewDir=-p.xyz;
+      vNormal=normalize(normalMatrix*normal);
+      gl_Position=projectionMatrix*p;
+    }
+  `;
+  const fragmentShader=`
+    uniform int uFunction;
+    uniform int uView;
+    uniform int uFinish;
+    uniform int uFadePass;
+    uniform float uScale;
+    uniform vec3 uDark;
+    uniform vec3 uLight;
+    varying vec3 vPos;
+    varying vec3 vNormal;
+    varying vec3 vViewDir;
+    varying float vTheta;
+    varying float vFade;
+    float smoothTransition(float a,float b,float x){float k=clamp((x-a)/(b-a),0.0,1.0);return k*k*(3.0-2.0*k);}
+    float contour(vec2 position, float period){
+      vec2 p=position/period;
+      vec2 d=abs(fract(p+0.5)-0.5);
+      vec2 w=max(fwidth(p),vec2(0.007));
+      vec2 s=1.0-smoothstep(vec2(0.0),w*1.2,d);
+      return max(s.x,s.y);
+    }
+    float heightLine(float h,float period){
+      float p=h/period;
+      float d=abs(fract(p+0.5)-0.5);
+      float w=max(fwidth(p),0.007);
+      return 1.0-smoothstep(0.0,w*1.25,d);
+    }
+    void main(){
+      vec3 n=normalize(vNormal);
+      if(!gl_FrontFacing)n=-n; // correct physical back-face normal, not a color tint
+      vec3 V=normalize(vViewDir);
+      vec3 key=normalize(vec3(-0.47,0.66,0.65));
+      vec3 fill=normalize(vec3(0.68,-0.36,0.55));
+      float k=max(dot(n,key),0.0);
+      float f=max(dot(n,fill),0.0);
+      float lambert=0.57+0.35*k+0.12*f;
+      float heightFactor=smoothTransition(-2.8,2.8,vPos.z);
+      vec3 base=mix(uDark,uLight,heightFactor);
+      // Gentle pearlescent edge cues help distinguish overlapping folds.
+      float rim=pow(1.0-abs(dot(n,V)),2.4);
+      vec3 H=normalize(key+V);
+      float shine=pow(max(dot(n,H),0.0),uFinish==1?36.0:20.0);
+      float specStrength=uFinish==1?0.23:0.055;
+      float rimStrength=uFinish==1?0.24:0.15;
+      vec3 c=base*lambert + vec3(0.82,0.87,0.88)*(shine*specStrength+rim*rimStrength);
+      if(uFinish==2){
+        float line=heightLine(vPos.z,0.3666666667);
+        c*=1.0-0.25*line;
+      }
+      if(uFinish==3){
+        float line=contour(vPos.xy,0.3916666667);
+        c*=1.0-0.21*line;
+      }
+      float fade=1.0;
+      if(uFunction==3 || uFunction==7){
+        // Pole fades depend on the uncapped analytic value, not plotted height.
+        // For 1/z: Re=z.x/|z|^2, Im=-z.y/|z|^2.
+        // For 1/z^2: Re=(x^2-y^2)/|z|^4, Im=-2*x*y/|z|^4.
+        float r2=max(dot(vPos.xy,vPos.xy),0.00000001);
+        float h=(uFunction==3)
+          ?uScale*(uView==0?vPos.x:-vPos.y)/r2
+          :uScale*(uView==0?(vPos.x*vPos.x-vPos.y*vPos.y):(-2.0*vPos.x*vPos.y))/(r2*r2);
+        fade=1.0-smoothTransition(2.32,4.04,abs(h));
+      } else if(uFunction==2){
+        if(uView==0){
+          float r=max(length(vPos.xy),0.000001);
+          float h=uScale*log(r);
+          // log|z| drops toward -infinity as r approaches the origin.
+          fade=1.0-smoothTransition(1.97,3.55,abs(h));
+        } else {
+          // The unwrapped argument drives a continuous fade across all
+          // turn boundaries: no discontinuity at theta=0 or theta=2pi.
+          float h=uScale*vTheta;
+          fade=1.0-smoothTransition(2.05,4.85,abs(h));
+          // Also dissolve the ends of the *sampled* angular interval.
+          fade*=smoothTransition(-6.2831853,-5.15,vTheta);
+          fade*=1.0-smoothTransition(11.43,12.5663706,vTheta);
+        }
+      } else if(uFunction==6){
+        // Inverse sine is continued through both branch points.
+        // Dissolve only the artificial ends of the finite real-sheet
+        // sample. Never fade the true circular domain boundary.
+        fade=vFade;
+      }
+      // Two complementary passes: the opaque core gives correct depth
+      // sorting even where sheets overlap. Only the singularity/continuation
+      // fringe uses alpha blending. For z^2/sqrt(z), fade is identically 1.
+      if(uFadePass==0){
+        if(fade<0.995) discard;
+        gl_FragColor=vec4(c,1.0);
+      } else {
+        if(fade>=0.995 || fade<0.004) discard;
+        gl_FragColor=vec4(c,fade);
+      }
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+    }
+  `;
+
+  const skyVertex=`varying vec3 vDir;void main(){vDir=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`;
+  const skyFragment=`
+    uniform float uMode;uniform vec2 uSize;varying vec3 vDir;
+    float hash(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}
+    float noise3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);
+      float a=hash(i),b=hash(i+vec3(1.,0.,0.)),c=hash(i+vec3(0.,1.,0.)),d=hash(i+vec3(1.,1.,0.));
+      float e=hash(i+vec3(0.,0.,1.)),f1=hash(i+vec3(1.,0.,1.)),g=hash(i+vec3(0.,1.,1.)),h=hash(i+vec3(1.,1.,1.));
+      return mix(mix(mix(a,b,f.x),mix(c,d,f.x),f.y),mix(mix(e,f1,f.x),mix(g,h,f.x),f.y),f.z);}
+    float fbm(vec3 p){float r=0.,a=.53;for(int j=0;j<4;j++){r+=a*noise3(p);p*=2.06;a*=.49;}return r;}
+    void main(){
+      vec2 q=(gl_FragCoord.xy-.5*uSize)/max(uSize.x,uSize.y);
+      float d=length(q);vec3 dir=normalize(vDir);vec3 col;
+      if(uMode<.5){
+        // Original drum: lighter near the center, charcoal at the rim.
+        col=mix(vec3(.078,.083,.092),vec3(.18,.191,.204),1.0-smoothstep(0.0,.68,d));
+      } else if(uMode<1.5){
+        float n=fbm(dir*3.1);
+        col=mix(vec3(.097,.145,.18),vec3(.165,.215,.245),.4+.19*dir.z+.1*n);
+        col+=(n-.5)*.018;col-=d*.035;
+      } else if(uMode<2.5){
+        float n=fbm(dir*4.6+vec3(2.,.3,-.8));float clouds=smoothstep(.42,.76,n);
+        col=vec3(.105,.14,.17)+clouds*vec3(.09,.10,.105)+.03*dir.z;col-=d*.028;
+      } else if(uMode<3.5){
+        // Dark alternative to drum: deep charcoal at edge, muted central glow.
+        col=mix(vec3(.028,.034,.042),vec3(.105,.117,.130),1.0-smoothstep(0.02,.72,d));
+      } else if(uMode<4.5){
+        // Dark bluish slate with subtle horizon variation (no dominant clouds).
+        float n=fbm(dir*2.7+vec3(1.2,0.3,0.6));
+        float glow=1.0-smoothstep(0.0,.76,d);
+        col=mix(vec3(.037,.056,.071),vec3(.095,.123,.143),glow*.85);
+        col+=(n-.5)*.012+vec3(.008,.012,.014)*dir.z;
+      } else {
+        // Low-light gamma-like clouds, deeper than the original Gamma sky.
+        float n=fbm(dir*4.2+vec3(2.,.3,-.8));
+        float clouds=smoothstep(.40,.76,n);
+        col=vec3(.043,.061,.077)+clouds*vec3(.066,.072,.080);
+        col+=.017*dir.z;col-=d*.018;
+      }
+      gl_FragColor=vec4(col,1.0);
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+    }`;
+
+  const renderers=[], scenes=[], cameras=[], surfaces=[null,null], guideGroups=[], materials=[];
+  const palettes={
+    mineral:['#718eaa','#a5c5d4'],
+    pearl:['#9b8e85','#ddd2bf'],
+    sage:['#758f8b','#bbcec1']
+  };
+  const modeIndex={square:0,sqrt:1,log:2,reciprocal:3,cbrt:4,sqrtOneMinus:5,arcsin:6,reciprocalSquare:7};
+  const finishIndex={matte:0,satin:1,contours:2,grid:3};
+  function makeMaterial(view,fadePass){
+    const m=new THREE.ShaderMaterial({
+      uniforms:{uFunction:{value:1},uView:{value:view},uFinish:{value:0},
+        uFadePass:{value:fadePass?1:0},uScale:{value:1},
+        uDark:{value:new THREE.Color(palettes.mineral[0])},
+        uLight:{value:new THREE.Color(palettes.mineral[1])}},
+      vertexShader,fragmentShader,side:THREE.DoubleSide,
+      transparent:fadePass,depthTest:true,depthWrite:!fadePass,
+      extensions:{derivatives:true}
+    });
+    return m;
+  }
+  function makeStroke(points,color,alpha){
+    return new THREE.Line(new THREE.BufferGeometry().setFromPoints(points),
+      new THREE.LineBasicMaterial({color,transparent:true,opacity:alpha,depthWrite:false}));
+  }
+  function labelSprite(text,point){
+    const canvas=document.createElement('canvas');canvas.width=128;canvas.height=80;
+    const cx=canvas.getContext('2d');cx.clearRect(0,0,128,80);
+    cx.font='bold 57px Georgia, serif';cx.fillStyle='rgba(234,241,244,0.95)';
+    cx.textAlign='center';cx.textBaseline='middle';cx.fillText(text,64,42);
+    const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;
+    const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false,depthWrite:false}));
+    sp.position.copy(point);sp.scale.set(.53,.34,1);sp.renderOrder=12;
+    return sp;
+  }
+  function disposeObject(obj){
+    if(!obj)return;
+    obj.traverse(node=>{
+      if(node.geometry)node.geometry.dispose();
+      if(node.material){const ms=Array.isArray(node.material)?node.material:[node.material];
+        for(const m of ms){m.map?.dispose();m.dispose();}}
+    });
+  }
+  for(let view=0;view<2;view++){
+    const r=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'default'});
+    r.setPixelRatio(Math.min(window.devicePixelRatio||1,1.8));
+    r.outputColorSpace=THREE.SRGBColorSpace;
+    r.toneMapping=THREE.ACESFilmicToneMapping;
+    r.toneMappingExposure=1.18;
+    r.setClearColor(0x202a34,1);
+    panels[view].prepend(r.domElement);
+    renderers.push(r);
+    const scene=new THREE.Scene();
+    const camera=new THREE.PerspectiveCamera(38,1,.025,240);
+    camera.up.set(0,0,1);
+    const sky=new THREE.Mesh(new THREE.SphereGeometry(110,32,16),
+      new THREE.ShaderMaterial({uniforms:{uMode:{value:0},uSize:{value:new THREE.Vector2(400,400)}},
+        vertexShader:skyVertex,fragmentShader:skyFragment,side:THREE.BackSide,
+        depthWrite:false,depthTest:false}));
+    sky.renderOrder=-1000;scene.add(sky);
+    const guides=new THREE.Group();scene.add(guides);
+    guideGroups.push(guides);
+    materials.push({opaque:makeMaterial(view,false),fade:makeMaterial(view,true)});
+    scenes.push({scene,sky});cameras.push(camera);
+  }
+
+  function surfaceHeight(spec,view,r,t){
+    const w=spec.raw(r,t);
+    const raw=spec.scale*w[view];
+    if(spec===specs.reciprocal||spec===specs.reciprocalSquare)return clamp(raw,-4.65,4.65);
+    // Real logarithm is finite for sampled r>0; the helicoid continues
+    // outside the camera frame without any global autoscale.
+    return raw;
+  }
+  // Parameterized meshes store an explicit visibility envelope as aFade.
+  // The inverse-sine parameterization is a single connected mesh.
+  // Fading functions use an opaque core plus a translucent fringe.
+  function geometryFromParam(nA,nB,periodicA,sample){
+    const cols=periodicA?nA:nA+1;
+    const count=(nB+1)*cols;
+    const pos=new Float32Array(count*3),theta=new Float32Array(count),fade=new Float32Array(count);
+    const indices=[];let p=0,k=0;
+    for(let j=0;j<=nB;j++){
+      for(let i=0;i<cols;i++){
+        const [x,y,z,t,a]=sample(i/nA,j/nB);
+        pos[p++]=x;pos[p++]=y;pos[p++]=z;
+        theta[k]=t||0;fade[k++]=a===undefined?1:a;
+      }
+    }
+    for(let j=0;j<nB;j++)for(let i=0;i<nA;i++){
+      const next=periodicA?(i+1)%cols:i+1;
+      const a=j*cols+i,b=(j+1)*cols+i,c=j*cols+next,d=(j+1)*cols+next;
+      indices.push(a,b,c,b,d,c);
+    }
+    const geometry=new THREE.BufferGeometry();
+    geometry.setAttribute('position',new THREE.BufferAttribute(pos,3));
+    geometry.setAttribute('aTheta',new THREE.BufferAttribute(theta,1));
+    geometry.setAttribute('aFade',new THREE.BufferAttribute(fade,1));
+    geometry.setIndex(indices);geometry.computeVertexNormals();
+    return geometry;
+  }
+  // For the double pole, the visible finite-height part narrows toward
+  // cos(2θ)=0 in Re and sin(2θ)=0 in Im. Uniform angular samples miss
+  // these corridors as their half-width shrinks like O(r²).
+  //
+  // Allocate angular samples around each zero ray (four rays per view).
+  // The near-pole cubic-like warp resolves the thin corridors; it
+  // continuously returns to uniform sampling at larger radii, where
+  // the rest of the surface and its circular boundary need resolution.
+  // Different offsets for Re and Im are intentional; they are two
+  // independent graphs of the same analytic function.
+  function doublePoleAngle(a,r,view){
+    const section=Math.min(3,Math.floor(a*4));
+    const t=a*4-section;
+    const nearPole=1-smooth01((r-.09)/.56);
+    const power=1+2.35*nearPole;
+    const left=Math.pow(t,power),right=Math.pow(1-t,power);
+    const warped=left/(left+right);
+    const zeroRay=view===0?Math.PI/4:0;
+    return zeroRay+(section+warped)*Math.PI/2;
+  }
+  function makeSurface(key,view){
+    const spec=specs[key],group=new THREE.Group();
+    const needsFade=key==='log'||key==='reciprocal'||key==='reciprocalSquare'||key==='arcsin';
+    const geometries=[];
+    function addPatch(geom){
+      geometries.push(geom);
+      const solid=new THREE.Mesh(geom,materials[view].opaque);
+      solid.frustumCulled=false;
+      group.add(solid);
+      if(needsFade){
+        const fringe=new THREE.Mesh(geom,materials[view].fade);
+        fringe.frustumCulled=false;
+        group.add(fringe);
+      }
+    }
+    if(key==='sqrtOneMinus'){
+      // z=cos(q), w=sin(q): full two-sheeted surface uses u in [-pi,pi),
+      // with a welded periodic seam. The principal sqrt(1-z^2) is the
+      // single sheet with u in [0,pi], since Re(sin(q))>=0 there.
+      // Its two u-edges map to the cuts (-inf,-1] and [1,inf), sharply.
+      // |z|^2 = cos^2(u)+sinh^2(v), so every v-limit is exactly circular.
+      const principal=state.principal;
+      addPatch(geometryFromParam(spec.angleSteps,spec.radiusSteps,!principal,(a,b)=>{
+        const u=principal?Math.PI*a:-Math.PI+TAU*a;
+        const vmax=Math.asinh(Math.sqrt(spec.rMax**2-Math.cos(u)**2));
+        const v=(2*b-1)*vmax;
+        const x=Math.cos(u)*Math.cosh(v),y=-Math.sin(u)*Math.sinh(v);
+        const wr=Math.sin(u)*Math.cosh(v),wi=Math.cos(u)*Math.sinh(v);
+        return [x,y,spec.scale*(view===0?wr:wi),u,1];
+      }));
+    }else if(key==='arcsin'){
+      // Analytic continuation of inverse sine, parametrized by w=q:
+      //   z = sin(q), f(z) = q, q=u+iv.
+      //   Re(z)=sin(u)cosh(v), Im(z)=cos(u)sinh(v).
+      // Its inverse has branch points at z=+1 and z=-1 and infinitely
+      // many branches. The parameterization is smooth at both points.
+      // Restrict the domain to the exact circular disk |z|<=R:
+      //   |sin(q)|²=sin²(u)+sinh²(v)
+      //   |v| <= asinh(sqrt(R² - sin²(u))).
+      // Principal arcsin has -pi/2<=Re(w)<=pi/2; the two u-edges
+      // project to sharp cuts at x<=-1 and x>=1. The full surface
+      // retains the earlier continuation and its artificial-end fade.
+      // Im(w) of the full surface repeats every 2pi in Re(w), so
+      // only the full imaginary projection is periodically welded.
+      const principal=state.principal;
+      const uMin=principal?-.5*Math.PI:(view===0?-1.5*Math.PI:-.5*Math.PI);
+      const uMax=principal? .5*Math.PI: 1.5*Math.PI;
+      const periodic=!principal && view===1;
+      const nU=principal?240:(view===0?spec.angleSteps:240);
+      addPatch(geometryFromParam(nU,spec.radiusSteps,periodic,(a,b)=>{
+        const u=uMin+(uMax-uMin)*a;
+        const vmax=Math.asinh(Math.sqrt(Math.max(0,
+          spec.rMax*spec.rMax-Math.sin(u)**2)));
+        const v=(2*b-1)*vmax;
+        const x=Math.sin(u)*Math.cosh(v);
+        const y=Math.cos(u)*Math.sinh(v);
+        const endFade=(!principal && view===0)
+          ?smooth01((u-uMin)/(.33*Math.PI))*smooth01((uMax-u)/(.33*Math.PI)) : 1;
+        return [x,y,spec.scale*(view===0?u:v),u,endFade];
+      }));
+    }else{
+      // Principal sqrt, cbrt and log use theta in [-pi,pi]. We do
+      // not weld the two angular endpoints, so the negative real axis
+      // forms a true branch cut with two distinct surface edges.
+      // For the log real part, sheets coincide: a welded 2pi disk is
+      // mathematically equivalent, and avoids a false normal seam.
+      const principal=state.principal && isMultivalued(key);
+      const logReal=key==='log'&&view===0;
+      const tMin=logReal?0:(principal?-Math.PI:spec.tMin);
+      const tMax=logReal?TAU:(principal? Math.PI:spec.tMax);
+      const periodic=logReal||key==='square'||key==='reciprocal'||key==='reciprocalSquare'||
+        (!principal&&(key==='sqrt'||key==='cbrt'));
+      const nR=spec.radiusSteps,nT=logReal?132:spec.angleSteps;
+      addPatch(geometryFromParam(nT,nR,periodic,(a,b)=>{
+        const radial=(key==='reciprocal'||key==='reciprocalSquare'||key==='log')?Math.pow(b,1.72):b;
+        const r=spec.rMin+(spec.rMax-spec.rMin)*radial;
+        const t=key==='reciprocalSquare'?doublePoleAngle(a,r,view):tMin+(tMax-tMin)*a;
+        return [r*Math.cos(t),r*Math.sin(t),surfaceHeight(spec,view,r,t),t,1];
+      }));
+    }
+    group.userData.geometries=geometries;
+    return group;
+  }
+  function smooth01(x){
+    const f=clamp(x,0,1);return f*f*(3-2*f);
+  }
+  function rebuildGuides(){
+    const spec=specs[state.function];const bound=spec.rMax;
+    for(let i=0;i<2;i++){
+      const group=guideGroups[i];
+      while(group.children.length){const child=group.children[0];group.remove(child);disposeObject(child);}
+      const ext=1.10*bound,vertical=2.5;
+      group.add(makeStroke([new THREE.Vector3(0,0,0),new THREE.Vector3(ext,0,0)],0xb4c3cd,.44));
+      group.add(makeStroke([new THREE.Vector3(0,0,0),new THREE.Vector3(0,ext,0)],0xb4c3cd,.44));
+      group.add(makeStroke([new THREE.Vector3(0,0,0),new THREE.Vector3(0,0,vertical)],0xb4c3cd,.46));
+      const disk=new THREE.Mesh(new THREE.CircleGeometry(bound,96),
+        new THREE.MeshBasicMaterial({color:0xb0c1ca,transparent:true,opacity:.17,
+          side:THREE.DoubleSide,depthWrite:false,depthTest:true}));
+      disk.position.z=-.035;disk.renderOrder=-5;group.add(disk);
+      group.add(labelSprite('x',new THREE.Vector3(ext+.14,0,0)));
+      group.add(labelSprite('y',new THREE.Vector3(0,ext+.14,0)));
+      group.add(labelSprite(i===0?'u':'v',new THREE.Vector3(0,0,vertical+.21)));
+      group.visible=state.axes;
+    }
+  }
+  function updateMaterials(){
+    const [d,l]=palettes[state.palette];
+    for(let i=0;i<2;i++){
+      for(const m of [materials[i].opaque,materials[i].fade]){
+        const u=m.uniforms;
+        u.uFunction.value=modeIndex[state.function];u.uView.value=i;
+        u.uFinish.value=finishIndex[state.finish];
+        u.uScale.value=specs[state.function].scale;
+        u.uDark.value.set(d);u.uLight.value.set(l);
+      }
+    }
+  }
+  function updateSky(){
+    const skyModes={drum:0,quiet:1,clouds:2,deepdrum:3,night:4,duskclouds:5};
+    const mode=skyModes[state.sky]??0;
+    for(const s of scenes)s.sky.material.uniforms.uMode.value=mode;
+    render();
+  }
+  function updateCamera(){
+    const a=state.azimuth,e=state.elevation;
+    const d=specs[state.function].camera*state.zoom;
+    for(const camera of cameras){
+      camera.position.set(d*Math.cos(e)*Math.cos(a),d*Math.cos(e)*Math.sin(a),d*Math.sin(e));
+      camera.up.set(0,0,1);camera.lookAt(0,0,0);camera.updateProjectionMatrix();
+    }
+    render();
+  }
+  function render(){
+    if(state.disposed)return;
+    for(let i=0;i<2;i++)renderers[i].render(scenes[i].scene,cameras[i]);
+  }
+  function resize(){
+    if(state.disposed)return;
+    for(let i=0;i<2;i++){
+      const w=Math.max(2,panels[i].clientWidth),h=Math.max(2,panels[i].clientHeight);
+      renderers[i].setSize(w,h,false);
+      scenes[i].sky.material.uniforms.uSize.value.set(w*renderers[i].getPixelRatio(),h*renderers[i].getPixelRatio());
+      cameras[i].aspect=w/h;cameras[i].updateProjectionMatrix();
+    }
+    render();
+  }
+  function selectFunction(key,resetCamera=true){
+    state.function=key;
+    if(resetCamera){state.azimuth=-1.1;state.elevation=.49;state.zoom=1;}
+    $('principal').hidden=!isMultivalued(key);
+    $('principal').setAttribute('aria-pressed',String(state.principal));
+    for(let i=0;i<2;i++){
+      if(surfaces[i]){scenes[i].scene.remove(surfaces[i]);for(const g of surfaces[i].userData.geometries)g.dispose();}
+      const surf=makeSurface(key,i);
+      surfaces[i]=surf;scenes[i].scene.add(surf);
+    }
+    rebuildGuides();updateMaterials();updateCamera();
+    $('description').textContent=(state.principal && isMultivalued(key)?'Principal branch · ':'')+specs[key].description;
+  }
+  $('function').addEventListener('change',e=>selectFunction(e.target.value,true));
+  $('principal').addEventListener('click',()=>{
+    state.principal=!state.principal;
+    selectFunction(state.function,false); // toggle the sheet without moving the camera
+  });
+  $('axes').addEventListener('click',()=>{
+    state.axes=!state.axes;
+    for(const group of guideGroups)group.visible=state.axes;
+    $('axes').setAttribute('aria-pressed',String(state.axes));render();
+  });
+  $('finish').addEventListener('change',e=>{state.finish=e.target.value;updateMaterials();render();});
+  $('palette').addEventListener('change',e=>{state.palette=e.target.value;updateMaterials();render();});
+  $('sky').addEventListener('change',e=>{state.sky=e.target.value;updateSky();});
+
+  // No raycasting, tap-to-place marker, tracing, or animated continuation in
+  // this build: the only surface interactions are orbit and zoom.
+  for(let i=0;i<2;i++){
+    const panel=panels[i],active=new Map();let previousPinch=null;
+    const pinch=()=>{
+      const p=[...active.values()];return p.length<2?null:Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);
+    };
+    panel.addEventListener('pointerdown',e=>{
+      if(e.target!==panel&&e.target.tagName!=='CANVAS')return;
+      panel.setPointerCapture(e.pointerId);
+      active.set(e.pointerId,{x:e.clientX,y:e.clientY});
+      if(active.size===2)previousPinch=pinch();
+    });
+    panel.addEventListener('pointermove',e=>{
+      if(!active.has(e.pointerId))return;
+      const old=active.get(e.pointerId);
+      active.set(e.pointerId,{x:e.clientX,y:e.clientY});
+      if(active.size>=2){
+        const distance=pinch();
+        if(previousPinch&&distance){state.zoom=clamp(state.zoom*previousPinch/distance,.49,3.1);updateCamera();}
+        previousPinch=distance;
+      }else{
+        state.azimuth-=(e.clientX-old.x)*.008;
+        state.elevation=clamp(state.elevation+(e.clientY-old.y)*.007,-1.35,1.54);
+        updateCamera();
+      }
+    });
+    const end=e=>{active.delete(e.pointerId);if(active.size<2)previousPinch=null;};
+    panel.addEventListener('pointerup',end);panel.addEventListener('pointercancel',end);
+    panel.addEventListener('wheel',e=>{
+      e.preventDefault();state.zoom=clamp(state.zoom*Math.exp(e.deltaY*.0014),.49,3.1);updateCamera();
+    },{passive:false});
+  }
+  selectFunction('sqrt',true);updateSky();
+  const resizeObserver=new ResizeObserver(resize);
+  resizeObserver.observe(panels[0]);resizeObserver.observe(panels[1]);
+  const firstFrame=requestAnimationFrame(resize);
+  const detachObserver=new MutationObserver(()=>{
+    if(host.isConnected)host.__hasConnected=true;
+    else if(host.__hasConnected)dispose();
+  });
+  detachObserver.observe(document.documentElement,{childList:true,subtree:true});
+  function dispose(){
+    if(state.disposed)return;state.disposed=true;
+    resizeObserver.disconnect();detachObserver.disconnect();cancelAnimationFrame(firstFrame);
+    for(let i=0;i<2;i++){
+      for(const g of surfaces[i]?.userData.geometries||[])g.dispose();disposeObject(guideGroups[i]);
+      scenes[i].sky.geometry.dispose();scenes[i].sky.material.dispose();
+      materials[i].opaque.dispose();materials[i].fade.dispose();renderers[i].dispose();
+    }
+  }
+  host.dispose=dispose;
+  return host;
+}
+
+document.getElementById('app').appendChild(createRiemannExploration(THREE));
+</script></body></html>

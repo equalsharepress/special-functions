@@ -1,0 +1,565 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/><meta name="theme-color" content="#ffffff"/>
+<title>Harmonic twins — interactive exploration v2</title>
+<style>body{margin:0;padding:clamp(12px,3.3vw,35px);background:#fff;}</style>
+</head><body><script>
+const display = node => document.body.appendChild(node);
+{
+  // Harmonic twins v2 — Observable 2.0 cell (no external dependencies).
+  // Evaluating this cell displays a single self-contained, interactive figure.
+  const root = document.createElement('section');
+  root.className = 'ht-root';
+  root.innerHTML = `
+    <style>
+      .ht-root { --ink:#26394a; --muted:#758390; --blue:#387c9f; --copper:#b97859; --paper:#fafbf9; box-sizing:border-box; max-width:690px; margin:0 auto; color:var(--ink); font:14px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; -webkit-font-smoothing:antialiased; }
+      .ht-root * { box-sizing:border-box; }
+      .ht-root .ht-head { padding:0 0 14px; }
+      .ht-root h2 { margin:0 0 4px; font-size:clamp(22px,4vw,28px); font-weight:630; letter-spacing:-.045em; line-height:1.19; }
+      .ht-root .ht-intro { margin:0; font-size:13px; color:#6d7e8d; }
+      .ht-root .ht-controls { display:flex; align-items:center; gap:7px; margin:0 0 9px; flex-wrap:wrap; }
+      .ht-root .ht-function { appearance:none; border:1px solid #e4e8e7; background:#f8f9f8; color:#657482; border-radius:100px; padding:7px 14px; font:500 13px/1.15 inherit; font-family:inherit; font-size:13px; line-height:1.15; cursor:pointer; transition:background .18s, color .18s, border-color .18s; }
+      .ht-root .ht-function:hover { background:#edf1f2; }
+      .ht-root .ht-function[aria-pressed="true"] { color:#fff; border-color:#455f70; background:#455f70; }
+      .ht-root .ht-function:focus-visible { outline:2px solid #387c9f; outline-offset:3px; }
+      .ht-root .ht-formula { display:flex; min-height:25px; align-items:baseline; flex-wrap:wrap; justify-content:space-between; gap:4px 14px; margin:0 1px 8px; }
+      .ht-root .ht-expr { font-family:Georgia,"Times New Roman",serif; font-size:17px; font-style:italic; letter-spacing:.005em; color:#3c5060; }
+      .ht-root .ht-interpret { color:#89959d; font-size:11px; text-align:right; }
+      .ht-root .ht-plane { width:100%; aspect-ratio:1/1; position:relative; border-radius:5px; overflow:hidden; background:#fafbf9; }
+      .ht-root canvas { display:block; width:100%; height:100%; touch-action:none; user-select:none; -webkit-user-select:none; cursor:crosshair; outline-offset:2px; }
+      .ht-root .ht-corner { position:absolute; top:11px; left:13px; z-index:1; color:#97a3a8; font-size:11px; letter-spacing:.045em; pointer-events:none; }
+      .ht-root .ht-drag { position:absolute; right:11px; bottom:10px; padding:4px 7px; background:#fafbf9cc; color:#89959d; font-size:11px; line-height:1.25; pointer-events:none; border-radius:4px; }
+      .ht-root .ht-bottom { display:flex; align-items:baseline; justify-content:space-between; gap:8px 18px; flex-wrap:wrap; padding:13px 1px 0; }
+      .ht-root .ht-legend { display:flex; flex-wrap:wrap; gap:8px 20px; }
+      .ht-root .ht-label { display:inline-flex; align-items:center; gap:8px; color:#617180; font-size:12px; white-space:nowrap; }
+      .ht-root .ht-swatch { display:inline-block; width:20px; height:0; border-top:2.5px solid var(--copper); border-radius:2px; }
+      .ht-root .ht-label.ht-v .ht-swatch { border-color:var(--blue); }
+      .ht-root .ht-values { font:500 12px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace; color:#71808a; font-variant-numeric:tabular-nums; letter-spacing:-.03em; }
+      .ht-root .ht-values .ht-u { color:var(--copper); }
+      .ht-root .ht-values .ht-v { color:var(--blue); }
+      .ht-root .ht-conjugates { margin:12px 0 0; display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:10px; }
+      .ht-root .ht-conjugate { border:1px solid #e9edec; border-radius:6px; background:#fff; min-height:77px; padding:9px 11px 10px; display:flex; flex-direction:column; justify-content:center; gap:6px; }
+      .ht-root .ht-conjugate-label { display:flex; align-items:center; gap:8px; font-size:11px; color:#75848f; }
+      .ht-root .ht-conjugate-label .ht-swatch { width:17px; }
+      .ht-root .ht-equation { color:#344c5c; font:17px/1.3 Georgia,"Times New Roman",serif; white-space:nowrap; }
+      .ht-root .ht-equation math { font-size:17px; font-family:"Cambria Math","STIX Two Math","Latin Modern Math",serif; }
+      .ht-root .ht-definition { text-align:center; margin:6px 0 0; font-size:11px; color:#95a0a5; min-height:16px; }
+      .ht-root .ht-note { margin:9px 1px 0; color:#81909b; font-size:12px; line-height:1.55; min-height:2.8em; }
+      @media (max-width:500px) {
+        .ht-root .ht-head { padding-bottom:12px; }
+        .ht-root .ht-function { padding:7px 12px; }
+        .ht-root .ht-bottom { padding-top:11px; }
+        .ht-root .ht-note { font-size:11.5px; }
+        .ht-root .ht-drag { right:8px; bottom:7px; }
+        .ht-root .ht-conjugates { gap:7px; }
+        .ht-root .ht-conjugate { padding:8px; min-height:73px; }
+        .ht-root .ht-equation math { font-size:15px; }
+        .ht-root .ht-equation { font-size:15px; }
+      }
+      @media (max-width:360px) {
+        .ht-root .ht-conjugates { grid-template-columns:1fr; gap:5px; }
+        .ht-root .ht-conjugate { min-height:60px; }      }
+      @media (prefers-reduced-motion:reduce) { .ht-root .ht-function { transition:none; } }
+    </style>
+    <div class="ht-head">
+      <h2>Harmonic twins</h2>
+      <p class="ht-intro">Two families of curves, crossing at right angles.</p>
+    </div>
+    <div class="ht-controls" role="group" aria-label="Choose a complex function">
+      <button class="ht-function" type="button" data-fn="square" aria-pressed="true">z²</button>
+      <button class="ht-function" type="button" data-fn="inverse" aria-pressed="false">1/z</button>
+      <button class="ht-function" type="button" data-fn="log" aria-pressed="false">log z</button>
+      <button class="ht-function" type="button" data-fn="flow" aria-pressed="false">z + 1/z</button>
+      <button class="ht-function" type="button" data-fn="exp" aria-pressed="false">exp z</button>
+    </div>
+    <div class="ht-formula">
+      <span class="ht-expr">f(z) = z²</span>
+      <span class="ht-interpret">quadratic potential</span>
+    </div>
+    <div class="ht-plane">
+      <canvas tabindex="0" role="img" aria-label="Complex plane showing orthogonal equipotentials and streamlines. Tap or drag to move the selected point; arrow keys also move it."></canvas>
+      <span class="ht-corner">z = x + iy</span>
+      <span class="ht-drag">Drag anywhere to explore</span>
+    </div>
+    <div class="ht-bottom">
+      <div class="ht-legend">
+        <span class="ht-label ht-u"><i class="ht-swatch"></i> Equipotential · u constant</span>
+        <span class="ht-label ht-v"><i class="ht-swatch"></i> Streamline · v constant</span>
+      </div>
+      <span class="ht-values" aria-live="off"><span class="ht-u">u = 0.00</span><span> &nbsp; </span><span class="ht-v">v = 0.00</span></span>
+    </div>
+    <div class="ht-conjugates" aria-label="Harmonic conjugate functions">
+      <div class="ht-conjugate">
+        <div class="ht-conjugate-label"><i class="ht-swatch"></i>Equipotential function</div>
+        <div class="ht-equation ht-u-equation"></div>
+      </div>
+      <div class="ht-conjugate">
+        <div class="ht-conjugate-label"><i class="ht-swatch" style="border-color:var(--blue)"></i>Stream function</div>
+        <div class="ht-equation ht-v-equation"></div>
+      </div>
+    </div>
+    <p class="ht-definition"></p>
+    <p class="ht-note">Drag to trace one curve from each family.</p>
+  `;
+
+  const canvas = root.querySelector('canvas');
+  const ctx = canvas.getContext('2d');
+  const buttons = [...root.querySelectorAll('[data-fn]')];
+  const formula = root.querySelector('.ht-expr');
+  const interpretation = root.querySelector('.ht-interpret');
+  const values = root.querySelector('.ht-values');
+  const note = root.querySelector('.ht-note');
+  const hint = root.querySelector('.ht-drag');
+  const uEquation=root.querySelector('.ht-u-equation');
+  const vEquation=root.querySelector('.ht-v-equation');
+  const definition=root.querySelector('.ht-definition');
+  const TAU = 2 * Math.PI;
+  const colors = {u:'#b97859', v:'#387c9f'};
+  // Native MathML keeps the formulas crisp and scalable without an external library.
+  const mi=x=>`<mi>${x}</mi>`;
+  const mn=x=>`<mn>${x}</mn>`;
+  const mo=x=>`<mo>${x}</mo>`;
+  const row=(...xs)=>`<mrow>${xs.join('')}</mrow>`;
+  const sup=(a,b)=>`<msup>${a}${b}</msup>`;
+  const frac=(a,b)=>`<mfrac>${a}${b}</mfrac>`;
+  const apply=(name,arg)=>row(mi(name),mo('('),arg,mo(')'));
+  const x=mi('x'), y=mi('y'), z=mi('z');
+  const r2=row(sup(x,mn(2)),mo('+'),sup(y,mn(2)));
+  const eq=(name,rhs)=>`<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline">${row(apply(name,row(x,mo(','),y)),mo('='),rhs)}</math>`;
+  const maths={
+    square:{u:eq('u',row(sup(x,mn(2)),mo('−'),sup(y,mn(2)))),v:eq('v',row(mn(2),x,y)),rad:''},
+    inverse:{u:eq('u',frac(x,sup(mi('r'),mn(2)))),v:eq('v',row(mo('−'),frac(y,sup(mi('r'),mn(2))))),rad:'r² = x² + y²'},
+    log:{u:eq('u',row(mi('ln'),mo('⁡'),mi('r'))),v:eq('v',row(mi('arg'),mo('⁡'),z)),rad:'r = √(x² + y²)'},
+    flow:{u:eq('u',row(x,mo('('),mn(1),mo('+'),frac(mn(1),sup(mi('r'),mn(2))),mo(')'))),v:eq('v',row(y,mo('('),mn(1),mo('−'),frac(mn(1),sup(mi('r'),mn(2))),mo(')'))),rad:'r² = x² + y²'},
+    exp:{u:eq('u',row(sup(mi('e'),x),mi('cos'),mo('⁡'),y)),v:eq('v',row(sup(mi('e'),x),mi('sin'),mo('⁡'),y)),rad:''}
+  };
+  function showEquations(name){
+    uEquation.innerHTML=maths[name].u;
+    vEquation.innerHTML=maths[name].v;
+    definition.textContent=maths[name].rad;
+    definition.style.display=maths[name].rad?'':'none';
+  }
+  const models = {
+    square: {
+      view:2.25, start:[0.84,0.62],
+      expression:'f(z) = z²', interpretation:'quadratic potential',
+      note:'Both families form hyperbolas.',
+      levelsU:Array.from({length:13},(_,i)=>(i-6)*0.8),
+      levelsV:Array.from({length:13},(_,i)=>(i-6)*0.8)
+    },
+    inverse: {
+      view:2.65, start:[0.84,0.90],
+      expression:'f(z) = 1/z', interpretation:'dipole potential',
+      note:'Two families of circles, both passing through the origin.',
+      levelsU:[-3.1,-2.3,-1.7,-1.25,-.92,-.67,-.47,-.30,-.17,0,.17,.30,.47,.67,.92,1.25,1.7,2.3,3.1],
+      levelsV:[-3.1,-2.3,-1.7,-1.25,-.92,-.67,-.47,-.30,-.17,0,.17,.30,.47,.67,.92,1.25,1.7,2.3,3.1]
+    },
+    log: {
+      view:2.6, start:[1.14,0.88],
+      expression:'f(z) = log z', interpretation:'source flow',
+      note:'Concentric circles and radial lines form an orthogonal network.',
+      levelsU:Array.from({length:9},(_,i)=>-1.12+i*0.285),
+      levelsV:Array.from({length:16},(_,i)=>i*TAU/16)
+    },
+    flow: {
+      view:3.15, start:[1.53,0.89],
+      expression:'f(z) = z + 1/z', interpretation:'uniform flow past a circular cylinder',
+      note:'Streamlines bend around the circular cylinder.',
+      levelsU:Array.from({length:15},(_,i)=>(i-7)*0.45),
+      levelsV:Array.from({length:13},(_,i)=>(i-6)*0.39)
+    },
+    exp: {
+      view:3.25, start:[0.40,0.70],
+      expression:'f(z) = exp(z)', interpretation:'exponential potential',
+      note:'The repeating curves spread out and tighten as x changes.',
+      levelsU:[-18,-11,-6.8,-4,-2.35,-1.4,-.85,-.5,-.28,-.16,0,.16,.28,.5,.85,1.4,2.35,4,6.8,11,18],
+      levelsV:[-18,-11,-6.8,-4,-2.35,-1.4,-.85,-.5,-.28,-.16,0,.16,.28,.5,.85,1.4,2.35,4,6.8,11,18]
+    }
+  };
+  let active = 'square';
+  let marker = models[active].start.slice();
+  let size = 500, dpr = 1, scale = 1;
+  let basePaths = null;
+  let isDragging = false;
+  let userHasMoved = false;
+  let scheduled = false;
+
+  function field(x,y) {
+    if (active === 'square') return {u:x*x-y*y, v:2*x*y, a:2*x, b:2*y};
+    if (active === 'exp') {
+      const ex=Math.exp(x), u=ex*Math.cos(y), v=ex*Math.sin(y);
+      return {u,v,a:u,b:v};
+    }
+    const r2 = x*x+y*y;
+    if (active === 'inverse') {
+      if(r2 < 0.0004) return null;
+      const r4=r2*r2;
+      return {u:x/r2, v:-y/r2, a:(y*y-x*x)/r4, b:2*x*y/r4};
+    }
+    if (active === 'log') {
+      if(r2 < 0.0004) return null;
+      return {u:0.5*Math.log(r2), v:Math.atan2(y,x), a:x/r2, b:-y/r2};
+    }
+    if (r2 < 1) return null;
+    const ir2 = 1/r2;
+    const ir4 = ir2*ir2;
+    return {
+      u:x+x*ir2, v:y-y*ir2,
+      a:1-(x*x-y*y)*ir4,
+      b:2*x*y*ir4
+    };
+  }
+
+  function inside(x,y) {
+    const view = models[active].view;
+    if(Math.abs(x) > view+0.018 || Math.abs(y) > view+0.018) return false;
+    if(active==='flow' && x*x+y*y<1.0001) return false;
+    if((active==='log'||active==='inverse') && x*x+y*y<0.0005) return false;
+    return true;
+  }
+
+  function clampMarker(x,y) {
+    const view = models[active].view;
+    x=Math.max(-view+0.035,Math.min(view-0.035,x));
+    y=Math.max(-view+0.035,Math.min(view-0.035,y));
+    if(active==='flow') {
+      let r=Math.hypot(x,y);
+      if(r<1.025) { const a=r>1e-8?Math.atan2(y,x):0; x=1.025*Math.cos(a); y=1.025*Math.sin(a); }
+    }
+    if(active==='log'||active==='inverse') {
+      let r=Math.hypot(x,y);
+      if(r<0.08) { const a=r>1e-8?Math.atan2(y,x):0; x=0.08*Math.cos(a); y=0.08*Math.sin(a); }
+    }
+    return [x,y];
+  }
+
+  function toScreen(x,y) {return [size/2 + x*scale,size/2 - y*scale];}
+  function fromScreen(px,py) {return [(px-size/2)/scale,(size/2-py)/scale];}
+
+  // Marching squares: independent segments are aggregated into just two Path2Ds.
+  function contourPath(levels, name) {
+    const path = new Path2D();
+    const view = models[active].view;
+    const grid = 254;
+    const N=grid+1;
+    const spacing=2*view/grid;
+    const vals=new Float64Array(N*N);
+    for(let j=0;j<N;j++) {
+      const y=-view+j*spacing;
+      for(let i=0;i<N;i++) {
+        const x=-view+i*spacing;
+        const f=field(x,y);
+        vals[j*N+i] = f ? f[name] : NaN;
+      }
+    }
+    for(const level of levels) {
+      for(let j=0;j<grid;j++) {
+        const y=-view+j*spacing;
+        for(let i=0;i<grid;i++) {
+          const x=-view+i*spacing;
+          const f0=vals[j*N+i];
+          const f1=vals[j*N+i+1];
+          const f2=vals[(j+1)*N+i+1];
+          const f3=vals[(j+1)*N+i];
+          if(!(Number.isFinite(f0)&&Number.isFinite(f1)&&Number.isFinite(f2)&&Number.isFinite(f3)))continue;
+          const vv=[f0,f1,f2,f3];
+          const xx=[x,x+spacing,x+spacing,x];
+          const yy=[y,y,y+spacing,y+spacing];
+          const pts=[];
+          for(let k=0;k<4;k++) {
+            const q=(k+1)%4, v0=vv[k]-level, v1=vv[q]-level;
+            if((v0<0 && v1>=0)||(v1<0 && v0>=0)) {
+              const t = v0/(v0-v1);
+              pts.push({edge:k,x:xx[k]+t*(xx[q]-xx[k]), y:yy[k]+t*(yy[q]-yy[k])});
+            }
+          }
+          if(pts.length===2) {
+            path.moveTo(pts[0].x,pts[0].y); path.lineTo(pts[1].x,pts[1].y);
+          } else if(pts.length===4) {
+            // A consistent asymptotic-decider connection for saddle cells.
+            const cent=(f0+f1+f2+f3)/4;
+            const pairs = ((f0>level)===(cent>level)) ? [[0,1],[2,3]] : [[0,3],[1,2]];
+            for(const [a,b] of pairs) {
+              path.moveTo(pts[a].x,pts[a].y); path.lineTo(pts[b].x,pts[b].y);
+            }
+          }
+        }
+      }
+    }
+    return path;
+  }
+
+  function logPaths() {
+    const u=new Path2D(),v=new Path2D();
+    for(const level of models.log.levelsU) {
+      const r=Math.exp(level);
+      u.moveTo(r,0);u.arc(0,0,r,0,TAU);
+    }
+    for(const angle of models.log.levelsV) {
+      const dx=Math.cos(angle),dy=Math.sin(angle);
+      v.moveTo(0.045*dx,0.045*dy);v.lineTo(3.9*dx,3.9*dy);
+    }
+    return {u,v};
+  }
+  function inverseCurve(path,name,level,view=3.9) {
+    // Every nonzero inverse-function level curve is exactly a circle.
+    // Analytic circles avoid interpolation artifacts and discontinuities near the pole.
+    if(Math.abs(level)<1e-9) {
+      if(name==='u'){path.moveTo(0,-view);path.lineTo(0,view);}
+      else {path.moveTo(-view,0);path.lineTo(view,0);}
+    } else {
+      const d=1/(2*level), r=Math.abs(d);
+      if(name==='u') {path.moveTo(d+r,0);path.arc(d,0,r,0,TAU);}
+      else {path.moveTo(r,-d);path.arc(0,-d,r,0,TAU);}
+    }
+  }
+  function inversePaths() {
+    const u=new Path2D(),v=new Path2D();
+    for(const level of models.inverse.levelsU) inverseCurve(u,'u',level);
+    for(const level of models.inverse.levelsV) inverseCurve(v,'v',level);
+    return {u,v};
+  }
+  function buildBase() {
+    basePaths=active==='log' ? logPaths() : active==='inverse' ? inversePaths() : {
+      u:contourPath(models[active].levelsU,'u'),
+      v:contourPath(models[active].levelsV,'v')
+    };
+  }
+
+  function fractionalError(now,target,name) {
+    const d=now-target;
+    return active==='log' && name==='v' ? Math.atan2(Math.sin(d),Math.cos(d)) : d;
+  }
+  function localDirections(x,y,name) {
+    const f=field(x,y);
+    if(!f) return null;
+    const grad = name==='u' ? [f.a,-f.b] : [f.b,f.a];
+    const tangent = name==='u' ? [f.b,f.a] : [f.a,-f.b];
+    const mag=Math.hypot(tangent[0],tangent[1]);
+    if(mag<1e-5) return null;
+    return {f,grad,tangent:[tangent[0]/mag,tangent[1]/mag],mag};
+  }
+
+  function advance(x,y,h,name,target) {
+    // RK4 integration of the unit tangent field, then Newton correction back
+    // to the exact level set. The latter prevents drift during long traces.
+    const k1=localDirections(x,y,name); if(!k1) return null;
+    const k2=localDirections(x+0.5*h*k1.tangent[0],y+0.5*h*k1.tangent[1],name);
+    if(!k2) return null;
+    const k3=localDirections(x+0.5*h*k2.tangent[0],y+0.5*h*k2.tangent[1],name);
+    if(!k3) return null;
+    const k4=localDirections(x+h*k3.tangent[0],y+h*k3.tangent[1],name);
+    if(!k4) return null;
+    let px=x+h*(k1.tangent[0]+2*k2.tangent[0]+2*k3.tangent[0]+k4.tangent[0])/6;
+    let py=y+h*(k1.tangent[1]+2*k2.tangent[1]+2*k3.tangent[1]+k4.tangent[1])/6;
+    if(!inside(px,py)) return null;
+    for(let it=0;it<2;it++) {
+      const d=localDirections(px,py,name); if(!d) return null;
+      const err=fractionalError(d.f[name],target,name);
+      if(Math.abs(err)<1e-11) break;
+      const r2=d.mag*d.mag;
+      px -= Math.max(-0.018,Math.min(0.018,err*d.grad[0]/r2));
+      py -= Math.max(-0.018,Math.min(0.018,err*d.grad[1]/r2));
+      if(!inside(px,py)) return null;
+    }
+    return [px,py];
+  }
+
+  function selectedPath(name) {
+    const path = new Path2D();
+    const [x0,y0]=marker;
+    const f=field(x0,y0);
+    if(!f) return path;
+    if(active==='inverse') {
+      inverseCurve(path,name,f[name],models.inverse.view);
+      return path;
+    }
+    if(active==='log') {
+      if(name==='u') {
+        const r=Math.hypot(x0,y0);
+        path.moveTo(r,0);path.arc(0,0,r,0,TAU);
+      } else {
+        const a=Math.atan2(y0,x0);
+        path.moveTo(.025*Math.cos(a),.025*Math.sin(a));
+        path.lineTo(3.9*Math.cos(a),3.9*Math.sin(a));
+      }
+      return path;
+    }
+    if(Math.hypot(f.a,f.b)<.025) return path;
+    const step=0.0125;
+    const maxSteps=1600;
+    for(const sign of [-1,1]) {
+      let [x,y]=marker;
+      path.moveTo(x,y);
+      for(let j=0;j<maxSteps;j++) {
+        const next=advance(x,y,sign*step,name,f[name]);
+        if(!next) break;
+        [x,y]=next;
+        path.lineTo(x,y);
+        // Detect periodic level curves; don't overdraw the same loop repeatedly.
+        if(j>35 && Math.hypot(x-x0,y-y0)<step*1.15) break;
+      }
+    }
+    return path;
+  }
+
+  function drawAngleMarker() {
+    const [px,py]=toScreen(...marker);
+    const f=field(...marker); if(!f)return;
+    const mag=Math.hypot(f.a,f.b);
+    const small=mag<.045;
+    if(!small) {
+      const u=[f.b/mag,-f.a/mag], v=[f.a/mag,f.b/mag]; // screen-coordinate tangents
+      for(const [dir,color] of [[u,colors.u],[v,colors.v]]) {
+        ctx.strokeStyle=color; ctx.lineWidth=3.1;ctx.lineCap='round';
+        ctx.beginPath();
+        ctx.moveTo(px-18*dir[0],py-18*dir[1]);
+        ctx.lineTo(px-7*dir[0],py-7*dir[1]);
+        ctx.moveTo(px+7*dir[0],py+7*dir[1]);
+        ctx.lineTo(px+18*dir[0],py+18*dir[1]);
+        ctx.stroke();
+      }
+      // A tiny right-angle square lies between the two local tangent directions.
+      const m=7.3;
+      ctx.strokeStyle='#566f7d';ctx.lineWidth=1.15;ctx.lineCap='round';
+      ctx.beginPath();
+      ctx.moveTo(px+m*u[0],py+m*u[1]);
+      ctx.lineTo(px+m*(u[0]+v[0]),py+m*(u[1]+v[1]));
+      ctx.lineTo(px+m*v[0],py+m*v[1]);
+      ctx.stroke();
+    }
+    ctx.beginPath();ctx.arc(px,py,5.8,0,TAU);
+    ctx.fillStyle='#fffefa';ctx.fill();
+    ctx.strokeStyle=small?'#54697a':'#4f6471';ctx.lineWidth=1.4;ctx.stroke();
+    ctx.beginPath();ctx.arc(px,py,1.85,0,TAU);ctx.fillStyle='#455d6a';ctx.fill();
+  }
+
+  function draw() {
+    scheduled=false;
+    if(size<=0 || !ctx) return;
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.clearRect(0,0,size,size);
+    ctx.fillStyle='#fafbf9';ctx.fillRect(0,0,size,size);
+    // Very faint paper-like depth without distracting grid lines.
+    const wash=ctx.createRadialGradient(size*.51,size*.44,size*.08,size*.51,size*.48,size*.78);
+    wash.addColorStop(0,'rgba(255,255,255,0.65)');
+    wash.addColorStop(1,'rgba(232,240,238,0.15)');
+    ctx.fillStyle=wash;ctx.fillRect(0,0,size,size);
+    ctx.save();
+    ctx.translate(size/2,size/2);ctx.scale(scale,-scale);
+    // Coordinate axes, only barely visible.
+    ctx.beginPath();ctx.moveTo(-models[active].view,0);ctx.lineTo(models[active].view,0);
+    ctx.moveTo(0,-models[active].view);ctx.lineTo(0,models[active].view);
+    ctx.strokeStyle='#cbd7d6';ctx.globalAlpha=.47;ctx.lineWidth=.8/scale;ctx.stroke();
+    ctx.globalAlpha=1;
+    if(basePaths) {
+      for(const name of ['u','v']) {
+        ctx.strokeStyle=colors[name];ctx.lineWidth=1.07/scale;
+        ctx.globalAlpha=.31;ctx.stroke(basePaths[name]);
+      }
+      ctx.globalAlpha=1;
+    }
+    if(active==='flow') {
+      ctx.beginPath();ctx.arc(0,0,1,0,TAU);
+      ctx.fillStyle='#eef1ed';ctx.fill();
+      ctx.strokeStyle='#bdc9c7';ctx.lineWidth=1.1/scale;ctx.stroke();
+    } else if(active==='log') {
+      ctx.beginPath();ctx.arc(0,0,.045,0,TAU);
+      ctx.fillStyle='#fafbf9';ctx.fill();
+    }
+    // Highlight the two exact level curves passing through the marker.
+    for(const name of ['u','v']) {
+      const path=selectedPath(name);
+      ctx.globalAlpha=.12;ctx.strokeStyle=colors[name];ctx.lineWidth=6/scale;ctx.stroke(path);
+      ctx.globalAlpha=.96;ctx.lineWidth=2.25/scale;ctx.stroke(path);
+    }
+    ctx.globalAlpha=1;
+    if(active==='log' || active==='inverse') {
+      // Visually interrupt all contours at the excluded pole.
+      ctx.beginPath();ctx.arc(0,0,.055,0,TAU);
+      ctx.fillStyle='#fafbf9';ctx.fill();
+      ctx.lineWidth=.8/scale;ctx.strokeStyle='#c9d5d3';ctx.stroke();
+    }
+    ctx.restore();
+    if(active==='flow') {
+      const [px,py]=toScreen(0,0);
+      ctx.font=`${Math.max(10,Math.min(12,size*.024))}px system-ui,sans-serif`;
+      ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#94a39f';
+      ctx.fillText('cylinder',px,py);
+    }
+    drawAngleMarker();
+    const f=field(...marker);
+    if(f){
+      const fmt = n => (Math.abs(n)<.005?0:n).toFixed(2).replace('-', '−');
+      values.innerHTML=`<span class="ht-u">u = ${fmt(f.u)}</span><span> &nbsp; </span><span class="ht-v">v = ${fmt(f.v)}</span>`;
+      note.textContent=models[active].note;
+    }
+  }
+  function requestDraw() {
+    if(!scheduled){scheduled=true;requestAnimationFrame(draw);}
+  }
+  function resize() {
+    const newSize=Math.max(220,Math.round(canvas.getBoundingClientRect().width));
+    if(!newSize)return;
+    size=newSize;dpr=Math.min(window.devicePixelRatio||1,2);
+    const px=Math.round(size*dpr);
+    if(canvas.width!==px || canvas.height!==px) {canvas.width=px;canvas.height=px;}
+    scale=size/(2*models[active].view);
+    requestDraw();
+  }
+  function select(name) {
+    if(!models[name]||name===active)return;
+    active=name;
+    marker=models[name].start.slice();
+    buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.fn===name)));
+    formula.textContent=models[name].expression;
+    interpretation.textContent=models[name].interpretation;
+    note.textContent=models[name].note;
+    showEquations(name);
+    userHasMoved=false;hint.textContent='Drag anywhere to explore';
+    scale=size/(2*models[active].view);
+    buildBase();requestDraw();
+  }
+  function moveToPointer(ev) {
+    const box=canvas.getBoundingClientRect();
+    const x=(ev.clientX-box.left)*size/box.width;
+    const y=(ev.clientY-box.top)*size/box.height;
+    marker=clampMarker(...fromScreen(x,y));
+    userHasMoved=true;
+    hint.textContent='';
+    requestDraw();
+  }
+  buttons.forEach(b=>b.addEventListener('click',()=>select(b.dataset.fn)));
+  canvas.addEventListener('pointerdown', ev=>{
+    if(ev.button!==0)return;
+    isDragging=true;
+    canvas.setPointerCapture(ev.pointerId);
+    moveToPointer(ev);
+  });
+  canvas.addEventListener('pointermove',ev=>{if(isDragging)moveToPointer(ev);});
+  function endDrag(){isDragging=false;}
+  canvas.addEventListener('pointerup',endDrag);
+  canvas.addEventListener('pointercancel',endDrag);
+  canvas.addEventListener('lostpointercapture',endDrag);
+  canvas.addEventListener('keydown', ev=>{
+    const inc=ev.shiftKey?.16:.035;
+    let [x,y]=marker;
+    switch(ev.key){
+      case 'ArrowLeft':x-=inc;break;
+      case 'ArrowRight':x+=inc;break;
+      case 'ArrowUp':y+=inc;break;
+      case 'ArrowDown':y-=inc;break;
+      default:return;
+    }
+    ev.preventDefault();marker=clampMarker(x,y);hint.textContent='';requestDraw();
+  });
+  // The ResizeObserver and DOM are kept together so Observable cell re-runs
+  // can dispose of them in normal notebook lifecycle cleanup if desired.
+  const observer=new ResizeObserver(resize);
+  buildBase();
+  showEquations(active);
+  observer.observe(canvas);
+  display(root);
+  resize();
+}
+
+</script></body></html>

@@ -1,0 +1,306 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Conformal microscope v5</title><style>body{margin:0;padding:clamp(12px,3vw,36px);background:#fff}</style></head><body><script>
+// Standalone-HTML shim; intentionally absent from the Observable source.
+const display = node => document.body.appendChild(node);
+
+// Conformal microscope v5 — Observable 2.0 JavaScript cell
+{
+  const root = document.createElement('section');
+  root.className = 'cm5';
+  root.innerHTML = `
+  <style>
+    .cm5 {--ink:#30434f;--muted:#7d8c96;--sea:#397d98;--gold:#bb823c;--paper:#fbfcfd;--cue:#b54e4e;color:var(--ink);max-width:1160px;margin:auto;font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+    .cm5 *{box-sizing:border-box}
+    .cm5 h2{margin:0 0 3px;font-size:clamp(23px,3.4vw,29px);font-weight:650;letter-spacing:-.042em;line-height:1.2}
+    .cm5 .cm5-sub{margin:0;color:var(--muted);font-size:13px}
+    .cm5 .cm5-bar{display:flex;align-items:center;justify-content:space-between;gap:12px 24px;flex-wrap:wrap;margin:16px 0 14px}
+    .cm5 .cm5-options{display:flex;gap:7px;flex-wrap:wrap}
+    .cm5 button{font:inherit;cursor:pointer;touch-action:manipulation}
+    .cm5 .cm5-f{padding:8px 16px;font-size:14px;line-height:1.1;font-weight:550;color:#647580;background:#f8f9f8;border:1px solid #e1e8ea;border-radius:99px}
+    .cm5 .cm5-f:hover{background:#ecf1f2}
+    .cm5 .cm5-f[aria-pressed="true"]{color:white;background:#415b6a;border-color:#415b6a}
+    .cm5 .cm5-size{display:flex;align-items:center;gap:10px;min-width:170px;flex:0 1 260px;color:#697c88;font-size:12px;white-space:nowrap}
+    .cm5 .cm5-size input{accent-color:#667f8e;width:100%;min-width:84px;cursor:pointer}
+    .cm5 .cm5-diagnostics{display:flex;align-items:center;flex-wrap:wrap;gap:10px 24px;margin:-2px 0 14px;padding:10px 12px;background:#f7f9fa;border:1px solid #edf0f1;border-radius:10px}
+    .cm5 .cm5-dial{display:flex;align-items:center;gap:9px;flex:1 1 200px;max-width:345px;color:#687984;font-size:12px;white-space:nowrap}
+    .cm5 .cm5-dial input{width:100%;min-width:65px;accent-color:#667f8e;cursor:pointer}
+    .cm5 .cm5-dial output{display:inline-block;min-width:37px;text-align:right;font-variant-numeric:tabular-nums}
+    .cm5 .cm5-random{display:flex;align-items:center;gap:7px;color:#687984;font-size:12px;white-space:nowrap;cursor:pointer}
+    .cm5 .cm5-random input{accent-color:#667f8e;cursor:pointer}
+    .cm5 .cm5-views{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+    .cm5 .cm5-panel{min-width:0}
+    .cm5 .cm5-panel-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:0 1px 7px}
+    .cm5 .cm5-panel-title{font-size:13px;font-weight:620;color:#455a68}
+    .cm5 .cm5-math{font:italic 16px/1.2 Georgia,"Times New Roman",serif;color:#85949d}
+    .cm5 .cm5-view{position:relative;aspect-ratio:1.13/1;border:1px solid #e8eeef;border-radius:9px;overflow:hidden;background:#fbfcfd}
+    .cm5 canvas{width:100%;height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none}
+    .cm5 .cm5-source{cursor:crosshair}
+    .cm5 .cm5-footer{display:flex;gap:8px 22px;justify-content:space-between;align-items:center;flex-wrap:wrap;margin:12px 2px 0;color:#788791;font-size:12px}
+    .cm5 .cm5-legend{display:flex;gap:13px;align-items:center;flex-wrap:wrap}
+    .cm5 .cm5-key{display:inline-flex;gap:6px;align-items:center;white-space:nowrap}
+    .cm5 .cm5-chip{display:inline-block;width:18px;height:12px;border:1.8px solid #397d98;background:rgba(57,125,152,.24);border-radius:2px}
+    .cm5 .cm5-chip.gold{border-color:#bb823c;background:rgba(187,130,60,.22)}
+    .cm5 .cm5-cue{display:inline-block;width:16px;height:8px;border-bottom:2px solid #b54e4e;position:relative;transform:translateY(-1px)}
+    .cm5 .cm5-cue::before{content:"";position:absolute;left:-2px;top:3px;width:5px;height:5px;border-radius:50%;background:#b54e4e;transform:translateY(-50%)}
+    .cm5 .cm5-note{margin:8px 2px 0;color:#8b98a1;font-size:11px}
+    .cm5 button:focus-visible,.cm5 input:focus-visible,.cm5 canvas:focus-visible{outline:2px solid #578fab;outline-offset:3px}
+    @media(max-width:680px){.cm5 .cm5-views{grid-template-columns:1fr;gap:16px}.cm5 .cm5-view{aspect-ratio:1.33/1}.cm5 .cm5-bar{margin:13px 0 12px;gap:13px}.cm5 .cm5-f{padding:7px 15px}.cm5 .cm5-size{flex:1 1 200px;max-width:none}.cm5 .cm5-footer{font-size:11.5px}}
+  </style>
+  <div class="cm5-heading"><h2>Conformal microscope</h2><p class="cm5-sub">Move a square through a mapping. Compare its exact image with what the derivative predicts.</p></div>
+  <div class="cm5-bar">
+    <div class="cm5-options" role="group" aria-label="Choose complex mapping">
+      <button type="button" class="cm5-f" data-f="square" aria-pressed="true">z²</button>
+      <button type="button" class="cm5-f" data-f="inverse" aria-pressed="false">1/z</button>
+      <button type="button" class="cm5-f" data-f="exp" aria-pressed="false">eᶻ</button>
+      <button type="button" class="cm5-f" data-f="sin" aria-pressed="false">sin z</button>
+    </div>
+    <label class="cm5-size"><span>Square size</span><input type="range" min="0.07" max="0.82" step="0.01" value="0.35" aria-label="Square half-width"/><span class="cm5-size-label" style="min-width:3.2em;text-align:right;font-variant-numeric:tabular-nums">0.35</span></label>
+  </div>
+  <div class="cm5-diagnostics" role="group" aria-label="Diagnostic derivative field settings">
+    <label class="cm5-dial"><span>Stick length</span><input class="cm5-length" type="range" min="0.1" max="1" step="0.05" value="0.55" aria-label="Stick length as fraction of |f′(z)| times reference stick"/><output class="cm5-length-value">55%</output></label>
+    <label class="cm5-dial"><span>Density</span><input class="cm5-density" type="range" min="5" max="17" step="1" value="9" aria-label="Number of sample points per axis"/><output class="cm5-density-value">9×9</output></label>
+    <label class="cm5-random"><input class="cm5-random-input" type="checkbox"/>Quasi-random</label>
+  </div>
+  <div class="cm5-views">
+    <div class="cm5-panel"><div class="cm5-panel-head"><span class="cm5-panel-title">Original square</span><span class="cm5-math">z-plane</span></div>
+      <div class="cm5-view"><canvas class="cm5-source" tabindex="0" role="img" aria-label="Source plane. Click or drag to move the square. A static field of ball-and-stick markers shows the local direction of the derivative, and a red orientation cue shows the square's original x-direction."></canvas></div></div>
+    <div class="cm5-panel"><div class="cm5-panel-head"><span class="cm5-panel-title">Exact and linearized images</span><span class="cm5-math cm5-formula">w = z²</span></div>
+      <div class="cm5-view"><canvas class="cm5-target" role="img" aria-label="Mapped square with translucent exact and first-order images centered at the mapped point."></canvas></div></div>
+  </div>
+  <div class="cm5-footer"><span>Drag anywhere in the left plane to move <em>z₀</em>.</span><div class="cm5-legend"><span class="cm5-key"><i class="cm5-chip"></i>Exact image</span><span class="cm5-key"><i class="cm5-chip gold"></i>First-order approximation</span><span class="cm5-key"><i class="cm5-cue"></i>Orientation cue</span></div></div>
+  <p class="cm5-note">Ball-and-stick markers remain fixed as the square moves. At 100%, each field stick has length <em>|f′(z)|</em> times the red reference stick, measured in source-plane units (extreme lengths are clipped). The red cue spans 78% of the square's center-to-edge distance. The two panels have different zoom levels, so equal mathematical lengths do not always occupy equal numbers of pixels.</p>
+  `;
+
+  const source=root.querySelector('.cm5-source'), target=root.querySelector('.cm5-target');
+  const buttons=[...root.querySelectorAll('.cm5-f')], slider=root.querySelector('input[type=range]');
+  const sizeLabel=root.querySelector('.cm5-size-label'), formula=root.querySelector('.cm5-formula');
+  const lengthSlider=root.querySelector('.cm5-length'), densitySlider=root.querySelector('.cm5-density');
+  const lengthValue=root.querySelector('.cm5-length-value'), densityValue=root.querySelector('.cm5-density-value');
+  const randomToggle=root.querySelector('.cm5-random-input');
+  const defaults={square:[.93,.49],inverse:[1.15,.53],exp:[.34,.47],sin:[.71,.46]};
+  const views={square:{cx:0,cy:0,half:4.7},inverse:{cx:0,cy:0,half:2.45},exp:{cx:.6,cy:0,half:3.5},sin:{cx:0,cy:0,half:3.5}};
+  const state={fn:'square',z:[...defaults.square],half:.35,glyphLength:.55,density:9,quasiRandom:false};
+  const fns={
+    square:{f:([x,y])=>[x*x-y*y,2*x*y],d:([x,y])=>[2*x,2*y]},
+    inverse:{f:([x,y])=>{const q=x*x+y*y;return q<1e-12?null:[x/q,-y/q]},d:([x,y])=>{const q=(x*x+y*y)**2;return q<1e-12?null:[(y*y-x*x)/q,2*x*y/q]}},
+    exp:{f:([x,y])=>{const a=Math.exp(Math.min(x,80));return[a*Math.cos(y),a*Math.sin(y)]},d:([x,y])=>{const a=Math.exp(Math.min(x,80));return[a*Math.cos(y),a*Math.sin(y)]}},
+    sin:{f:([x,y])=>[Math.sin(x)*Math.cosh(y),Math.cos(x)*Math.sinh(y)],d:([x,y])=>[Math.cos(x)*Math.cosh(y),-Math.sin(x)*Math.sinh(y)]}
+  };
+  const map=z=>fns[state.fn].f(z),deriv=z=>fns[state.fn].d(z);
+  const finite=p=>p&&p.every(v=>Number.isFinite(v)&&Math.abs(v)<1e9);
+  const add=(p,q)=>[p[0]+q[0],p[1]+q[1]];
+  const complexMul=(p,q)=>[p[0]*q[0]-p[1]*q[1],p[0]*q[1]+p[1]*q[0]];
+  const scale=(p,a)=>[p[0]*a,p[1]*a];
+  const around=(u,v)=>[state.z[0]+u*state.half,state.z[1]+v*state.half];
+  const corners=[[-1,-1],[1,-1],[1,1],[-1,1]];
+  // The original red stick starts at z₀ and covers 78% of the
+  // center-to-edge distance of the source square.
+  // Both exact and linearized image sticks use this identical Δz.
+  const cueFrac=.78;
+
+  function metric(canvas,index){
+    const rect=canvas.getBoundingClientRect(),w=Math.max(50,rect.width),h=Math.max(50,rect.height);
+    const dpr=Math.min(2,window.devicePixelRatio||1),pxW=Math.round(w*dpr),pxH=Math.round(h*dpr);
+    if(canvas.width!==pxW||canvas.height!==pxH){canvas.width=pxW;canvas.height=pxH}
+    // Distinct viewport zooms preserve visibility of each function's image.
+    // The factor |f′| is in complex-coordinate units, not on-screen pixels.
+    const v=index===0?{cx:0,cy:0,half:2.5}:views[state.fn];
+    return {w,h,cx:v.cx,cy:v.cy,s:h/(2*v.half),dprW:pxW/w,dprH:pxH/h};
+  }
+  function pt(p,m){return [m.w/2+(p[0]-m.cx)*m.s,m.h/2-(p[1]-m.cy)*m.s]}
+  function invPt(x,y,m){return [m.cx+(x-m.w/2)/m.s,m.cy+(m.h/2-y)/m.s]}
+  function setup(canvas,m){const c=canvas.getContext('2d');c.setTransform(m.dprW,0,0,m.dprH,0,0);c.lineJoin='round';c.lineCap='round';return c}
+  function axes(c,m){
+    c.fillStyle='#fbfcfd';c.fillRect(0,0,m.w,m.h);
+    const o=pt([0,0],m);c.strokeStyle='rgba(107,127,143,.16)';c.lineWidth=1;
+    c.beginPath();c.moveTo(o[0],0);c.lineTo(o[0],m.h);c.moveTo(0,o[1]);c.lineTo(m.w,o[1]);c.stroke();
+  }
+  function dot(c,p,m){if(!finite(p))return;const [x,y]=pt(p,m);if(x< -12||x>m.w+12||y< -12||y>m.h+12)return;
+    c.beginPath();c.arc(x,y,6,0,2*Math.PI);c.fillStyle='#fff';c.fill();c.lineWidth=1.8;c.strokeStyle='#355160';c.stroke();
+    c.beginPath();c.arc(x,y,2.8,0,2*Math.PI);c.fillStyle='#355160';c.fill();
+  }
+  function cuePath(zStart,zEnd,n=30){
+    const pts=[];
+    for(let i=0;i<=n;i++){
+      const t=i/n;pts.push([zStart[0]*(1-t)+zEnd[0]*t,zStart[1]*(1-t)+zEnd[1]*t]);
+    }
+    return pts;
+  }
+  function drawCue(c,m,start,end,color,alpha=1){
+    const a=pt(start,m),b=pt(end,m);
+    c.save();
+    c.strokeStyle=`rgba(${color[0]},${color[1]},${color[2]},${alpha})`;
+    c.lineWidth=2.45;
+    c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.stroke();
+    c.fillStyle=`rgba(${color[0]},${color[1]},${color[2]},${alpha})`;
+    c.beginPath();c.arc(a[0],a[1],3.2,0,2*Math.PI);c.fill();
+    c.restore();
+  }
+  function drawCuePath(c,m,points,color,alpha=1){
+    const q=points.map(p=>finite(p)?pt(p,m):null).filter(Boolean);
+    if(q.length<2)return;
+    c.save();
+    c.strokeStyle=`rgba(${color[0]},${color[1]},${color[2]},${alpha})`;
+    c.lineWidth=2.45;
+    c.beginPath();c.moveTo(q[0][0],q[0][1]);
+    for(let i=1;i<q.length;i++)c.lineTo(q[i][0],q[i][1]);
+    c.stroke();
+    c.fillStyle=`rgba(${color[0]},${color[1]},${color[2]},${alpha})`;
+    c.beginPath();c.arc(q[0][0],q[0][1],3.2,0,2*Math.PI);c.fill();
+    c.restore();
+  }
+  // Low-discrepancy points provide a repeatable, evenly distributed alternative
+  // to a square lattice; changing z0 never regenerates their locations.
+  function halton(index,base){
+    let fraction=1,value=0;
+    while(index>0){fraction/=base;value+=fraction*(index%base);index=Math.floor(index/base)}
+    return value;
+  }
+  function fieldSamples(){
+    const n=state.density,span=2.28,pts=[];
+    if(state.quasiRandom){
+      for(let i=1;i<=n*n;i++){
+        const u=(halton(i,2)+.1973)%1, v=(halton(i,3)+.3817)%1;
+        pts.push([span*(2*u-1),span*(2*v-1)]);
+      }
+    }else{
+      for(let i=0;i<n;i++)for(let j=0;j<n;j++){
+        pts.push([-span+2*span*i/(n-1),-span+2*span*j/(n-1)]);
+      }
+    }
+    return pts;
+  }
+  function orientationField(c,m){
+    // Full-length field glyph = |f′(z)| × (cueFrac × square half-width),
+    // converted to screen pixels with the SOURCE-plane viewport metric.
+    const referencePixels=cueFrac*state.half*m.s;
+    c.save();
+    for(const z of fieldSamples()){
+      const d=deriv(z);if(!finite(d))continue;
+      const mag=Math.hypot(...d);if(mag>1e7)continue;
+      const [sx,sy]=pt(z,m);
+      if(sx<4||sx>m.w-4||sy<4||sy>m.h-4)continue;
+      // 100% is the actual derivative scale relative to the square's red
+      // reference stick. Only huge singular lengths receive a safety cap.
+      const len=Math.min(referencePixels*mag*state.glyphLength,3*Math.max(m.w,m.h));
+      const a=Math.atan2(d[1],d[0]),ux=Math.cos(a),uy=-Math.sin(a);
+      c.strokeStyle='rgba(93,131,149,.51)';c.lineWidth=1.7;
+      if(len>.06){c.beginPath();c.moveTo(sx,sy);c.lineTo(sx+ux*len,sy+uy*len);c.stroke()}
+      c.fillStyle='rgba(81,117,137,.76)';
+      c.beginPath();c.arc(sx,sy,2.05,0,2*Math.PI);c.fill();
+    }
+    c.restore();
+  }
+  function sourceSquare(c,m,outline=false){
+    const coords=corners.map(([u,v])=>pt(around(u,v),m));
+    c.beginPath();c.moveTo(...coords[0]);for(let i=1;i<4;i++)c.lineTo(...coords[i]);c.closePath();
+    if(!outline){c.fillStyle='rgba(222,234,230,.86)';c.fill();return}
+    c.lineWidth=2.0;c.strokeStyle='#698f9c';c.stroke();
+    drawCue(c,m,state.z,add(state.z,[cueFrac*state.half,0]),[181,78,78],.96);
+  }
+  function edgeSamples(){
+    const out=[];for(let k=0;k<4;k++){
+      const a=corners[k],b=corners[(k+1)%4],edge=[];
+      for(let i=0;i<=100;i++){const t=i/100;edge.push(around(a[0]*(1-t)+b[0]*t,a[1]*(1-t)+b[1]*t));}out.push(edge);
+    }return out;
+  }
+  function exactFill(c,m,edges){
+    if(state.fn==='inverse'){
+      const res=Math.min(1,470/Math.max(m.w,m.h)),W=Math.ceil(m.w*res),H=Math.ceil(m.h*res);
+      if(mask.width!==W||mask.height!==H){mask.width=W;mask.height=H}
+      const mc=mask.getContext('2d'),data=mc.createImageData(W,H),rgb=data.data;
+      for(let j=0;j<H;j++)for(let i=0;i<W;i++){
+        const w=invPt((i+.5)*m.w/W,(j+.5)*m.h/H,m),q=w[0]*w[0]+w[1]*w[1];
+        if(q<1e-14)continue;
+        const dx=w[0]/q-state.z[0],dy=-w[1]/q-state.z[1];
+        if(Math.abs(dx)<=state.half&&Math.abs(dy)<=state.half){const k=4*(j*W+i);rgb[k]=176;rgb[k+1]=212;rgb[k+2]=223;rgb[k+3]=84}
+      }
+      mc.putImageData(data,0,0);c.drawImage(mask,0,0,m.w,m.h);return;
+    }
+    const path=edges.flatMap(e=>e.map(map));
+    const projected=path.map(p=>finite(p)?pt(p,m):null);
+    if(projected.some(p=>!p||Math.abs(p[0])>m.w*10||Math.abs(p[1])>m.h*10))return;
+    c.beginPath();c.moveTo(...projected[0]);for(let i=1;i<projected.length;i++)c.lineTo(...projected[i]);c.closePath();
+    c.fillStyle='rgba(57,125,152,.24)';c.fill();
+  }
+  function exactOutline(c,m,edges){
+    c.strokeStyle='#397d98';c.lineWidth=2.25;
+    for(let k=0;k<4;k++){
+      let previous=null;c.beginPath();
+      for(const z of edges[k]){
+        const p=map(z),q=finite(p)?pt(p,m):null;
+        if(!q||Math.abs(q[0])>m.w*15||Math.abs(q[1])>m.h*15){previous=null;continue}
+        if(!previous||Math.hypot(q[0]-previous[0],q[1]-previous[1])>Math.max(m.w,m.h)*.5)c.moveTo(...q);
+        else c.lineTo(...q);previous=q;
+      }c.stroke();
+    }
+  }
+  function linearSquareData(){
+    const center=map(state.z),d=deriv(state.z);if(!finite(center)||!finite(d))return null;
+    const q=corners.map(([u,v])=>add(center,complexMul(d,[u*state.half,v*state.half])));
+    return {center,d,q};
+  }
+  function linearFill(c,m,data){
+    const q=data.q.map(p=>pt(p,m));
+    c.beginPath();c.moveTo(...q[0]);for(let k=1;k<4;k++)c.lineTo(...q[k]);c.closePath();
+    c.fillStyle='rgba(187,130,60,.22)';c.fill();
+    c.strokeStyle='#bb823c';c.lineWidth=2.05;c.stroke();
+  }
+  const mask=document.createElement('canvas');
+  let metrics=[];
+  function draw(){
+    metrics=[metric(source,0),metric(target,1)];
+    const sm=metrics[0],tm=metrics[1],sc=setup(source,sm),tc=setup(target,tm);
+    for(const [ctx,m] of [[sc,sm],[tc,tm]]){ctx.save();ctx.beginPath();ctx.rect(0,0,m.w,m.h);ctx.clip();axes(ctx,m);ctx.restore()}
+    sc.save();sc.beginPath();sc.rect(0,0,sm.w,sm.h);sc.clip();sourceSquare(sc,sm);orientationField(sc,sm);sourceSquare(sc,sm,true);dot(sc,state.z,sm);sc.restore();
+
+    tc.save();tc.beginPath();tc.rect(0,0,tm.w,tm.h);tc.clip();
+    const edges=edgeSamples();
+    const lin=linearSquareData();
+    if(lin) linearFill(tc,tm,lin);
+    exactFill(tc,tm,edges);
+    exactOutline(tc,tm,edges);
+    if(lin){
+      const cueExact = cuePath(state.z, add(state.z,[cueFrac*state.half,0]), 40).map(map).filter(finite);
+      drawCuePath(tc,tm,cueExact,[181,78,78],.92);
+      // Here the same Δz is mapped by f′(z₀) in the TARGET coordinate system.
+      // Different viewport magnification may change the apparent pixel ratio.
+      drawCue(tc,tm,lin.center, add(lin.center, complexMul(lin.d,[cueFrac*state.half,0])), [136,58,58], .78);
+    }
+    dot(tc,map(state.z),tm);
+    tc.restore();
+  }
+  let scheduled=false;function requestDraw(){if(!scheduled){scheduled=true;requestAnimationFrame(()=>{scheduled=false;draw()})}}
+  buttons.forEach(b=>b.addEventListener('click',()=>{
+    state.fn=b.dataset.f;state.z=[...defaults[state.fn]];
+    formula.textContent='w = '+({square:'z²',inverse:'1/z',exp:'eᶻ',sin:'sin z'}[state.fn]);
+    buttons.forEach(bb=>bb.setAttribute('aria-pressed',String(bb===b)));requestDraw();
+  }));
+  slider.addEventListener('input',()=>{state.half=+slider.value;sizeLabel.textContent=state.half.toFixed(2);requestDraw()});
+  lengthSlider.addEventListener('input',()=>{state.glyphLength=+lengthSlider.value;lengthValue.textContent=Math.round(state.glyphLength*100)+'%';requestDraw()});
+  densitySlider.addEventListener('input',()=>{state.density=+densitySlider.value;densityValue.textContent=state.density+'×'+state.density;requestDraw()});
+  randomToggle.addEventListener('change',()=>{state.quasiRandom=randomToggle.checked;requestDraw()});
+  function move(event){
+    const r=source.getBoundingClientRect(),p=invPt(event.clientX-r.left,event.clientY-r.top,metrics[0]);
+    const lim=2.43;state.z=[Math.max(-lim,Math.min(lim,p[0])),Math.max(-lim,Math.min(lim,p[1]))];
+    const singular=state.fn==='square'?[0,0]:state.fn==='sin'?[Math.PI/2,0]:null;
+    if(singular&&Math.hypot(state.z[0]-singular[0],state.z[1]-singular[1])<.055)state.z=[...singular];
+    requestDraw();
+  }
+  let pointer=null;
+  source.addEventListener('pointerdown',e=>{if(e.button!==undefined&&e.button!==0)return;pointer=e.pointerId;source.setPointerCapture(pointer);e.preventDefault();move(e)});
+  source.addEventListener('pointermove',e=>{if(e.pointerId===pointer)move(e)});
+  const release=e=>{if(e.pointerId===pointer)pointer=null};
+  source.addEventListener('pointerup',release);source.addEventListener('pointercancel',release);
+  source.addEventListener('lostpointercapture',()=>pointer=null);
+  source.addEventListener('keydown',e=>{const step=e.shiftKey?.13:.05;
+    if(e.key==='ArrowLeft')state.z[0]-=step;else if(e.key==='ArrowRight')state.z[0]+=step;
+    else if(e.key==='ArrowUp')state.z[1]+=step;else if(e.key==='ArrowDown')state.z[1]-=step;
+    else return;e.preventDefault();requestDraw();
+  });
+  const observer=new ResizeObserver(requestDraw);observer.observe(source.parentElement);observer.observe(target.parentElement);
+  display(root);
+  requestDraw();
+}
+
+
+</script></body></html>

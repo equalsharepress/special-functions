@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1722">
+<title>Exploring orthogonality · Sturm–Liouville · v2</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1722;--surface:#142735;--surface2:#1c3545;--ink:#e6eef5;--muted:#a0b4c2;--line:#2d4859;--cyan:#45e3c5;--blue:#8eb7d9;--purple:#c6a1e8;--gold:#dfb57b;--rose:#d78fb2;--negative:#d99a72}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.42 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,select{font:inherit}button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+main{width:min(100%,710px);margin:auto;padding:14px 17px 32px}h1{font-size:22px;line-height:1.18;letter-spacing:-.025em;margin:0 0 10px;font-weight:720}h2{font-size:14px;line-height:1.35;margin:0;font-weight:730}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;border:1px solid var(--line);border-radius:12px;background:#112431;margin-bottom:10px}.tabs button{min-height:41px;padding:7px 4px;border:0;border-radius:9px;background:transparent;color:var(--muted);font-size:12.5px;font-weight:730;white-space:normal}.tabs button[aria-selected=true]{background:#31566c;color:#f3fcff;box-shadow:0 1px 3px #05121b65}
+.micro{font-size:11.5px;color:var(--muted)}.toprow,.title-row,.metrics-heading,.section-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}.toprow{margin:2px 0 11px}.count{border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:3px 9px;font-size:11px;color:#c5d9e6;white-space:nowrap}.setup{display:flex;align-items:center;gap:9px;margin-bottom:10px;min-height:38px}.setup label{font-size:12px;font-weight:700;color:#cbdce7;white-space:nowrap}.selectwrap{position:relative;flex:1;min-width:0}.selectwrap:after{content:"";position:absolute;right:13px;top:14px;width:7px;height:7px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);pointer-events:none}select{width:100%;min-height:39px;border-radius:9px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:12.5px;font-weight:670;padding:7px 30px 7px 10px;appearance:none;-webkit-appearance:none}
+button{min-height:38px;padding:7px 11px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:9px;font-size:12px;font-weight:680}button:hover:not(:disabled){background:var(--surface2)}button:disabled{opacity:.38;cursor:default}.primary{background:#267e72;border-color:#4eb5a5;color:#f2fffb}.primary:hover:not(:disabled){background:#329083}
+button:focus-visible,select:focus-visible,.condition:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid #acf0df;outline-offset:2px}.settingswrap{position:relative;flex:none}.settingsBtn{min-width:37px;font-size:17px}.settingsPanel{position:absolute;right:0;top:calc(100% + 6px);width:min(310px,calc(100vw - 24px));z-index:10;border:1px solid #416278;background:#192f40;box-shadow:0 12px 35px #0009;padding:12px;border-radius:11px;display:none}.settingsPanel.open{display:block}.settingsPanel strong{display:block;font-size:12px;margin-bottom:7px}.choice{display:flex;background:#112431;padding:3px;border-radius:9px;border:1px solid var(--line);gap:3px}.choice button{flex:1;border:0;min-height:30px;padding:4px;background:transparent;color:var(--muted);font-size:11.5px}.choice button[aria-pressed=true]{background:#31566c;color:white}.setting-check{display:flex;align-items:center;gap:10px;justify-content:space-between;margin-top:12px;padding-top:10px;border-top:1px solid var(--line);font-size:12px}.setting-check input{width:18px;height:18px;accent-color:#54cdb8}.settings-foot{font-size:11px;color:var(--muted);margin-top:8px}
+.title-row{margin-bottom:6px}.legend{display:flex;align-items:center;gap:12px;font-size:11px;color:var(--muted)}.legend span{display:flex;align-items:center;gap:5px;white-space:nowrap}.keyline{width:17px;border-top:3px solid var(--blue);height:0;border-radius:5px}.keyline.current{border-color:var(--cyan)}
+.plot{width:100%;height:auto;display:block;background:#10202d;border-radius:10px;overflow:hidden}.plot text{pointer-events:none;user-select:none;-webkit-user-select:none}.grid{stroke:#4b6b80;stroke-width:.8;opacity:.16}.axis{stroke:#7895a8;stroke-width:1;opacity:.44}.tick{font-size:11px;fill:#9db1c1}.reference{fill:none;stroke-width:2.45;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}#candidateHalo{fill:none;stroke:#07121a;stroke-width:8;opacity:.85;pointer-events:none;stroke-linejoin:round;stroke-linecap:round}#candidatePath{fill:none;stroke:var(--cyan);stroke-width:4.1;stroke-linejoin:round;stroke-linecap:round;pointer-events:none}#curveLabels text{font-size:19px;font-weight:730;paint-order:stroke;stroke:#10202d;stroke-width:5px;stroke-linejoin:round}#curveLabels text.math-label{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-weight:620}#editMark{fill:none;stroke:#d7fff5;stroke-width:1.7;pointer-events:none;opacity:0}#functionPlot{touch-action:none;cursor:crosshair;user-select:none;-webkit-user-select:none}.hint{font-size:11.5px;color:var(--muted);margin:5px 0 0;min-height:17px}
+#areaPanel{margin-top:12px}#areaPanel .title-row{margin-bottom:5px}.area-vals{display:flex;gap:11px;align-items:center;font-variant-numeric:tabular-nums;font-size:12px;font-weight:710}.pos{color:var(--cyan)}.neg{color:var(--negative)}.area-note{margin:3px 0 0;font-size:10.5px;color:var(--muted)}
+.conditions{margin-top:11px}.conditions .section-heading{margin-bottom:7px}.overlaps{display:grid;gap:6px}.condition{border:1px solid var(--line);border-radius:10px;background:var(--surface);width:100%;padding:6px 10px;min-height:44px;display:grid;grid-template-columns:48px 1fr 61px;gap:9px;align-items:center;text-align:left}.condition.active{background:#1d3545;border-color:#69899c}.condition.locked{border-color:#375b64;background:#132733}.condition.locked .track{background:#294451;border-color:#39515f;opacity:.58}.condition.locked .meter-dot{background:#92adba;border-color:#b2cad0;opacity:.80}.condition.locked .metricNum{color:#a5bac7}.condition.locked.active{border-color:#719ca5;background:#1b3544}.lockicon{display:inline-flex;width:13px;height:13px;flex:none;color:#b2c7d4;opacity:.85}.lockicon svg{width:100%;height:100%;display:block}.condition .cname{font-size:13px;font-weight:710;display:flex;align-items:center;gap:6px}.cdot{display:inline-block;width:8px;height:8px;border-radius:50%}.metricNum{text-align:right;font-size:13px;font-weight:735;font-variant-numeric:tabular-nums}.meter{position:relative;height:18px;display:flex;align-items:center}.track{width:100%;height:6px;border-radius:9px;background:linear-gradient(90deg,#55434d,#2b4b4b 50%,#55434d);border:1px solid #455e6a}.zero{position:absolute;height:18px;left:50%;width:1px;background:#b2c5d0;opacity:.6}.meter-dot{position:absolute;top:0;left:50%;width:8px;height:18px;transform:translateX(-50%);border-radius:8px;background:var(--gold);border:1px solid #f6d19e}.condition.ok .meter-dot{background:#8df5de;border-color:#cffff3}.condition.ok .metricNum{color:#a1f9e6}.condition.locked .meter-dot,.condition.locked.ok .meter-dot{background:#9aafba;border-color:#c2d0d8;opacity:.72}.condition.locked.ok .metricNum{color:#abbfc9}
+#oneMetric{margin-top:10px}#oneMetric .section-heading{margin-bottom:6px}#innerValue{font-size:17px;font-weight:780;color:#9cebdc;font-variant-numeric:tabular-nums}#oneMetric .trackBox{height:24px;position:relative;display:flex;align-items:center;margin-top:2px}#oneMetric .meter{width:100%;height:22px}#oneMetric .meter .track{height:7px}#oneMetric .meter-dot{height:22px;width:10px}.metric-ends{display:flex;justify-content:space-between;color:var(--muted);font-size:10.5px}
+.status{min-height:31px;display:flex;align-items:center;margin-top:10px;border:1px solid #2a4a5b;background:#142a38;border-radius:9px;color:#bbcfdb;padding:7px 10px;font-size:11.8px}.status.success{border-color:#3b877a;background:#12382f;color:#b3f9e7}.actions{display:flex;align-items:center;gap:8px;margin-top:9px}.actions button{flex:1;min-width:0}.actions button:only-child{max-width:260px}.action-hint{font-size:11px;color:var(--muted);margin:6px 0 0}.transition{border:1px solid #346157;background:#14352f;padding:10px 12px;border-radius:10px;display:none;gap:9px;align-items:center;justify-content:space-between;margin-top:10px;font-size:12px}.transition.visible{display:flex}.transition button{min-height:34px;background:#266d62;border-color:#4bb3a2;white-space:normal}
+.info{border-top:1px solid var(--line);margin-top:18px;padding-top:11px;color:var(--muted);font-size:12px}.info summary{font-weight:680;cursor:pointer;color:#d2e0e9}.info p{line-height:1.6;margin:9px 0}.formula{font-family:Georgia,'Times New Roman',serif;font-size:15px;color:var(--ink)}footer{font-size:11px;color:#7895a7;margin-top:17px}
+@media(max-width:600px){main{padding:10px 12px 26px}h1{font-size:20px;margin-bottom:8px}.tabs{margin-bottom:7px}.tabs button{font-size:11.5px;min-height:37px}.toprow{margin-bottom:9px}.setup{margin-bottom:8px;gap:7px}select{min-height:37px}.title-row{margin-bottom:4px}.hint{margin-top:4px}.condition{min-height:40px;padding:5px 8px;grid-template-columns:42px 1fr 52px;gap:7px}.conditions{margin-top:9px}.actions{margin-top:7px}.status{margin-top:8px}.info{margin-top:14px}.legend{gap:9px;font-size:10.5px}}
+@media(max-width:370px){.tabs button{font-size:10.5px}.setup label{font-size:11px}.setup button{padding:7px 8px}.legend{gap:5px}.condition{grid-template-columns:38px 1fr 48px;gap:5px}.transition{flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<main>
+<h1>Exploring orthogonality</h1>
+<nav class="tabs" aria-label="Exploration stages">
+<button type="button" data-stage="inner" aria-selected="true">1 · Inner product</button>
+<button type="button" data-stage="family" aria-selected="false">2 · Family</button>
+<button type="button" data-stage="poly" aria-selected="false">3 · Legendre</button>
+</nav>
+
+<div class="setup">
+ <label id="functionLabel" for="functionChoice">Fixed function</label>
+ <div class="selectwrap" id="functionWrap"><select id="functionChoice" aria-label="Choose fixed function"><option value="bump">Asymmetric bump</option><option value="double">Two lobes</option><option value="tilt">Tilted polynomial</option><option value="wave">Gentle oscillation</option><option value="quad">Quadratic</option></select></div>
+ <button id="newFunction" type="button">New <i>f</i> ↻</button>
+ <span id="polySequence" class="micro" style="display:none;flex:1">1 → x → x² → x³</span>
+ <div class="settingswrap">
+  <button id="settingsBtn" class="settingsBtn" type="button" aria-label="Settings" aria-expanded="false" title="Display and interaction settings">⚙</button>
+  <div id="settingsPanel" class="settingsPanel" role="group" aria-label="Settings">
+   <strong>Reference display</strong>
+   <div class="choice" id="displayChoices"><button data-display="one" aria-pressed="false">One</button><button data-display="all" aria-pressed="true">All</button><button data-display="highlight" aria-pressed="false">Highlight</button></div>
+   <label class="setting-check" id="preserveRow"><span>Preserve orthogonality</span><input id="preserveToggle" type="checkbox"></label>
+   <div class="settings-foot" id="settingsFoot">Near-zero conditions lock on release; later edits preserve them.</div>
+  </div>
+ </div>
+</div>
+<div class="title-row"><h2 id="plotHeading">Reshape g(x)</h2><div class="legend"><span><i class="keyline"></i><span id="referenceLegend">Fixed f</span></span><span><i class="keyline current"></i><span id="candidateLegend">Editable g</span></span></div></div>
+<svg class="plot" id="functionPlot" viewBox="0 0 620 355" role="img" aria-label="Interactive function graph">
+ <defs><clipPath id="plotClip"><rect x="43" y="16" width="563" height="301"/></clipPath></defs>
+ <g id="curveGrid"></g>
+ <g clip-path="url(#plotClip)"><g id="references"></g><path id="candidateHalo"></path><path id="candidatePath"></path></g>
+ <g id="curveLabels"></g><circle id="editMark" r="10"/>
+</svg>
+<p class="hint" id="plotHint">Touch the bright curve and drag to reshape it.</p>
+<section id="areaPanel">
+ <div class="title-row"><h2>Signed contributions to ⟨<i>f</i>, <i>g</i>⟩</h2></div>
+ <svg class="plot" id="areaPlot" viewBox="0 0 620 135" role="img" aria-label="Signed contributions of the function product to the integral"><defs><clipPath id="areaClip"><rect x="43" y="10" width="563" height="114"/></clipPath></defs><g id="areaGrid"></g><g id="areaBars" clip-path="url(#areaClip)"></g></svg>
+ <p class="area-note">Teal and amber regions contribute with opposite signs; their signed sum is the inner product.</p>
+</section>
+<section id="oneMetric"><div class="section-heading"><h2>Inner product ⟨<i>f</i>, <i>g</i>⟩</h2><span id="innerValue">—</span></div><div class="trackBox"><div class="meter"><div class="track"></div><div class="zero"></div><div class="meter-dot" id="oneDot"></div></div></div><div class="metric-ends"><span>−1</span><span>0 · Orthogonal</span><span>+1</span></div></section>
+<section class="conditions" id="conditionsPanel" hidden><div class="section-heading"><h2>Orthogonality conditions</h2><span class="micro">Tap to highlight</span></div><div id="conditions" class="overlaps"></div></section>
+<div id="status" class="status" role="status" aria-live="polite"></div>
+<div class="actions"><button id="orthogonalize" type="button">Orthogonalize ↝</button><button id="keep" class="primary" type="button" hidden>Keep as e₁</button></div>
+<p class="action-hint" id="actionHint"></p>
+<div class="transition" id="transition"><span id="transitionText"></span><button id="nextStage" type="button">Continue →</button></div>
+<details class="info"><summary>What's the mathematics behind this?</summary><div id="explanation"></div></details>
+<footer>Sturm–Liouville chapter · unified exploratory prototype v2 · self-contained, computed locally</footer>
+</main>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id),svgNS='http://www.w3.org/2000/svg';
+const N=17,XN=Array.from({length:N},(_,i)=>-1+2*i/(N-1));
+const LEFT=43,RIGHT=606,TOP=16,BOTTOM=317,MINY=-2.65,MAXY=2.65;
+const COLORS=['#8eb7d9','#c6a1e8','#dfb57b','#d78fb2'];
+const PRESETS={
+ bump:{name:'Asymmetric bump',fn:x=>.12+1.35*Math.exp(-17*(x+.25)**2)-.28*x},
+ double:{name:'Two lobes',fn:x=>.15+1.16*Math.exp(-23*(x+.48)**2)-.98*Math.exp(-18*(x-.41)**2)},
+ tilt:{name:'Tilted polynomial',fn:x=>.86+.57*x+.22*x*x},
+ wave:{name:'Gentle oscillation',fn:x=>.40+.56*Math.cos(Math.PI*(x+.12))+.31*Math.sin(2*Math.PI*x)},
+ quad:{name:'Quadratic',fn:x=>.32+1.10*(x*x-.29)+.28*x}
+};
+const MONIC=[[1],[.42,1.25],[.46,-.37,1.1],[-.35,.60,.42,1.15]];
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const spline=a=>({type:'spline',a:a.slice()});
+const poly=a=>({type:'poly',a:a.slice()});
+function val(v,x){if(v.type==='poly'){let y=0;for(let i=v.a.length-1;i>=0;i--)y=y*x+v.a[i];return y}
+ const z=clamp((x+1)*(N-1)/2,0,N-1-1e-9),i=Math.floor(z),t=z-i,t2=t*t,t3=t2*t,a=v.a;
+ const a0=a[Math.max(0,i-1)],a1=a[i],a2=a[i+1],a3=a[Math.min(N-1,i+2)];return .5*(2*a1+(-a0+a2)*t+(2*a0-5*a1+4*a2-a3)*t2+(-a0+3*a1-3*a2+a3)*t3)
+}
+const Q=768,dx=2/Q,quadrature=Array.from({length:Q+1},(_,i)=>({x:-1+dx*i,w:dx/3*(i===0||i===Q?1:i%2?4:2)}));
+function inner(a,b){if(a.type==='poly'&&b.type==='poly'){
+ let s=0;for(let i=0;i<a.a.length;i++)for(let j=0;j<b.a.length;j++)if((i+j)%2===0)s+=a.a[i]*b.a[j]*2/(i+j+1);return s;
+ }let s=0;for(const q of quadrature)s+=q.w*val(a,q.x)*val(b,q.x);return s}
+const norm=a=>Math.sqrt(Math.max(0,inner(a,a)));
+const scale=(v,k)=>({type:v.type,a:v.a.map(x=>x*k)});
+function add(v,w,k=1){const a=v.a.slice();for(let i=0;i<w.a.length;i++)a[i]=(a[i]||0)+k*w.a[i];return {type:v.type,a}}
+function unit(v){let d=norm(v);return d>1e-10?scale(v,1/d):null}
+function orth(v,refs){let r=v;for(let repeat=0;repeat<2;repeat++)for(const e of refs)r=add(r,e,-inner(r,e));return r}
+const closest=(v,refs)=>unit(orth(v,refs));
+function arc(a,b,t){const a1=unit(a),b1=unit(b);if(!a1||!b1)return b;
+ const dot=clamp(inner(a1,b1),-1,1),theta=Math.acos(dot);
+ if(theta<1e-7)return unit(add(scale(a1,1-t),b1,t))||b1;
+ const sin=Math.sin(theta),c1=Math.sin((1-t)*theta)/sin,c2=Math.sin(t*theta)/sin;return unit(add(scale(a1,c1),b1,c2))||b1;
+}
+const SUB='₀₁₂₃₄₅₆₇₈₉',sub=i=>String(i).replace(/\d/g,d=>SUB[+d]);
+// Shared interaction preference: stage content resets, but this setting persists.
+let preservePreference=false;
+const stageDefaults={
+ inner:()=>({key:'bump',f:unit(spline(XN.map(PRESETS.bump.fn))),g:unit(spline(Array(N).fill(1))),done:false}),
+ family:()=>({key:'bump',family:[unit(spline(XN.map(PRESETS.bump.fn)))],g:unit(spline(Array(N).fill(1))),focus:0,locked:[],preserve:preservePreference,display:'all'}),
+ poly:()=>({family:[unit(poly([1]))],g:poly(MONIC[1]),focus:0,locked:[],preserve:preservePreference,display:'all'})
+};
+const states={inner:stageDefaults.inner(),family:stageDefaults.family(),poly:stageDefaults.poly()};
+let stage='inner',running=false,animationId=0,drag=false,pointer=null,lastY=0,statusOverride='';
+const svg=$('functionPlot'),refsG=$('references'),labelsG=$('curveLabels'),areaBars=$('areaBars');
+const rpaths=[],rlabels=[];
+function element(tag,attrs,parent){const e=document.createElementNS(svgNS,tag);for(const [k,v]of Object.entries(attrs))e.setAttribute(k,String(v));parent.append(e);return e}
+for(let i=0;i<4;i++){rpaths.push(element('path',{class:'reference',stroke:COLORS[i]},refsG));rlabels.push(element('text',{fill:COLORS[i]},labelsG))}const glabel=element('text',{fill:'#45e3c5'},labelsG);
+const xpx=x=>LEFT+(x+1)*(RIGHT-LEFT)/2,ypx=y=>BOTTOM-(y-MINY)*(BOTTOM-TOP)/(MAXY-MINY);
+function grid(){const group=$('curveGrid');for(const x of [-1,-.5,0,.5,1]){element('line',{x1:xpx(x),y1:TOP,x2:xpx(x),y2:BOTTOM,class:x===0?'axis':'grid'},group);if([-1,0,1].includes(x))element('text',{x:xpx(x),y:344,'text-anchor':x===-1?'start':x===1?'end':'middle',class:'tick'},group).textContent=x===-1?'−1':String(x)}for(const y of [-2,-1,0,1,2]){element('line',{x1:LEFT,x2:RIGHT,y1:ypx(y),y2:ypx(y),class:y===0?'axis':'grid'},group);if([-2,0,2].includes(y))element('text',{x:LEFT-9,y:ypx(y)+4,'text-anchor':'end',class:'tick'},group).textContent=String(y)}
+ const ag=$('areaGrid');element('line',{x1:LEFT,x2:RIGHT,y1:67,x2:RIGHT,y2:67,class:'axis'},ag);for(const x of [-1,0,1])element('line',{x1:xpx(x),x2:xpx(x),y1:10,y2:124,class:'grid'},ag)
+}
+function path(v){let s='';for(let i=0;i<=360;i++){const x=-1+2*i/360;s+=(i?'L':'M')+xpx(x).toFixed(2)+','+ypx(val(v,x)).toFixed(2)+' '}return s}
+function current(){return states[stage]}
+function candidate(s=current()){return stage==='poly'?unit(s.g):s.g}
+function previous(s=current()){return stage==='inner'?[s.f]:s.family}
+function isComplete(s=current()){return stage!=='inner'&&s.family.length>=4}
+function focusRefs(s=current()){return isComplete(s)?s.family:s.family}
+function overlaps(s=current()){const refs=previous(s),g=isComplete(s)?s.family[3]:candidate(s);if(!g)return refs.map(()=>0);return refs.map(e=>clamp(inner(g,e),-1,1))}
+function maxOverlap(s=current()){return Math.max(0,...overlaps(s).map(Math.abs))}
+function rgbaStatus(text,success=false){const el=$('status');el.textContent=text;el.classList.toggle('success',success)}
+function renderArea(s){const f=s.f,g=s.g,BINS=40,SUBS=12,pos=[],neg=[];let psum=0,nsum=0;
+ for(let b=0;b<BINS;b++){let p=0,n=0,x0=-1+2*b/BINS,h=2/BINS/SUBS;for(let k=0;k<=SUBS;k++){let prod=val(f,x0+k*h)*val(g,x0+k*h)*h/3*(k===0||k===SUBS?1:k%2?4:2);if(prod>0)p+=prod;else n+=prod;}pos.push(p);neg.push(n);psum+=p;nsum+=n;}
+
+ const maxv=Math.max(1e-4,...pos,...neg.map(Math.abs));areaBars.replaceChildren();for(let b=0;b<BINS;b++){
+ const cx=LEFT+b*(RIGHT-LEFT)/BINS+.4,w=(RIGHT-LEFT)/BINS-.8,up=pos[b]/maxv*50,down=-neg[b]/maxv*50;
+ if(up>.03)element('rect',{x:cx,y:67-up,width:w,height:up,fill:'#45e3c5',opacity:.78},areaBars);
+ if(down>.03)element('rect',{x:cx,y:67,width:w,height:down,fill:'#d99a72',opacity:.79},areaBars);
+ }
+ const r=clamp(inner(f,g),-1,1);$('innerValue').textContent=(Math.abs(r)<.0005?'0.000':(r<0?'−':'+')+Math.abs(r).toFixed(3));$('oneDot').style.left=(50+50*r)+'%';
+}
+function shownReferences(s){const refs=previous(s),limit=isComplete(s)?refs.length:refs.length;
+ if(stage==='inner')return [{index:0,v:s.f,alpha:.90}];
+ return refs.slice(0,limit).map((v,j)=>({index:j,v,alpha:s.display==='one'?(j===s.focus?.98:0):s.display==='all'?.73:j===s.focus?.94:.21})).filter(o=>o.alpha>0)
+}
+function draw(){const s=current(),complete=isComplete(s),g=complete?null:candidate(s);const shown=shownReferences(s);
+ for(let i=0;i<4;i++){rpaths[i].style.display='none';rlabels[i].style.display='none'}
+ for(const {index,v,alpha}of shown){const plotted=stage==='poly'?scale(v,Math.sqrt(2/(2*index+1))):v;const p=rpaths[index];p.style.display='';p.setAttribute('d',path(plotted));p.style.opacity=alpha;p.style.strokeWidth=(stage!=='inner'&&index===s.focus)?3:2.3;
+ const l=rlabels[index];l.style.display='';l.textContent=stage==='inner'?'f':stage==='poly'?'P'+sub(index):'e'+sub(index);l.style.opacity=Math.max(.38,alpha);l.classList.toggle('math-label',stage==='poly'||stage==='inner');}
+ const placed={left:[],right:[]};for(const {index,v,alpha}of shown.slice().sort((a,b)=>Number(b.index===s.focus)-Number(a.index===s.focus))){const plotted=stage==='poly'?scale(v,Math.sqrt(2/(2*index+1))):v;let yL=ypx(val(plotted,-.94)),yR=ypx(val(plotted,.94));
+ const overlap=(arr,y)=>arr.reduce((sum,old)=>sum+Math.max(0,24-Math.abs(old-y)),0);let right=overlap(placed.right,yR)<overlap(placed.left,yL);let y=clamp(right?yR:yL,TOP+18,BOTTOM-10),arr=right?placed.right:placed.left;
+ for(let k=0;k<6&&arr.some(old=>Math.abs(y-old)<17);k++)y=clamp(y+(k%2? -26:19),TOP+18,BOTTOM-10);
+ arr.push(y);rlabels[index].setAttribute('x',right?RIGHT-11:LEFT+10);rlabels[index].setAttribute('y',y-7);rlabels[index].setAttribute('text-anchor',right?'end':'start')
+ }
+ if(g){const d=path(g);$('candidatePath').style.display='';$('candidateHalo').style.display='';$('candidatePath').setAttribute('d',d);$('candidateHalo').setAttribute('d',d);glabel.style.display='';glabel.textContent=stage==='poly'?'p'+sub(s.family.length):'g';glabel.classList.add('math-label');glabel.setAttribute('x',RIGHT-10);glabel.setAttribute('y',clamp(ypx(val(g,.94))+23,TOP+20,BOTTOM-8));glabel.setAttribute('text-anchor','end')}
+ else{$('candidatePath').style.display='none';$('candidateHalo').style.display='none';glabel.style.display='none'}
+}
+function indicators(s){const container=$('conditions');container.replaceChildren();const refs=previous(s),vals=overlaps(s),complete=isComplete(s);
+ refs.forEach((r,j)=>{if(complete&&j===3)return;
+ const locked=s.locked.includes(j),button=document.createElement('button');button.type='button';button.className='condition'+(s.focus===j?' active':'')+(locked?' locked':'')+(Math.abs(vals[j])<.0007?' ok':'');button.setAttribute('aria-label','Highlight '+(stage==='poly'?'P':'e')+' '+j+', overlap '+vals[j].toFixed(3)+(locked?', locked':''));
+ const name=document.createElement('span');name.className='cname';const dot=document.createElement('i');dot.className='cdot';dot.style.background=COLORS[j];name.append(dot,(stage==='poly'?'P':'e')+sub(j));if(locked){const lock=document.createElement('span');lock.className='lockicon';lock.title='Orthogonality preserved';lock.setAttribute('aria-label','Locked');lock.innerHTML='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.4" y="7.3" width="9.2" height="7" rx="1.2"/><path d="M5.3 7.3V5.15a2.7 2.7 0 0 1 5.4 0V7.3"/></svg>';name.append(lock)}
+ const meter=document.createElement('span');meter.className='meter';const track=document.createElement('span');track.className='track';const zero=document.createElement('span');zero.className='zero';const mark=document.createElement('span');mark.className='meter-dot';mark.style.left=(50+50*vals[j])+'%';meter.append(track,zero,mark);
+ const number=document.createElement('span');number.className='metricNum';number.textContent=Math.abs(vals[j])<.0005?'0.000':(vals[j]<0?'−':'+')+Math.abs(vals[j]).toFixed(3);button.append(name,meter,number);
+ button.addEventListener('click',()=>{if(running)return;s.focus=j;render()});container.append(button);
+ })
+}
+function render(){const s=current(),complete=isComplete(s),innerStage=stage==='inner';
+ document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.stage===stage)));
+ $('functionWrap').style.display=stage==='poly'?'none':'';$('functionLabel').style.display=stage==='poly'?'none':'';$('newFunction').style.display=stage==='poly'?'none':'';$('polySequence').style.display=stage==='poly'?'':'none';
+ $('functionChoice').value=innerStage?s.key:stage==='family'?s.key:'bump';$('functionChoice').disabled=running;$('newFunction').disabled=running;
+ $('settingsBtn').style.display=innerStage?'none':'';$('preserveRow').style.display=innerStage?'none':'';$('displayChoices').style.display=innerStage?'none':'';$('settingsPanel').querySelector('strong').style.display=innerStage?'none':'';
+ $('settingsFoot').textContent=innerStage?'The inner-product stage has no display diagnostics.':'Near-zero conditions lock on release; later edits preserve them.';
+ if(!innerStage){$('preserveToggle').checked=s.preserve;document.querySelectorAll('[data-display]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.display===s.display)))}
+ $('plotHeading').innerHTML=innerStage?'Reshape <i>g</i>(<i>x</i>)':complete?(stage==='poly'?'Legendre family complete':'Orthonormal family complete'):stage==='poly'?'Construct <i>P</i><sub>'+s.family.length+'</sub> · degree '+s.family.length:'Construct <i>e</i><sub>'+s.family.length+'</sub>';
+ $('referenceLegend').innerHTML=innerStage?'Fixed <i>f</i>':stage==='poly'?'Earlier <i>P</i><sub>j</sub>':'Earlier <i>e</i><sub>j</sub>';$('candidateLegend').innerHTML=stage==='poly'?'Polynomial <i>p</i><sub>n</sub>':complete?'Completed':'Editable <i>g</i>';
+ $('areaPanel').style.display=innerStage?'':'none';$('oneMetric').style.display=innerStage?'':'none';$('conditionsPanel').hidden=innerStage;
+ $('plotHint').textContent=complete?(stage==='poly'?'The first four Legendre polynomials are displayed.':'The accepted functions are mutually orthonormal.'):stage==='poly'?'Drag the bright polynomial; its degree and leading coefficient stay fixed.':'Drag the bright curve to reshape it. Its norm stays equal to one.';
+ draw();if(innerStage)renderArea(s);else indicators(s);
+ $('keep').hidden=innerStage;$('keep').disabled=running||complete||maxOverlap(s)>.00065;$('orthogonalize').disabled=running||complete;
+ $('keep').innerHTML=complete?'Family complete':'Keep as <i>'+(stage==='poly'?'P':'e')+'</i><sub>'+(innerStage?1:s.family.length)+'</sub>';
+ const done=innerStage?Math.abs(inner(s.f,s.g))<.00065:complete||maxOverlap(s)<.00065;
+ if(!running){
+  if(statusOverride)rgbaStatus(statusOverride,done);
+  else if(innerStage)rgbaStatus(done?'The positive and negative contributions cancel: orthogonal.':'Reshape g until the signed contributions cancel.',done);
+  else if(complete)rgbaStatus(stage==='poly'?'You have constructed P₀, P₁, P₂ and P₃, displayed with their conventional Legendre normalization.':'Four mutually orthonormal functions have been constructed.',true);
+  else if(done)rgbaStatus('Every inner product is zero. Keep this function to continue.',true);
+  else if(s.preserve&&s.locked.length)rgbaStatus('Locked conditions remain zero as you reshape the candidate.');
+  else if(s.preserve)rgbaStatus('Move each overlap near zero; release to lock it.');
+  else rgbaStatus('Bring every inner product to zero. Editing one can disturb another.');
+ }
+ $('actionHint').textContent=innerStage?'Orthogonalize removes the component parallel to the fixed function.':complete?'Tap the current stage tab to begin again.':stage==='poly'?'The candidate remains a polynomial of the indicated degree. Orthogonalize subtracts projections in sequence.':'Each candidate starts constant. You may need to reshape it to obtain an independent direction.';
+ const trans=$('transition'),next=stage==='inner'?'family':'poly',offer=stage==='inner'&&done||stage==='family'&&complete;
+ trans.classList.toggle('visible',offer);$('transitionText').textContent=stage==='inner'?'One zero inner product is easy. What about several at once?':'You built an orthogonal family. What if each function must be a polynomial?';$('nextStage').dataset.target=next;$('nextStage').textContent=stage==='inner'?'Build a family →':'Build Legendre →';
+ $('explanation').innerHTML=stage==='inner'?'<p>The signed contributions above add to the inner product <span class="formula">⟨<i>f</i>,<i>g</i>⟩ = ∫<sub>−1</sub><sup>1</sup> <i>f</i>(<i>x</i>)<i>g</i>(<i>x</i>) d<i>x</i></span>. When the positive and negative contributions cancel, the functions are orthogonal.</p><p>Orthogonalize subtracts the projection of the candidate along the fixed function and renormalizes it. Both manual adjustment and automatic projection aim for the same condition.</p>':stage==='family'?'<p>Each accepted function e<sub>j</sub> has unit L² norm. A new g must satisfy ⟨g,e<sub>j</sub>⟩=0 for every retained function. Multiple zero inner products construct an orthonormal family.</p><p>With Preserve orthogonality enabled, a nearly solved condition locks when you release the curve. Subsequent changes are projected into the orthogonal complement of the locked functions. Orthogonalize performs successive Gram–Schmidt subtractions.</p><p class="formula">g<sub>⊥</sub> = g − ∑<sub>j</sub>⟨g,e<sub>j</sub>⟩e<sub>j</sub></p>':'<p>Here the candidate p<sub>n</sub> is a polynomial of exact degree n, with fixed leading coefficient. Dragging a point changes the lower-degree coefficients with the smallest possible L² change, subject to the constraint at the dragged point. Locked inner products are preserved by restricting those changes to an orthogonal complement.</p><p>Requiring the n lower-degree inner products to vanish uniquely determines a polynomial with the chosen leading coefficient. Retained curves are displayed as the standard Legendre polynomials <i>P</i><sub>n</sub>, with <i>P</i><sub>n</sub>(1)=1. Internally, normalized copies are used when calculating projections and overlap indicators.</p><p>Orthogonalize removes projections onto the unit-normalized versions of <i>P</i><sub>0</sub>, <i>P</i><sub>1</sub>, … sequentially. The leading coefficient remains fixed because every subtracted function has lower degree.</p>';
+}
+function switchStage(id){if(!stageDefaults[id])return;stop();states[id]=stageDefaults[id]();stage=id;statusOverride='';closeSettings();render()}
+function closeSettings(){$('settingsPanel').classList.remove('open');$('settingsBtn').setAttribute('aria-expanded','false')}
+function stop(){animationId++;running=false;drag=false;pointer=null;$('editMark').style.opacity='0'}
+function resetPreset(mode,key){stop();const s=states[mode];s.key=key;if(mode==='inner'){s.f=unit(spline(XN.map(PRESETS[key].fn)));s.g=unit(spline(Array(N).fill(1)))}else{s.family=[unit(spline(XN.map(PRESETS[key].fn)))];s.g=unit(spline(Array(N).fill(1)));s.focus=0;s.locked=[]}statusOverride='';render()}
+function point(e){const rect=svg.getBoundingClientRect(),px=(e.clientX-rect.left)*620/rect.width,py=(e.clientY-rect.top)*355/rect.height;return {x:clamp(-1+2*(px-LEFT)/(RIGHT-LEFT),-1,1),y:clamp(MINY+(BOTTOM-py)*(MAXY-MINY)/(BOTTOM-TOP),MINY,MAXY),px,py}}
+function touchDown(e){if(running||isComplete()||(e.button!==undefined&&e.button!==0))return;const p=point(e);if(p.px<LEFT-13||p.px>RIGHT+13||p.py<TOP-17||p.py>BOTTOM+20)return;
+ stop();drag=true;pointer=e.pointerId;lastY=p.y;svg.setPointerCapture(pointer);$('editMark').style.opacity='1';$('editMark').setAttribute('cx',xpx(p.x));$('editMark').setAttribute('cy',ypx(val(candidate(),p.x)));e.preventDefault();}
+function polyChange(s,x,deltaY){const n=s.family.length,raw=s.g;const allowed=[];for(let i=0;i<n;i++)if(!s.preserve||!s.locked.includes(i))allowed.push(s.family[i]);if(!allowed.length)return;
+ let kernel=poly([0]);for(const e of allowed)kernel=add(kernel,e,val(e,x));const kxx=val(kernel,x);if(kxx<1e-10)return;
+ // Riesz representer in P_(n-1); projection onto unlocked polynomial directions.
+ // Move the *displayed normalized* polynomial close to the finger's requested displacement.
+ const initial=val(candidate(s),x),target=clamp(initial+deltaY,-2.65,2.65);
+ const A=inner(raw,raw),B=inner(raw,kernel),C=inner(kernel,kernel),a=val(raw,x);
+ let t=clamp(deltaY*Math.sqrt(A)/kxx,-1.5,1.5);
+ for(let j=0;j<4;j++){
+  const d2=Math.max(1e-12,A+2*t*B+t*t*C),root=Math.sqrt(d2),z=(a+t*kxx)/root;
+  const derivative=(kxx*d2-(a+t*kxx)*(B+t*C))/(d2*root);
+  if(Math.abs(derivative)<1e-4)break;
+  t=clamp(t+(target-z)/derivative,-2.0,2.0)
+ }
+ const next=add(raw,kernel,t);if(norm(next)>1e-8)s.g=next;
+}
+function freeChange(s,x,dy){const sigma=.19,delta=spline(XN.map(xx=>dy*1.65*Math.exp(-.5*((xx-x)/sigma)**2)));
+ const locked=s.preserve?s.locked.map(j=>s.family[j]):[],direction=locked.length?orth(delta,locked):delta;
+ let next=unit(add(s.g,direction));if(next){if(locked.length)next=closest(next,locked)||next;s.g=next}
+}
+function touchMove(e){if(!drag||pointer!==e.pointerId)return;const p=point(e),dy=clamp(p.y-lastY,-.33,.33);lastY=p.y;
+ if(Math.abs(dy)>1e-7){if(stage==='poly')polyChange(current(),p.x,dy);else freeChange(current(),p.x,dy);statusOverride='';render()}
+ $('editMark').setAttribute('cx',xpx(p.x));$('editMark').setAttribute('cy',ypx(val(candidate(),p.x)));e.preventDefault()}
+async function touchUp(e){if(!drag||pointer!==e.pointerId)return;drag=false;pointer=null;$('editMark').style.opacity='0';try{svg.releasePointerCapture(e.pointerId)}catch(_){};
+ if(stage==='inner'){const s=current();if(Math.abs(inner(s.f,s.g))<.025&&Math.abs(inner(s.f,s.g))>.00065)await magnet();}
+ else{if(current().preserve)await lockNearby();else if(maxOverlap()<.025&&maxOverlap()>.00065)await magnet()}}
+function delay(ms,id){return new Promise(ok=>setTimeout(()=>ok(animationId===id),ms))}
+async function animate(from,to,ms,id,rawPoly=false){return new Promise(resolve=>{
+ const start=performance.now();function frame(now){if(id!==animationId){resolve(false);return}const z=clamp((now-start)/ms,0,1),t=z*z*(3-2*z);
+ current().g=rawPoly?add(scale(from,1-t),to,t):arc(from,to,t);render();if(z<1)requestAnimationFrame(frame);else{current().g=to;render();resolve(true)}}requestAnimationFrame(frame)
+ })}
+async function magnet(){if(running||isComplete())return;const s=current(),refs=previous(s),target=closest(s.g,refs);if(!target){statusOverride='This function lies in the previous span. Reshape it to introduce a new direction.';render();return}
+ const orig=stage==='poly'?orth(s.g,refs):target;running=true;const id=++animationId;rgbaStatus('Completing the orthogonal projection…');render();
+ const success=await animate(s.g,orig,230,id,stage==='poly');if(!success)return;running=false;statusOverride='';render();}
+async function lockNearby(){const s=current();if(!s.preserve||running||isComplete())return;let last=-1;
+ for(let pass=0;pass<previous(s).length;pass++){
+ const rows=overlaps(s).map((v,i)=>({i,a:Math.abs(v)})).filter(q=>!s.locked.includes(q.i)&&q.a<.025);
+ if(!rows.length)break;rows.sort((a,b)=>a.i===s.focus?-1:b.i===s.focus?1:a.a-b.a);const j=rows[0].i;
+ const refs=[...s.locked,j].map(i=>s.family[i]),target=stage==='poly'?orth(s.g,refs):closest(s.g,refs);
+ if(!target||norm(target)<1e-9){statusOverride='The candidate needs an independent direction before this condition can lock.';render();return}
+ running=true;const id=++animationId;s.focus=j;rgbaStatus('Preserving orthogonality to '+(stage==='poly'?'P':'e')+sub(j)+'…');render();
+ const ok=await animate(s.g,target,180,id,stage==='poly');if(!ok)return;s.locked.push(j);s.locked.sort((a,b)=>a-b);last=j;running=false;render();
+ }
+ if(last>=0){statusOverride='Locked '+(stage==='poly'?'P':'e')+sub(last)+'. Subsequent edits preserve '+s.locked.length+' condition'+(s.locked.length===1?'':'s')+'.';render()}
+}
+async function orthogonalize(){if(running||isComplete())return;const s=current(),refs=previous(s),raw=stage==='poly';
+ const end=raw?orth(s.g,refs):closest(s.g,refs);
+ if(!end||norm(end)<1e-8){statusOverride='This candidate lies in the earlier span. Reshape it to create an independent direction.';render();return}
+ running=true;const id=++animationId;statusOverride='';render();
+ for(let j=0;j<refs.length;j++){
+  if(id!==animationId)return;const e=refs[j],amount=inner(s.g,e);if(stage!=='inner')s.focus=j;
+  rgbaStatus('Subtracting the projection along '+(stage==='inner'?'f':(stage==='poly'?'P':'e')+sub(j))+' · '+(j+1)+' of '+refs.length+'…');render();
+  if(Math.abs(amount)>1e-9){const next=add(s.g,e,-amount),target=raw?next:unit(next);if(!target){running=false;render();return}if(!await animate(s.g,target,580,id,raw))return}
+  else if(!await delay(220,id))return;
+  if(stage!=='inner'&&s.preserve&&!s.locked.includes(j))s.locked.push(j);
+  if(!await delay(120,id))return;
+ }
+ s.g=end;if(stage!=='inner'&&s.preserve)s.locked=refs.map((_,i)=>i);
+ running=false;statusOverride='';render()
+}
+function keep(){if(stage==='inner'||running||isComplete()||maxOverlap()>.00065)return;
+ const s=current(),q=stage==='poly'?orth(s.g,s.family):closest(s.g,s.family),e=unit(q);if(!e){statusOverride='The candidate needs an independent direction.';render();return}
+ s.family.push(e);s.locked=[];s.focus=Math.max(0,s.family.length-1);
+ if(s.family.length<4)s.g=stage==='poly'?poly(MONIC[s.family.length]):unit(spline(Array(N).fill(1)));else s.focus=3;
+ statusOverride='';render();}
+function changeDisplay(d){const s=current();if(stage==='inner')return;s.display=d;render()}
+function changePreserve(on){const s=current();if(stage==='inner')return;preservePreference=on;s.preserve=on;if(!on)s.locked=[];statusOverride='';render();if(on)lockNearby()}
+function newFixed(){if(stage==='poly')return;const s=current(),keys=Object.keys(PRESETS).filter(k=>k!==s.key);resetPreset(stage,keys[Math.floor(Math.random()*keys.length)])}
+// Selecting any stage, including the current tab, starts it from its prescribed initial state.
+for(const b of document.querySelectorAll('[data-stage]'))b.addEventListener('click',()=>switchStage(b.dataset.stage));
+$('nextStage').addEventListener('click',()=>switchStage($('nextStage').dataset.target));
+$('functionChoice').addEventListener('change',e=>resetPreset(stage,e.target.value));$('newFunction').addEventListener('click',newFixed);
+$('orthogonalize').addEventListener('click',orthogonalize);$('keep').addEventListener('click',keep);
+$('settingsBtn').addEventListener('click',()=>{const p=$('settingsPanel');p.classList.toggle('open');$('settingsBtn').setAttribute('aria-expanded',String(p.classList.contains('open')))});
+for(const b of document.querySelectorAll('[data-display]'))b.addEventListener('click',()=>changeDisplay(b.dataset.display));
+$('preserveToggle').addEventListener('change',e=>changePreserve(e.target.checked));
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('.settingswrap'))closeSettings()});document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSettings()});
+svg.addEventListener('pointerdown',touchDown);svg.addEventListener('pointermove',touchMove);svg.addEventListener('pointerup',touchUp);svg.addEventListener('pointercancel',touchUp);svg.addEventListener('lostpointercapture',touchUp);
+window.__orthDebug={stage:(s)=>switchStage(s),state:()=>({stage,inner:inner(states.inner.f,states.inner.g),innerNorm:norm(states.inner.g),family:states.family.family.map(e=>e.a.slice()),poly:states.poly.family.map(e=>e.a.slice()),degree:states.poly.family.length,polyCandidate:states.poly.g.a.slice(),polyOverlaps:stage==='poly'?overlaps(states.poly):null,familyOverlaps:stage==='family'?overlaps(states.family):null,locked:current().locked||[],preserve:current().preserve||false,preservePreference,busy:running}),orthogonalize,keep,inner,norm,poly,unit,val,changeDisplay,changePreserve,setCandidate:(a)=>{const s=current();s.g=stage==='poly'?poly(a):unit(spline(a));render()},nearest:()=>closest(current().g,previous(current())),polyChange:(x,dy)=>{polyChange(states.poly,x,dy);render()},resetPoly:()=>{states.poly=stageDefaults.poly();render()}};
+grid();render();
+})();
+</script>
+</body>
+</html>

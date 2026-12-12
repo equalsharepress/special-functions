@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#ffffff"><title>Conformal grids v2 — interactive exploration</title><style>body{margin:0;padding:clamp(12px,3vw,36px);background:#ffffff;}</style></head>
+<body><script>
+const display = node => document.body.appendChild(node);
+// Conformal grids v2 · Observable 2.0
+// Paste into a JavaScript cell. No external dependencies.
+{
+  const root = document.createElement('section');
+  root.className = 'cg-explorer';
+  root.innerHTML = `
+  <style>
+    .cg-explorer { --ink:#273b48; --muted:#7b8990; --blue:#4389a6; --ochre:#bd8465; --gold:#b78231; color:var(--ink); max-width:1160px; margin:0 auto; font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; -webkit-font-smoothing:antialiased; }
+    .cg-explorer * {box-sizing:border-box}
+    .cg-explorer .cg-header {margin:0 0 13px}
+    .cg-explorer h2 {margin:0 0 3px; font-size:clamp(23px,3.4vw,29px); font-weight:650; line-height:1.19; letter-spacing:-.042em}
+    .cg-explorer .cg-intro {font-size:13px; color:var(--muted); margin:0}
+    .cg-explorer .cg-bar {display:flex; justify-content:space-between; align-items:center; gap:12px; margin:16px 0 14px; flex-wrap:wrap}
+    .cg-explorer .cg-options {display:flex; gap:7px; flex-wrap:wrap}
+    .cg-explorer button {font-family:inherit;cursor:pointer;touch-action:manipulation}
+    .cg-explorer .cg-f {background:#f8f9f8; border:1px solid #e1e8ea; color:#63727d; border-radius:99px; padding:8px 17px; font-size:14px; line-height:1.1; font-weight:550; transition:background .15s}
+    .cg-explorer .cg-f:hover {background:#ecf1f2}
+    .cg-explorer .cg-f[aria-pressed="true"] {background:#415b6a; color:white; border-color:#415b6a}
+    .cg-explorer button:focus-visible,.cg-explorer canvas:focus-visible {outline:2px solid #548db3;outline-offset:3px}
+    .cg-explorer .cg-reset {border:0;background:transparent;color:#8c969d;padding:6px 3px;font-size:12px}
+    .cg-explorer .cg-reset:hover {color:#344c5e}
+    .cg-explorer .cg-views {display:grid;grid-template-columns:repeat(2,minmax(0,1fr)); gap:15px;align-items:start}
+    .cg-explorer .cg-panel {min-width:0}
+    .cg-explorer .cg-panel-top {display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:0 1px 7px}
+    .cg-explorer .cg-title {font-size:13px;font-weight:620; color:#455a68}
+    .cg-explorer .cg-desc {font:italic 16px/1.2 Georgia,"Times New Roman",serif;color:#85949d}
+    .cg-explorer .cg-view {width:100%; aspect-ratio:1.13 / 1;position:relative;overflow:hidden;border:1px solid #e8eeef;border-radius:9px;background:#fbfcfd}
+    .cg-explorer canvas {display:block;width:100%;height:100%;user-select:none;-webkit-user-select:none;touch-action:none}
+    .cg-explorer .cg-active-canvas {cursor:grab}
+    .cg-explorer .cg-active-canvas:active {cursor:grabbing}
+    .cg-explorer .cg-footer {display:flex;justify-content:space-between;gap:8px 20px; flex-wrap:wrap;align-items:center;padding:13px 2px 0}
+    .cg-explorer .cg-hint {margin:0;color:#72828d;font-size:12px}
+    .cg-explorer .cg-key {display:flex;align-items:center;gap:7px;font-size:12px;color:#8b989f;white-space:nowrap}
+    .cg-explorer .cg-swatch {display:inline-block;width:17px;height:0;border-top:2px solid #bd8465;vertical-align:middle}
+    .cg-explorer .cg-swatch.blue {border-color:#4389a6}
+    @media(max-width:680px) {
+      .cg-explorer .cg-views {grid-template-columns:1fr;gap:16px}
+      .cg-explorer .cg-view {aspect-ratio:1.33 / 1}
+      .cg-explorer .cg-bar {margin:13px 0 12px}
+      .cg-explorer .cg-f {padding:7px 15px}
+      .cg-explorer .cg-hint {font-size:11.5px}
+    }
+    @media(prefers-reduced-motion:reduce){.cg-explorer .cg-f {transition:none}}
+  </style>
+  <div class="cg-header"><h2>Conformal grids</h2><p class="cg-intro">Move an angle through a mapping, carried by a small lattice.</p></div>
+  <div class="cg-bar">
+    <div class="cg-options" role="group" aria-label="Choose complex mapping">
+      <button type="button" class="cg-f" data-function="square" aria-pressed="true">z²</button>
+      <button type="button" class="cg-f" data-function="inverse" aria-pressed="false">1/z</button>
+      <button type="button" class="cg-f" data-function="exp" aria-pressed="false">eᶻ</button>
+    </div>
+    <button class="cg-reset" type="button" title="Restore starting lattice">Reset lattice ↺</button>
+  </div>
+  <div class="cg-views">
+    <div class="cg-panel">
+      <div class="cg-panel-top"><span class="cg-title">Original grid</span><span class="cg-desc">z-plane</span></div>
+      <div class="cg-view"><canvas class="cg-source" role="img" tabindex="0" aria-label="Source complex plane with draggable shaded lattice. Drag the lattice to move it, pull colored handles to change its directions, or drag the angle-marked corner to rotate the lattice about its center."></canvas></div>
+    </div>
+    <div class="cg-panel">
+      <div class="cg-panel-top"><span class="cg-title">Mapped grid</span><span class="cg-desc cg-formula">w = z²</span></div>
+      <div class="cg-view"><canvas class="cg-image" role="img" aria-label="Mapped image of grid and highlighted lattice with an angle wedge at a corresponding vertex."></canvas></div>
+    </div>
+  </div>
+  <div class="cg-footer">
+    <p class="cg-hint">Drag the lattice to move it. Pull the colored handles to stretch or skew; drag the angle corner to rotate.</p>
+    <div class="cg-key"><span class="cg-swatch"></span><span class="cg-swatch blue"></span>Corresponding grid directions</div>
+  </div>`;
+
+  const source = root.querySelector('.cg-source');
+  const image = root.querySelector('.cg-image');
+  const formula = root.querySelector('.cg-formula');
+  const optionButtons = Array.from(root.querySelectorAll('.cg-f'));
+  // Start with a 30% larger patch, retaining its slightly oblique lattice.
+  const defaults = {
+    square: {c:{x:.92,y:.47}, a:{x:.65,y:.026}, b:{x:.221,y:.624}},
+    inverse: {c:{x:1.28,y:.35}, a:{x:.572,y:.039}, b:{x:.195,y:.559}},
+    exp: {c:{x:.15,y:.42}, a:{x:.676,y:.026}, b:{x:.208,y:.611}}
+  };
+  const views = {
+    square: {cx:0,cy:0,half:4.4},
+    inverse:{cx:0,cy:0,half:1.9},
+    exp:{cx:.6,cy:0,half:2.55}
+  };
+  let fn='square', patch=copy(defaults.square), active=null, buffers=[], metrics=[], scheduled=false;
+  const copper='#bd8465', blue='#4389a6';
+  const add=(p,q)=>({x:p.x+q.x,y:p.y+q.y});
+  const sub=(p,q)=>({x:p.x-q.x,y:p.y-q.y});
+  const mul=(p,t)=>({x:p.x*t,y:p.y*t});
+  const norm=p=>Math.hypot(p.x,p.y);
+  const rotate=(p,t)=>({x:p.x*Math.cos(t)-p.y*Math.sin(t),y:p.x*Math.sin(t)+p.y*Math.cos(t)});
+  const cmul=(p,q)=>({x:p.x*q.x-p.y*q.y,y:p.x*q.y+p.y*q.x});
+  function copy(o){return {c:{...o.c},a:{...o.a},b:{...o.b}}}
+  function f(z){
+    if(fn==='square')return {x:z.x*z.x-z.y*z.y,y:2*z.x*z.y};
+    if(fn==='exp'){const e=Math.exp(Math.min(z.x,80));return {x:e*Math.cos(z.y),y:e*Math.sin(z.y)}}
+    const d=z.x*z.x+z.y*z.y;
+    if(d<1e-9)return null;
+    return {x:z.x/d,y:-z.y/d};
+  }
+  function df(z){
+    if(fn==='square')return mul(z,2);
+    if(fn==='exp')return f(z);
+    const d=z.x*z.x+z.y*z.y;
+    if(d<1e-9)return null;
+    return {x:(z.y*z.y-z.x*z.x)/(d*d),y:2*z.x*z.y/(d*d)};
+  }
+  function local(s,t){return add(patch.c,add(mul(patch.a,s),mul(patch.b,t)))}
+  function projected(z,isImage){return isImage?f(z):z}
+  function makeMetric(canvas,index){
+    const r=canvas.getBoundingClientRect();
+    const W=Math.max(60,r.width),H=Math.max(60,r.height),dpr=Math.min(window.devicePixelRatio||1,2);
+    canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);
+    const v=index===0?{cx:0,cy:0,half:2.48}:views[fn];
+    const s=H/(2*v.half);
+    return {W,H,dpr,scale:s,cx:v.cx,cy:v.cy,centerX:W/2,centerY:H/2};
+  }
+  function screen(p,m){return {x:m.centerX+(p.x-m.cx)*m.scale,y:m.centerY-(p.y-m.cy)*m.scale}}
+  function world(p,m){return {x:(p.x-m.centerX)/m.scale+m.cx,y:(m.centerY-p.y)/m.scale+m.cy}}
+  function ptOf(z,index){const q=projected(z,index===1);return q&&Number.isFinite(q.x)&&Number.isFinite(q.y)?screen(q,metrics[index]):null}
+  function ctxSetup(ctx,m){ctx.setTransform(m.dpr,0,0,m.dpr,0,0);ctx.lineCap='round';ctx.lineJoin='round'}
+  function drawCurve(ctx,index,pointAt,N,threshold){
+    const m=metrics[index];let previous=null,connected=false;
+    ctx.beginPath();
+    for(let i=0;i<=N;i++){
+      const p=ptOf(pointAt(i/N),index);
+      const good=p && Math.abs(p.x)<m.W*25&&Math.abs(p.y)<m.H*25;
+      if(!good || (previous&&Math.hypot(p.x-previous.x,p.y-previous.y)>threshold)){
+        previous=good?p:null;connected=false;
+        if(good) {ctx.moveTo(p.x,p.y);connected=true}
+      } else {
+        if(!connected)ctx.moveTo(p.x,p.y);else ctx.lineTo(p.x,p.y);
+        previous=p;connected=true;
+      }
+    }
+    ctx.stroke();
+  }
+  function background(index){
+    const m=metrics[index],buf=document.createElement('canvas');
+    buf.width=Math.round(m.W*m.dpr);buf.height=Math.round(m.H*m.dpr);
+    const ctx=buf.getContext('2d');ctxSetup(ctx,m);
+    ctx.fillStyle='#fbfcfd';ctx.fillRect(0,0,m.W,m.H);
+    ctx.save();ctx.beginPath();ctx.rect(0,0,m.W,m.H);ctx.clip();
+    const n=7,step=.55;
+    for(let family=0;family<2;family++){
+      ctx.strokeStyle=family===0?'rgba(189,132,101,.19)':'rgba(67,137,166,.18)';
+      ctx.lineWidth=index===0?.87:.93;
+      for(let k=-n;k<=n;k++){
+        const c=k*step;
+        const range=4.6;
+        drawCurve(ctx,index,t=>family===0?{x:-range+2*range*t,y:c}:{x:c,y:-range+2*range*t},270,Math.max(m.W,m.H)*.42);
+      }
+    }
+    // Faint origin axes, without numerical tick marks.
+    if(index===0){
+      ctx.strokeStyle='rgba(92,111,122,.17)';ctx.lineWidth=1.1;
+      const O=screen({x:0,y:0},m);
+      ctx.beginPath();ctx.moveTo(0,O.y);ctx.lineTo(m.W,O.y);ctx.moveTo(O.x,0);ctx.lineTo(O.x,m.H);ctx.stroke();
+    }
+    ctx.restore();return buf;
+  }
+  // Under 1/z, a patch enclosing the pole maps to an unbounded region.
+  // Pixelwise inverse membership correctly fills the *outside* of its mapped
+  // boundary (and also handles a boundary passing precisely through the pole).
+  const maskCanvas=document.createElement('canvas');
+  function inverseFill(ctx,m){
+    const A=patch.a,B=patch.b,C=patch.c,det=A.x*B.y-A.y*B.x;
+    if(Math.abs(det)<1e-10)return;
+    const res=Math.min(1,650/Math.max(m.W,m.H)),W=Math.max(1,Math.ceil(m.W*res)),H=Math.max(1,Math.ceil(m.H*res));
+    if(maskCanvas.width!==W)maskCanvas.width=W;
+    if(maskCanvas.height!==H)maskCanvas.height=H;
+    const mc=maskCanvas.getContext('2d');
+    const data=mc.createImageData(W,H),rgba=data.data;
+    const dx=m.W/W,dy=m.H/H;
+    for(let j=0;j<H;j++){
+      const wy=m.cy+(m.centerY-(j+.5)*dy)/m.scale;
+      for(let i=0;i<W;i++){
+        const wx=m.cx+((i+.5)*dx-m.centerX)/m.scale;
+        const den=wx*wx+wy*wy;
+        if(den<1e-16)continue; // w=0 is not the image of any finite z.
+        const px=wx/den-C.x,py=-wy/den-C.y;
+        const a=(px*B.y-py*B.x)/det,b=(A.x*py-A.y*px)/det;
+        if(Math.abs(a)<=1&&Math.abs(b)<=1){
+          const k=(j*W+i)*4;
+          rgba[k]=242;rgba[k+1]=246;rgba[k+2]=242;rgba[k+3]=244;
+        }
+      }
+    }
+    mc.putImageData(data,0,0);
+    ctx.drawImage(maskCanvas,0,0,m.W,m.H);
+  }
+  function paintFill(ctx,index){
+    const m=metrics[index];
+    if(index===1&&fn==='inverse'){
+      inverseFill(ctx,m);
+      return;
+    }
+    let boundary=[];
+    const edge=(s0,t0,s1,t1)=>{
+      for(let j=0;j<=48;j++){
+        const t=j/48;boundary.push(ptOf(local(s0+(s1-s0)*t,t0+(t1-t0)*t),index));
+      }
+    };
+    edge(-1,-1,1,-1);edge(1,-1,1,1);edge(1,1,-1,1);edge(-1,1,-1,-1);
+    if(boundary.some(p=>!p||Math.abs(p.x)>m.W*8||Math.abs(p.y)>m.H*8))return;
+    for(let j=1;j<boundary.length;j++){
+      if(Math.hypot(boundary[j].x-boundary[j-1].x,boundary[j].y-boundary[j-1].y)>Math.max(m.W,m.H)*.7)return;
+    }
+    ctx.beginPath();ctx.moveTo(boundary[0].x,boundary[0].y);
+    for(let j=1;j<boundary.length;j++)ctx.lineTo(boundary[j].x,boundary[j].y);
+    ctx.closePath();
+    ctx.fillStyle='rgba(248,249,244,.92)';ctx.fill();
+    ctx.fillStyle='rgba(220,232,231,.17)';ctx.fill();
+  }
+  function angleWedge(ctx,index){
+    const z=local(-1,-1),m=metrics[index],P=ptOf(z,index),deriv=index===0?{x:1,y:0}:df(z);
+    if(!P||!deriv||norm(deriv)<.025||norm(deriv)>5000)return;
+    const a=cmul(patch.a,deriv),b=cmul(patch.b,deriv);
+    if(norm(a)<1e-6||norm(b)<1e-6)return;
+    const aa=Math.atan2(-a.y,a.x),bb=Math.atan2(-b.y,b.x);
+    const d=Math.atan2(Math.sin(bb-aa),Math.cos(bb-aa));
+    const radius=Math.max(15,Math.min(22,m.H*.058));
+    ctx.save();ctx.fillStyle='rgba(226,174,83,.33)';ctx.strokeStyle='#b17d37';ctx.lineWidth=1.5;
+    ctx.beginPath();ctx.moveTo(P.x,P.y);
+    for(let j=0;j<=25;j++){
+      const theta=aa+d*j/25;
+      ctx.lineTo(P.x+radius*Math.cos(theta),P.y+radius*Math.sin(theta));
+    }
+    ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.beginPath();ctx.arc(P.x,P.y,2.4,0,2*Math.PI);ctx.fillStyle='#9d712d';ctx.fill();
+    ctx.restore();
+  }
+  function drawPatch(ctx,index){
+    const m=metrics[index];ctx.save();ctx.beginPath();ctx.rect(0,0,m.W,m.H);ctx.clip();
+    paintFill(ctx,index);
+    // Five lines per family, making a fixed 4x4 grid.
+    for(let family=0;family<2;family++){
+      ctx.strokeStyle=family===0?copper:blue;
+      ctx.lineWidth=1.75;ctx.globalAlpha=.90;
+      for(let j=0;j<=4;j++){
+        const t=-1+j*.5;
+        drawCurve(ctx,index,q=>family===0?local(-1+2*q,t):local(t,-1+2*q),80,Math.max(m.W,m.H)*.55);
+      }
+    }
+    ctx.globalAlpha=1;
+    // A small wedge shows the angle between tangent directions at one vertex.
+    angleWedge(ctx,index);
+    if(index===0){
+      const center=ptOf(patch.c,0),ha=ptOf(add(patch.c,patch.a),0),hb=ptOf(add(patch.c,patch.b),0);
+      // Basis-direction stems lead visually from the center to the two handles.
+      ctx.lineWidth=2.25;ctx.globalAlpha=.93;
+      for(const [p,col] of [[ha,copper],[hb,blue]]){
+        ctx.strokeStyle=col;ctx.beginPath();ctx.moveTo(center.x,center.y);ctx.lineTo(p.x,p.y);ctx.stroke();
+      }
+      ctx.globalAlpha=1;
+      ctx.beginPath();ctx.arc(center.x,center.y,5.2,0,2*Math.PI);ctx.fillStyle='#334e5d';ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();
+      for(const [p,col] of [[ha,copper],[hb,blue]]){
+        ctx.beginPath();ctx.arc(p.x,p.y,10,0,2*Math.PI);ctx.fillStyle='rgba(255,255,255,.90)';ctx.fill();
+        ctx.beginPath();ctx.arc(p.x,p.y,6.3,0,2*Math.PI);ctx.fillStyle=col;ctx.fill();ctx.lineWidth=1.4;ctx.strokeStyle='#fff';ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
+  function draw(){scheduled=false;for(let index=0;index<2;index++){
+    const canvas=index===0?source:image,m=metrics[index];if(!m)continue;
+    const ctx=canvas.getContext('2d');ctxSetup(ctx,m);
+    ctx.clearRect(0,0,m.W,m.H);ctx.drawImage(buffers[index],0,0,m.W,m.H);
+    drawPatch(ctx,index);
+  }}
+  function queue(){if(!scheduled){scheduled=true;requestAnimationFrame(draw)}}
+  function resize(){metrics=[makeMetric(source,0),makeMetric(image,1)];buffers=[background(0),background(1)];queue()}
+  function setFunction(next){fn=next;patch=copy(defaults[fn]);formula.textContent='w = '+({square:'z²',inverse:'1/z',exp:'eᶻ'}[fn]);
+    optionButtons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.function===fn)));
+    if(metrics.length===2)resize();
+  }
+  optionButtons.forEach(b=>b.addEventListener('click',()=>setFunction(b.dataset.function)));
+  root.querySelector('.cg-reset').addEventListener('click',()=>{patch=copy(defaults[fn]);queue()});
+  function mousePos(event){const r=source.getBoundingClientRect();return {x:event.clientX-r.left,y:event.clientY-r.top}}
+  function insidePatch(z){
+    const D=sub(z,patch.c),A=patch.a,B=patch.b,det=A.x*B.y-A.y*B.x;
+    if(Math.abs(det)<1e-8)return false;
+    const s=(D.x*B.y-D.y*B.x)/det,t=(A.x*D.y-A.y*D.x)/det;
+    return Math.abs(s)<=1.02&&Math.abs(t)<=1.02;
+  }
+  function hitType(pt){
+    const m=metrics[0],ha=ptOf(add(patch.c,patch.a),0),hb=ptOf(add(patch.c,patch.b),0),c=ptOf(patch.c,0);
+    const corner=ptOf(local(-1,-1),0); // The angle-marked vertex is also a rotation handle.
+    if(Math.hypot(pt.x-ha.x,pt.y-ha.y)<19)return 'a';
+    if(Math.hypot(pt.x-hb.x,pt.y-hb.y)<19)return 'b';
+    if(Math.hypot(pt.x-corner.x,pt.y-corner.y)<24)return 'rotate';
+    if(Math.hypot(pt.x-c.x,pt.y-c.y)<20)return 'move';
+    return insidePatch(world(pt,m))?'move':null;
+  }
+  source.addEventListener('pointerdown',event=>{
+    if(event.button!==undefined&&event.button!==0)return;
+    const pt=mousePos(event),kind=hitType(pt);
+    if(!kind)return;
+    event.preventDefault();source.setPointerCapture(event.pointerId);
+    const start=world(pt,metrics[0]);
+    active={id:event.pointerId,kind,start,initial:copy(patch),startAngle:Math.atan2(start.y-patch.c.y,start.x-patch.c.x)};
+    source.style.cursor='grabbing';
+  });
+  source.addEventListener('pointermove',event=>{
+    const pt=mousePos(event);
+    if(!active){source.style.cursor=hitType(pt)?'grab':'default';return}
+    if(event.pointerId!==active.id)return;
+    const z=world(pt,metrics[0]);
+    if(active.kind==='move'){
+      const d=sub(z,active.start);
+      patch.c=add(active.initial.c,d);
+    } else if(active.kind==='rotate') {
+      const theta=Math.atan2(z.y-active.initial.c.y,z.x-active.initial.c.x)-active.startAngle;
+      // Rotate both basis vectors rigidly; shape, size, and center stay fixed.
+      patch.a=rotate(active.initial.a,theta);
+      patch.b=rotate(active.initial.b,theta);
+    } else {
+      let v=sub(z,patch.c);
+      const L=norm(v);
+      if(L<.15)v=mul(v,.15/Math.max(L,1e-6));
+      if(L>1.75)v=mul(v,1.75/L);
+      patch[active.kind]=v;
+    }
+    queue();
+  });
+  function release(event){if(active&&event.pointerId===active.id){active=null;source.style.cursor='grab'}}
+  source.addEventListener('pointerup',release);source.addEventListener('pointercancel',release);
+  source.addEventListener('lostpointercapture',()=>{active=null;source.style.cursor='grab'});
+  source.addEventListener('keydown',event=>{
+    const d=event.shiftKey?.15:.06;
+    const delta=({ArrowLeft:{x:-d,y:0},ArrowRight:{x:d,y:0},ArrowUp:{x:0,y:d},ArrowDown:{x:0,y:-d}})[event.key];
+    if(delta){event.preventDefault();patch.c=add(patch.c,delta);queue()}
+  });
+  const ro=new ResizeObserver(()=>resize());
+  ro.observe(source.parentElement);ro.observe(image.parentElement);
+  // Initial layout is established after the node enters the document.
+  display(root);
+  resize();
+}
+
+</script></body></html>

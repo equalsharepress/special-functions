@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="An interactive Riemann–Liouville fractional differentiation and integration exploration for polynomials, Taylor series, square roots and logarithms.">
+<title>Fractional derivatives — gamma function exploration v3</title>
+<style>html{min-height:100%;background:#0a121d}body{margin:0;padding:clamp(8px,2vw,23px)}</style>
+</head>
+<body>
+<div id="fractional-derivative"></div>
+<script>
+function mountFractionalDerivatives(mount) {
+  const root = mount.attachShadow({mode:'open'});
+  const css = `
+    :host{display:block;color-scheme:dark}
+    *{box-sizing:border-box}
+    .fd{--ink:#e9f2f8;--muted:#9cafc0;--line:#304357;--blue:#74d9e7;--gold:#f7c47a;
+      font-family:ui-sans-serif,system-ui,-apple-system,'Segoe UI',Arial,sans-serif;
+      color:var(--ink);background:radial-gradient(ellipse 100% 60% at 80% -25%,#253b50 0%,#0b1421 75%);
+      border:1px solid #2b4054;border-radius:20px;max-width:1100px;margin:0 auto;
+      padding:clamp(14px,3.8vw,32px);line-height:1.45}
+    .eyebrow{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#90c2d2;font-weight:750}
+    .intro{display:flex;justify-content:space-between;align-items:end;gap:12px 20px;flex-wrap:wrap;margin:5px 0 20px}
+    h2{font-size:clamp(24px,3.5vw,36px);font-weight:700;letter-spacing:-.042em;line-height:1.12;margin:0 0 7px}
+    .subtitle{font-size:12px;color:var(--muted);max-width:610px;margin:0}
+    .formula{font:19px Georgia,'Times New Roman',serif;color:#d6edf5;letter-spacing:.015em;white-space:nowrap}
+    .control{background:#142437;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+    .controls-top{display:flex;gap:12px 18px;align-items:end;justify-content:space-between;flex-wrap:wrap;margin-bottom:16px}
+    label.label{display:block;text-transform:uppercase;color:#9bb1c4;font-size:10px;letter-spacing:.09em;font-weight:750;margin-bottom:6px}
+    .select-wrap{flex:1;min-width:220px;max-width:570px}
+    select{display:block;width:100%;border:1px solid #45617a;border-radius:9px;color:#e9f2fc;background:#101e2e;
+      font:600 13px ui-sans-serif,system-ui,sans-serif;padding:10px 32px 10px 11px;cursor:pointer}
+    .orderinfo{min-width:170px;text-align:right}
+    .order{font-size:26px;line-height:1.1;font-weight:700;letter-spacing:-.035em;font-variant-numeric:tabular-nums;color:var(--blue)}
+    .order.integer{color:var(--gold)}
+    .kind{font-size:11px;color:#9cb0c3;margin-top:3px;min-height:17px}
+    .range-row{display:flex;align-items:center;gap:12px}
+    .slider-wrap{flex:1;min-width:0}
+    input[type=range]{width:100%;height:27px;margin:0;cursor:pointer;accent-color:var(--blue);touch-action:pan-y}
+    input[type=range].integer{accent-color:var(--gold)}
+    .tick-labels{display:flex;justify-content:space-between;color:#a8bbcc;font-size:12px;font-weight:700;padding:0 6px;
+      font-variant-numeric:tabular-nums}
+    .tick-labels span{min-width:26px;text-align:center;transition:color .12s;cursor:pointer;
+      padding:4px 0 2px;border-radius:5px;touch-action:manipulation;user-select:none}
+    .tick-labels span:hover{background:#263e50;color:#e0edf7}
+    .tick-labels span:focus-visible{outline:2px solid #86e4f2;outline-offset:1px}
+    .tick-labels span.active{color:var(--gold)}
+    .plot-card{background:linear-gradient(160deg,#122235,#0d1826);border:1px solid #2e4356;border-radius:14px;padding:12px;overflow:hidden}
+    .plot-head{display:flex;justify-content:space-between;gap:5px 14px;align-items:center;flex-wrap:wrap;margin:2px 3px 11px}
+    .heading{font-weight:740;font-size:13px;color:#e6f0f7}
+    .legend{display:flex;gap:14px;align-items:center;flex-wrap:wrap;color:#bbcddd;font-size:11px}
+    .key{width:21px;height:0;border-top:2px solid #93a5b8;display:inline-block;vertical-align:middle;margin-right:5px}
+    .key.original{border-top-style:dashed}
+    .key.transformed{border-top-width:3px;border-color:var(--blue)}
+    .fd.integer .key.transformed{border-color:var(--gold)}
+    .plot-shell{position:relative;background:#0c1826;border:1px solid #263c50;border-radius:10px;overflow:hidden}
+    canvas{display:block;width:100%;height:420px;cursor:crosshair;touch-action:pan-y}
+    .probe{position:absolute;left:12px;top:11px;pointer-events:none;background:rgba(9,20,33,.88);padding:7px 10px;
+      border:1px solid #40566d;border-radius:8px;font-size:11px;font-variant-numeric:tabular-nums;color:#d6e5f0;display:none}
+    .probe.visible{display:block}
+    .footer{display:flex;align-items:start;justify-content:space-between;gap:8px 14px;flex-wrap:wrap;margin:12px 4px 2px}
+    .poly{font:16px Georgia,'Times New Roman',serif;color:#e5f1f7;overflow-wrap:anywhere}
+    .note{font-size:11px;color:#97aabd;max-width:520px;text-align:right}
+    .clip-hint{font-size:10px;color:#b7cad5;padding:0 3px;display:none}
+    .clip-hint.visible{display:inline}
+    .math-foot{margin-top:12px;font-size:11px;color:#90a7ba;display:flex;justify-content:space-between;gap:6px 15px;flex-wrap:wrap}
+    .math-foot .gamma{font:15px Georgia,'Times New Roman',serif;color:#c7dde7}
+    :focus-visible{outline:2px solid #86e4f2;outline-offset:3px}
+    @media(max-width:630px){.intro{margin-bottom:14px}.formula{font-size:15px}.control{padding:12px}
+      .select-wrap{min-width:100%}.orderinfo{text-align:left}.controls-top{gap:10px}
+      canvas{height:315px}.legend{gap:9px}.note{text-align:left}.footer{gap:5px}
+      .math-foot .gamma{font-size:13px}.plot-card{padding:9px}}
+    @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+  `;
+  root.innerHTML = `<style>${css}</style>
+  <section class="fd" aria-label="Fractional differentiation exploration">
+    <div class="eyebrow">Gamma function · interactive exploration</div>
+    <div class="intro"><div><h2>Fractional derivatives</h2>
+      <p class="subtitle">Move continuously from two integrations to four derivatives.</p></div>
+      <div class="formula" aria-label="Fractional derivative of x to the beta equals Gamma of beta plus one over Gamma of beta plus one minus alpha times x to beta minus alpha">D<sup>α</sup>x<sup>β</sup> = <span style="display:inline-grid;vertical-align:middle;text-align:center;line-height:1.06;font-size:.78em"><span style="padding:0 3px 2px;border-bottom:1px solid #b5cbd9">Γ(β+1)</span><span style="padding-top:2px">Γ(β+1−α)</span></span> x<sup>β−α</sup></div></div>
+    <div class="control">
+      <div class="controls-top">
+        <div class="select-wrap"><label class="label" for="polynomial">Choose a function</label>
+          <select id="polynomial">
+            <option value="quartic">x²(x − 1)(x − 2)</option>
+            <option value="square">x²</option>
+            <option value="cubic">x(x − 1)(x − 2)</option>
+            <option value="double">x²(x − 1)²</option>
+            <option value="balanced">Balanced quartic (factorial-scaled)</option>
+            <option value="exp">eˣ — Taylor polynomial (degree 32)</option>
+            <option value="sin">sin(x) — Taylor polynomial (degree 41)</option>
+            <option value="sqrt">√x</option>
+            <option value="log">log(x)</option>
+          </select></div>
+        <div class="orderinfo"><div class="order" id="order">α = 0</div><div class="kind" id="kind">Original function</div></div>
+      </div>
+      <div class="range-row">
+        <div class="slider-wrap">
+          <input type="range" id="alpha" min="-2" max="4" value="0" step="0.01" aria-label="Order of differentiation from minus two to four. Drag continuously, or tap integer labels.">
+          <div class="tick-labels"><span data-tick="-2">−2</span><span data-tick="-1">−1</span><span data-tick="0">0</span><span data-tick="1">1</span><span data-tick="2">2</span><span data-tick="3">3</span><span data-tick="4">4</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="plot-card">
+      <div class="plot-head"><div class="heading">Function and fractional derivative</div>
+        <div class="legend"><span class="clip-hint" id="clip-hint">Extreme values clipped ↕</span><span><i class="key original"></i>Original f(x)</span><span><i class="key transformed"></i>D<sup>α</sup>f(x)</span></div></div>
+      <div class="plot-shell"><canvas id="plot" aria-label="Plot of selected function and its fractional derivative. Move cursor or tap to inspect values."></canvas>
+        <div class="probe" id="probe" aria-live="off"></div></div>
+      <div class="footer"><div class="poly" id="poly"></div><div class="note" id="note"></div></div>
+    </div>
+    <div class="math-foot"><span class="gamma">Riemann–Liouville definition · lower terminal 0 · x ≥ 0 where defined</span><span>Drag smoothly; tap near an integer or its label to select it exactly.</span></div>
+  </section>`;
+
+  const $ = (id)=>root.getElementById(id);
+  const sel=$('polynomial'), slider=$('alpha'), order=$('order'), kind=$('kind'), plot=$('plot'), probe=$('probe'), poly=$('poly'), note=$('note'), clipHint=$('clip-hint'), outer=root.querySelector('.fd');
+  const fact=(n)=>{let p=1;for(let k=2;k<=n;k++)p*=k;return p;};
+  // Powers, finite polynomials and higher-degree Maclaurin approximations use
+  // the same Riemann–Liouville operator with lower terminal 0.
+  const facts=Array.from({length:43},(_,i)=>fact(i));
+  const polynomials={
+    quartic:{coeff:[0,0,2,-3,1],label:'P(x) = x⁴ − 3x³ + 2x²',domain:[0,2.85],note:'Zeros at x = 0, 1, 2; watch the extrema and sign changes.'},
+    square:{coeff:[0,0,1],label:'P(x) = x²',domain:[0,3.2],note:'The gamma coefficient and exponent both change continuously.'},
+    cubic:{coeff:[0,2,-3,1],label:'P(x) = x³ − 3x² + 2x',domain:[0,2.9],note:'A cubic with three real zeros.'},
+    double:{coeff:[0,0,1,-2,1],label:'P(x) = x⁴ − 2x³ + x²',domain:[0,2.55],note:'A polynomial with a repeated root at x = 1.'},
+    balanced:{coeff:[0,0,1/2,-1/6,1/24],label:'P(x) = x⁴/24 − x³/6 + x²/2',domain:[0,3.15],note:'Factorial-scaled quartic: its first four derivatives have comparable amplitudes.'},
+    exp:{coeff:Array.from({length:33},(_,n)=>1/facts[n]),label:'P₃₂(x) = Σₙ₌₀³² xⁿ/n!',domain:[0,4.2],note:'Degree-32 Taylor approximation to eˣ; its derivatives remain close over this range.'},
+    sin:{coeff:Array.from({length:42},(_,n)=>n%2===0?0:((n%4===1?1:-1)/facts[n])),label:'P₄₁(x) = Σₖ₌₀²⁰ (−1)ᵏ x²ᵏ⁺¹/(2k+1)!',domain:[0,8],note:'Degree-41 Taylor approximation to sin(x), including higher derivatives.'},
+    sqrt:{power:0.5,label:'f(x) = √x = x¹ᐟ²',domain:[0,3.4],note:'The coefficient vanishes at some half-integer orders; strong curvature can occur near zero.'},
+    log:{type:'log',label:'f(x) = log(x)',domain:[0,3.5],note:'Fractional orders bring in the digamma function ψ, the logarithmic derivative of Γ.'}
+  };
+
+  // Positive-argument log-Gamma, via Lanczos approximation.
+  const lanczos=[0.99999999999980993,676.5203681218851,-1259.1392167224028,771.32342877765313,-176.6150291621406,12.507343278686905,-0.13857109526572012,9.984369578019572e-6,1.5056327351493116e-7];
+  function logGammaPositive(z){
+    if(z<0.5) return Math.log(Math.PI)-Math.log(Math.sin(Math.PI*z))-logGammaPositive(1-z);
+    z-=1;let a=lanczos[0];for(let i=1;i<lanczos.length;i++)a+=lanczos[i]/(z+i);
+    const t=z+7.5;return 0.5*Math.log(2*Math.PI)+(z+0.5)*Math.log(t)-t+Math.log(a);
+  }
+  function invGamma(z){
+    if(z<=0 && Math.abs(z-Math.round(z))<1e-11) return 0; // reciprocal Gamma vanishes at poles
+    return z>0 ? Math.exp(-logGammaPositive(z)) : Math.sin(Math.PI*z)*Math.exp(logGammaPositive(1-z))/Math.PI;
+  }
+  function digamma(z){
+    // Reflection keeps all asymptotic evaluations on the positive real axis.
+    if(z<0.5) return digamma(1-z)-Math.PI/Math.tan(Math.PI*z);
+    let shift=0;
+    while(z<9){shift-=1/z;z++;}
+    const q=1/z, q2=q*q;
+    return shift+Math.log(z)-0.5*q-q2*(1/12-q2*(1/120-q2*(1/252-q2*(1/240-q2*(5/660)))));
+  }
+  function createCoefficients(coeff,alpha){
+    return coeff.map((c,n)=>c===0?0:c*facts[n]*invGamma(n+1-alpha));
+  }
+  function evaluate(coeff,x){let result=0;for(let n=coeff.length-1;n>=0;n--)result=result*x+coeff[n];return result;}
+  function evalFractional(coeff,alpha,x){
+    if(x===0){
+      for(let n=0;n<coeff.length;n++){
+        if(coeff[n]===0)continue;
+        const exponent=n-alpha;
+        if(exponent<0)return coeff[n]>0?Infinity:-Infinity;
+        if(Math.abs(exponent)<1e-10)return coeff[n];
+        return 0;
+      }
+      return 0;
+    }
+    let sum=0;for(let n=0;n<coeff.length;n++)if(coeff[n]!==0)sum+=coeff[n]*Math.pow(x,n-alpha);return sum;
+  }
+  function createTransform(p,alpha){
+    if(p.coeff)return {type:'polynomial',coef:createCoefficients(p.coeff,alpha)};
+    if(p.power!==undefined)return {type:'power',power:p.power,coef:Math.exp(logGammaPositive(p.power+1))*invGamma(p.power+1-alpha)};
+    return {type:'log'};
+  }
+  function originalValue(p,x){
+    if(p.coeff)return evaluate(p.coeff,x);
+    if(p.power!==undefined)return Math.pow(x,p.power);
+    return x===0?NaN:Math.log(x);
+  }
+  function logFractional(alpha,x){
+    const integer=Math.round(alpha);
+    if(Math.abs(alpha-integer)<1e-10){
+      if(integer===0)return Math.log(x);
+      if(integer<0){const k=-integer;return Math.pow(x,k)*invGamma(k+1)*(Math.log(x)+digamma(1)-digamma(k+1));}
+      return ((integer%2===1)?1:-1)*facts[integer-1]/Math.pow(x,integer);
+    }
+    // Differentiate Γ(β+1)/Γ(β+1-α) * x^(β-α) with respect to β at β=0.
+    return Math.pow(x,-alpha)*invGamma(1-alpha)*(Math.log(x)+digamma(1)-digamma(1-alpha));
+  }
+  function transformedValue(p,transform,alpha,x){
+    if(transform.type==='polynomial')return evalFractional(transform.coef,alpha,x);
+    if(transform.type==='power'){
+      if(x===0){if(transform.coef===0)return 0;const exponent=transform.power-alpha;return exponent<0?(transform.coef>0?Infinity:-Infinity):exponent===0?transform.coef:0;}
+      return transform.coef*Math.pow(x,transform.power-alpha);
+    }
+    return x===0?NaN:logFractional(alpha,x);
+  }
+  const state={key:'quartic',alpha:0,probeX:null,alive:true};
+  let observer, plotData, view;
+  function fmt(v){
+    if(!Number.isFinite(v))return 'undefined';
+    if(Math.abs(v)<1e-12)return '0';
+    if(Math.abs(v)>=10000||Math.abs(v)<0.001)return v.toExponential(3).replace('e+','e');
+    return Number(v.toFixed(4)).toString();
+  }
+  function updateUI(){
+    const a=state.alpha, integer=Math.abs(a-Math.round(a))<1e-9;
+    outer.classList.toggle('integer',integer);
+    order.classList.toggle('integer',integer);
+    slider.classList.toggle('integer',integer);
+    order.textContent=`α = ${a<0?'−':''}${Math.abs(a).toFixed(2)}`;
+    const titles={'-2':'Second integral','-1':'First integral','0':'Original function','1':'First derivative','2':'Second derivative','3':'Third derivative','4':'Fourth derivative'};
+    kind.textContent=integer?titles[Math.round(a)]:a<0?'Fractional integral':'Fractional derivative';
+    root.querySelectorAll('[data-tick]').forEach(el=>el.classList.toggle('active',integer&&Number(el.dataset.tick)===Math.round(a)));
+    slider.value=a.toFixed(2);
+    const p=polynomials[state.key];poly.textContent=p.label;note.textContent=p.note;
+    sel.value=state.key;
+  }
+  function niceStep(range,target=5){
+    const raw=range/target;if(!(raw>0))return 1;
+    const p=Math.pow(10,Math.floor(Math.log10(raw)));let v=raw/p;
+    return (v<=1?1:v<=2?2:v<=2.5?2.5:v<=5?5:10)*p;
+  }
+  function prepareData(){
+    const p=polynomials[state.key],transform=createTransform(p,state.alpha),[x0,x1]=p.domain;
+    const series=[];
+    let yminAll=Infinity,ymaxAll=-Infinity,yminCore=Infinity,ymaxCore=-Infinity;
+    // Sample the entire interval including its left boundary. Only explicitly
+    // defined finite values contribute to scaling; nonfinite limits are clipped.
+    for(let i=0;i<=1000;i++){
+      const x=x0+(x1-x0)*i/1000;
+      const f=originalValue(p,x),d=transformedValue(p,transform,state.alpha,x);
+      series.push({x,f,d});
+      for(const y of [f,d]){
+        if(!Number.isFinite(y))continue;
+        yminAll=Math.min(yminAll,y);ymaxAll=Math.max(ymaxAll,y);
+        if(x>=x1*.10){yminCore=Math.min(yminCore,y);ymaxCore=Math.max(ymaxCore,y);}
+      }
+    }
+    if(!(ymaxCore>yminCore)){
+      const center=Number.isFinite(yminCore)?yminCore:0;
+      yminCore=center-1;ymaxCore=center+1;
+    }
+    // The bulk of the curve (x >= 10% of x_max) sets a usable reference
+    // scale. Retain ordinary extrema. Only truly large excursions close to
+    // x=0 are clipped at the chart boundary, without flattening everything.
+    const coreSpan=ymaxCore-yminCore;
+    const allowance=p.type==='log' ? 1.9 : .65;
+    let ymin=Math.max(yminAll,yminCore-allowance*coreSpan);
+    let ymax=Math.min(ymaxAll,ymaxCore+allowance*coreSpan);
+    const clipped=(yminAll<ymin-1e-8*coreSpan)||(ymaxAll>ymax+1e-8*coreSpan);
+    if(!(ymax>ymin)){ymin=-1;ymax=1;}
+    const pad=(ymax-ymin)*.095;ymin-=pad;ymax+=pad;
+    if(ymin>0 && ymin<(ymax-ymin)*.12)ymin=0;
+    if(ymax<0 && -ymax<(ymax-ymin)*.12)ymax=0;
+    plotData={p,transform,series,range:[x0,x1,ymin,ymax],clipped};
+    clipHint.classList.toggle('visible',clipped);
+  }
+  function draw(){
+    if(!state.alive)return;
+    const width=plot.clientWidth,height=plot.clientHeight;
+    if(width<20||height<20)return;
+    const dpr=Math.min(window.devicePixelRatio||1,2.5);
+    if(plot.width!==Math.round(width*dpr)||plot.height!==Math.round(height*dpr)){
+      plot.width=Math.round(width*dpr);plot.height=Math.round(height*dpr);
+    }
+    const ctx=plot.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,width,height);
+    const left=width<520?49:68,right=width<520?12:23,top=22,bottom=41;
+    const pw=width-left-right,ph=height-top-bottom;
+    const [x0,x1,y0,y1]=plotData.range;
+    const X=x=>left+(x-x0)/(x1-x0)*pw,Y=y=>top+(y1-y)/(y1-y0)*ph;
+    view={left,top,pw,ph,X,Y,range:plotData.range};
+    ctx.font=(width<520?'10px':'11px')+' ui-sans-serif,system-ui,sans-serif';
+    ctx.lineWidth=1;ctx.textAlign='right';ctx.textBaseline='middle';
+    let dy=niceStep(y1-y0,height<360?4:6);
+    for(let k=Math.ceil(y0/dy);k<=Math.floor(y1/dy);k++){
+      const y=k*dy,yy=Y(y);if(yy<top-1||yy>top+ph+1)continue;
+      ctx.strokeStyle=Math.abs(y)<dy*0.001?'#627a8e':'#243547';
+      ctx.beginPath();ctx.moveTo(left,yy);ctx.lineTo(left+pw,yy);ctx.stroke();
+      ctx.fillStyle='#97aec1';ctx.fillText(fmt(y),left-8,yy);
+    }
+    ctx.textAlign='center';ctx.textBaseline='top';
+    let dx=niceStep(x1-x0,width<480?4:7);
+    for(let k=Math.ceil(x0/dx);k<=Math.floor(x1/dx);k++){
+      const x=k*dx,xx=X(x);if(xx<left||xx>left+pw)continue;
+      ctx.strokeStyle='#243547';ctx.beginPath();ctx.moveTo(xx,top);ctx.lineTo(xx,top+ph);ctx.stroke();
+      ctx.fillStyle='#97aec1';ctx.fillText(fmt(x),xx,top+ph+9);
+    }
+    ctx.fillStyle='#aac0d0';ctx.textAlign='right';ctx.fillText('x',left+pw,top+ph+27);
+    ctx.textAlign='left';ctx.fillText('y',left-3,3);
+    ctx.save();ctx.beginPath();ctx.rect(left,top,pw,ph);ctx.clip();
+    function line(key,color,lw,dash){
+      ctx.strokeStyle=color;ctx.lineWidth=lw;ctx.setLineDash(dash||[]);ctx.beginPath();
+      let move=true;
+      for(const item of plotData.series){
+        const v=item[key];if(!Number.isFinite(v)){move=true;continue;}
+        const xx=X(item.x),yy=Y(v);
+        if(move){ctx.moveTo(xx,yy);move=false;}else ctx.lineTo(xx,yy);
+      }
+      ctx.stroke();ctx.setLineDash([]);
+    }
+    line('f','#9bacbf',2,[6,5]);
+    const integer=Math.abs(state.alpha-Math.round(state.alpha))<1e-9;
+    line('d',integer?'#f7c47a':'#74d9e7',integer?3.5:3);
+    if(state.probeX!==null){
+      const x=Math.max(x0,Math.min(x1,state.probeX));const px=X(x);
+      ctx.lineWidth=1;ctx.strokeStyle='#7590a4';ctx.setLineDash([3,4]);ctx.beginPath();ctx.moveTo(px,top);ctx.lineTo(px,top+ph);ctx.stroke();ctx.setLineDash([]);
+      for(const [key,color] of [['f','#9bacbf'],['d',integer?'#f7c47a':'#74d9e7']]){
+        const y=key==='f'?originalValue(plotData.p,x):transformedValue(plotData.p,plotData.transform,state.alpha,x);
+        if(Number.isFinite(y)&&y>=y0&&y<=y1){
+          ctx.fillStyle=color;ctx.beginPath();ctx.arc(px,Y(y),4,0,2*Math.PI);ctx.fill();
+          ctx.strokeStyle='#0c1826';ctx.lineWidth=1;ctx.stroke();
+        }
+      }
+    }
+    ctx.restore();
+    if(state.probeX===null){probe.classList.remove('visible');}
+    else{
+      const x=Math.max(x0,Math.min(x1,state.probeX));
+      const f=originalValue(plotData.p,x),d=transformedValue(plotData.p,plotData.transform,state.alpha,x);
+      probe.textContent=`x = ${fmt(x)}    ·    f(x) = ${fmt(f)}    ·    Dᵅf(x) = ${fmt(d)}`;
+      probe.classList.add('visible');
+    }
+  }
+  function render(){prepareData();updateUI();draw();}
+  // Only pointer TAP/CLICK near an integer snaps. During a drag, every
+  // intermediate hundredth remains accessible; there is no sticky dead zone.
+  const MIN=-2, MAX=4, TAP_SNAP=.15;
+  let pointerStart=null;
+  function setAlpha(v){
+    state.alpha=Math.max(MIN,Math.min(MAX,Math.round(v*100)/100));
+    slider.value=state.alpha;
+    render();
+  }
+  slider.addEventListener('input',()=>setAlpha(Number(slider.value)));
+  slider.addEventListener('pointerdown',ev=>{pointerStart={id:ev.pointerId,x:ev.clientX,y:ev.clientY};});
+  slider.addEventListener('pointerup',ev=>{
+    if(pointerStart && pointerStart.id===ev.pointerId){
+      const motion=Math.hypot(ev.clientX-pointerStart.x,ev.clientY-pointerStart.y);
+      if(motion<7){
+        const near=Math.round(Number(slider.value));
+        if(Math.abs(Number(slider.value)-near)<=TAP_SNAP)setAlpha(near);
+      }
+    }
+    pointerStart=null;
+  });
+  slider.addEventListener('pointercancel',()=>{pointerStart=null;});
+  // Each integer tick is also a small direct-selection target.
+  root.querySelectorAll('[data-tick]').forEach(el=>{
+    const v=Number(el.dataset.tick);
+    el.setAttribute('role','button');
+    el.setAttribute('tabindex','0');
+    el.setAttribute('aria-label',`Set differentiation order to ${v}`);
+    el.setAttribute('title',`Select α = ${v}`);
+    el.addEventListener('click',()=>setAlpha(v));
+    el.addEventListener('keydown',ev=>{
+      if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();setAlpha(v);}
+    });
+  });
+  sel.addEventListener('change',()=>{state.key=sel.value;state.alpha=0;state.probeX=null;render();});
+  function updateProbe(ev){
+    if(!view)return;
+    const r=plot.getBoundingClientRect();
+    const x=view.range[0]+(Math.max(view.left,Math.min(view.left+view.pw,ev.clientX-r.left))-view.left)/view.pw*(view.range[1]-view.range[0]);
+    state.probeX=x;draw();
+  }
+  plot.addEventListener('pointermove',updateProbe);
+  plot.addEventListener('pointerdown',updateProbe);
+  plot.addEventListener('pointerleave',ev=>{if(ev.pointerType==='mouse'){state.probeX=null;draw();}});
+  observer = new ResizeObserver(()=>draw());observer.observe(plot);
+  render();
+  return ()=>{state.alive=false;observer.disconnect();};
+}
+
+mountFractionalDerivatives(document.getElementById('fractional-derivative'));
+</script>
+</body>
+</html>

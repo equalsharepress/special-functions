@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Anatomy of a transform · v3.0</title>
+<style>
+:root{color-scheme:dark;--bg:#171c24;--panel:#1d242e;--edge:#303a47;--ink:#edf1f5;--muted:#a3afbd;--blue:#88bcf5;--probe:#f3cb83;--positive:#80d0b3;--negative:#e59a91}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:14px}main{max-width:780px;margin:0 auto;padding:12px max(12px,env(safe-area-inset-right)) 12px max(12px,env(safe-area-inset-left));display:flex;flex-direction:column;gap:9px;min-height:100svh}
+header{display:flex;flex-direction:column;gap:5px} .topbar{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}h1{font-size:20px;font-weight:620;letter-spacing:-.025em;margin:0}.menu-wrap{position:relative;display:flex;align-items:flex-start}.menu-button{border:1px solid #414c5c;background:#232c38;color:var(--ink);border-radius:8px;min-width:34px;height:34px;padding:0 9px;font-size:20px;line-height:1;display:inline-flex;align-items:center;justify-content:center}.menu-button:focus-visible{outline:2px solid var(--probe);outline-offset:2px}.menu{position:absolute;top:40px;right:0;min-width:220px;background:#232c38;border:1px solid #414c5c;border-radius:8px;padding:8px 10px;box-shadow:0 8px 24px rgba(0,0,0,.35);display:none;z-index:20}.menu.open{display:block}.menu-item{display:flex;flex-direction:row;align-items:flex-start;gap:8px;color:var(--ink);font-size:12px;letter-spacing:0;line-height:1.25}.menu-item input{margin:2px 0 0} .intro{color:var(--muted);font-size:12px;margin:0;line-height:1.35}.controls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:8px;margin-top:2px}label{display:flex;flex-direction:column;gap:3px;color:var(--muted);font-size:10px;letter-spacing:.03em}select{width:100%;font:inherit;font-size:13px;letter-spacing:0;color:var(--ink);background:#232c38;border:1px solid #414c5c;border-radius:7px;padding:7px 8px;min-height:34px}select:focus-visible,canvas:focus-visible{outline:2px solid var(--probe);outline-offset:2px}
+.plots{display:grid;grid-template-rows:repeat(4,minmax(106px,1fr));gap:6px;flex:1;min-height:0}.panel{background:var(--panel);border:1px solid var(--edge);border-radius:8px;display:flex;flex-direction:column;min-height:0;overflow:hidden;padding:7px 8px 2px}.panel-head{display:flex;align-items:baseline;justify-content:space-between;gap:6px;white-space:nowrap;line-height:1.15;min-height:18px}.math{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-size:16px;letter-spacing:.005em}.math sub,.math sup{font-size:.72em}.descriptor{color:var(--muted);font-size:11px;font-weight:400;margin-left:6px}.value{font-variant-numeric:tabular-nums;color:var(--probe);font-size:12px;white-space:nowrap}.plot{display:block;width:100%;flex:1;min-height:0;height:0}.target{border-color:#5a5144}.target .plot{touch-action:none;cursor:ew-resize}.source .plot{touch-action:none;cursor:ew-resize}.gesture{font-size:10px;color:var(--muted);white-space:nowrap;letter-spacing:0}.target .math{color:var(--blue)}.formula{font-family:Georgia,"Times New Roman",serif;font-size:13px;text-align:center;color:var(--muted);padding:0 2px;line-height:1.2}.formula sub,.formula sup{font-size:10px}.formula i{color:var(--ink)}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(min-height:680px){main{height:100svh;max-height:940px}.plots{grid-template-rows:repeat(4,minmax(106px,1fr))}}@media(max-height:679px){.plots{grid-template-rows:repeat(4,112px)}}@media(min-width:600px){main{padding-top:18px;padding-bottom:16px;gap:12px}h1{font-size:25px}.intro{font-size:13px}.controls{max-width:500px}.panel{padding:9px 12px 3px}.plots{gap:8px}.math{font-size:18px}.descriptor{font-size:12px}.value{font-size:13px}}@media(max-width:350px){.descriptor{font-size:10px;margin-left:4px}.math{font-size:14px}.value{font-size:11px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="topbar"><h1>Anatomy of a transform</h1><div class="menu-wrap"><button id="menuButton" class="menu-button" aria-label="Options" aria-haspopup="menu" aria-expanded="false" title="Options">⋮</button><div id="menu" class="menu" role="menu" aria-label="Options menu"><label class="menu-item" role="menuitemcheckbox" aria-checked="false"><input id="optEnvelope" type="checkbox"> Show kernel envelope in weighted function</label></div></div></div>
+<p class="intro">Drag across the transform plot to explore the kernel as a probe.</p>
+<div class="controls">
+<label>TRANSFORM<select id="transform" aria-label="Transform"><option value="cosine">Fourier cosine</option><option value="laplace">Laplace</option><option value="mellin">Mellin</option></select></label>
+<label>FUNCTION<select id="example" aria-label="Original function"></select></label>
+</div>
+</header>
+<section class="plots" aria-label="Four synchronized transform plots">
+<div class="panel source"><div class="panel-head"><span><span class="math">f(x)</span><span class="descriptor">Original function</span></span><span class="gesture" id="gesture"></span></div><canvas id="f" class="plot" tabindex="0" role="slider" aria-label="Original function parameter" aria-describedby="fkeys"></canvas><span id="fkeys" class="sr-only">Drag horizontally to change the function. Use arrow keys to change the parameter, Home to restore the original function. On a mouse, scroll over the plot; double-click to restore.</span></div>
+<div class="panel"><div class="panel-head"><span><span class="math" id="kernelLabel">K(x,s)</span><span class="descriptor">Probe</span></span><span class="value" id="kernelValue"></span></div><canvas id="k" class="plot" role="img" aria-label="Kernel at selected transform parameter"></canvas></div>
+<div class="panel"><div class="panel-head"><span><span class="math">f(x)K(x,s)</span><span class="descriptor">Weighted function</span></span></div><canvas id="p" class="plot" role="img" aria-label="Product, shaded by sign"></canvas></div>
+<div class="panel target"><div class="panel-head"><span><span class="math">F(s)</span><span class="descriptor">Transform</span></span><span class="value" id="readout"></span></div><canvas id="t" class="plot" tabindex="0" role="slider" aria-label="Transform parameter s" aria-describedby="keys"></canvas><span id="keys" class="sr-only">Use left and right arrows to change the parameter, Home and End for the endpoints.</span></div>
+</section>
+<div class="formula" id="formula"></div>
+</main>
+<script>
+'use strict';
+// Analytic pairs use the full positive half-line; compact examples use finite quadrature.
+// Composite Simpson quadrature on smooth examples; exact finite-interval transforms for rectangular pulses.
+const bump=(x,c,w)=>{const t=(x-c)/w;return Math.abs(t)<1?0.5*(1+Math.cos(Math.PI*t)):0;};
+const lognormal=(x,q)=>Math.exp(-.5*(Math.log(x/q)/.25)**2)/(x*.25*Math.sqrt(2*Math.PI));
+// q is a single, example-specific function parameter. Horizontal drags translate
+// pulses or simulate a pinch with a stationary virtual left finger.
+// Lanczos gamma on positive real arguments.
+function gamma(z){const c=[676.5203681218851,-1259.1392167224028,771.3234287776531,-176.6150291621406,12.507343278686905,-.13857109526572012,9.984369578019572e-6,1.5056327351493116e-7];if(z<.5)return Math.PI/(Math.sin(Math.PI*z)*gamma(1-z));z-=1;let a=.99999999999980993;for(let i=0;i<c.length;i++)a+=c[i]/(z+i+1);let u=z+7.5;return Math.sqrt(2*Math.PI)*u**(z+.5)*Math.exp(-u)*a;}
+// q is the width / decay length; shared presets retain q across transforms.
+const common={
+ exp:{name:'Exponential decay',id:'exp',f:(x,q)=>Math.exp(-x/q),q:1,min:.5,max:1.6,gesture:'decay length',full:true},
+ gaussian:{name:'Gaussian',id:'gaussian',f:(x,q)=>Math.exp(-((x/q)**2)),q:1,min:.5,max:1.6,gesture:'width',full:true},
+ step:{name:'Rectangular pulse',id:'step',f:(x,q)=>x<=q?1:0,q:1,min:.4,max:2,gesture:'width',breaks:q=>[q],full:true}
+};
+const shared=(id,extra)=>({...common[id],...extra});
+// Scaled erfc integral, stable for nonnegative arguments.
+function erfcx(z){const u=1/(1+.3275911*z);return (((((1.061405429*u-1.453152027)*u+1.421413741)*u-.284496736)*u+.254829592)*u);}
+const specs={
+ cosine:{a:0,b:6,s0:0,s1:14,start:4,xt:[0,1,2,3,4,5,6],st:[0,2,4,6,8,10,12,14],kr:[-1.12,1.12],kt:[-1,0,1],html:'cos(sx)',kernel:(x,s)=>Math.cos(s*x),examples:[
+  {name:'Two frequencies',f:(x,q)=>Math.exp(-x*x/2)*(Math.cos(4*x)+.6*Math.cos(q*x)),s:4,q:9,min:6,max:13,gesture:'spacing',inverse:true,full:true,exact:(s,q)=>Math.sqrt(Math.PI/2)*.5*(Math.exp(-((s-4)**2)/2)+Math.exp(-((s+4)**2)/2)+.6*(Math.exp(-((s-q)**2)/2)+Math.exp(-((s+q)**2)/2)))},
+  {name:'Modulated Gaussian',f:(x,q)=>Math.exp(-.5*(x/q)**2)*Math.cos(6*x),s:6,q:1,min:.5,max:1.6,gesture:'width',full:true,exact:(s,q)=>q*Math.sqrt(Math.PI/2)*.5*(Math.exp(-.5*(q*(s-6))**2)+Math.exp(-.5*(q*(s+6))**2))},
+  shared('gaussian',{s:1,exact:(s,q)=>q*Math.sqrt(Math.PI)/2*Math.exp(-((s*q)**2)/4)}),
+  shared('step',{s:3.5,exact:(s,q)=>s===0?q:Math.sin(s*q)/s}),
+  shared('exp',{s:1,b:10,xt:[0,2,4,6,8,10],exact:(s,q)=>q/(1+(s*q)**2)})
+ ]},
+ laplace:{a:0,b:8,s0:0,s1:2.5,start:.4,xt:[0,2,4,6,8],st:[0,.5,1,1.5,2,2.5],kr:[-.05,1.12],kt:[0,.5,1],html:'e<sup>−sx</sup>',kernel:(x,s)=>Math.exp(-s*x),examples:[
+  {name:'Opposite pulses',f:(x,q)=>bump(x,1.5,.8)-1.5*bump(x,q,.8),s:.1,q:5.6,min:2.4,max:7.1,gesture:'second pulse',drag:true},
+  {name:'Translated pulse',f:(x,q)=>x>=q&&x<=q+1?1:0,s:.5,q:2,min:0,max:7,gesture:'pulse',drag:true,breaks:q=>[q,q+1],full:true,exact:(s,q)=>s===0?1:Math.exp(-s*q)*(-Math.expm1(-s))/s},
+  {name:'Sine',f:(x,q)=>Math.sin(q*x),s:.35,q:1,min:.6,max:1.6,gesture:'wavelength',inverse:true,full:true,b:8*Math.PI,xt:[0,5,10,15,20,25],s0:.15,st:[.15,.5,1,1.5,2,2.5],exact:(s,q)=>q/(s*s+q*q)},
+  shared('exp',{s:.5,b:10,xt:[0,2,4,6,8,10],exact:(s,q)=>1/(s+1/q)}),
+  shared('gaussian',{s:.5,exact:(s,q)=>q*Math.sqrt(Math.PI)/2*erfcx(s*q/2)}),
+  shared('step',{s:.5,exact:(s,q)=>s===0?q:-Math.expm1(-s*q)/s})
+ ]},
+ mellin:{a:.25,b:6,s0:0,s1:2,start:1,xt:[.25,1,2,3,4,5,6],st:[0,.5,1,1.5,2],kr:[-.12,6.5],kt:[0,2,4,6],html:'x<sup>s−1</sup>',kernel:(x,s)=>Math.pow(x,s-1),examples:[
+  {name:'Opposite scales',f:(x,q)=>bump(x,.65,.38)-(2.85/q)*bump(x,q,.38*q/2.85),s:1,q:2.85,min:1.5,max:4.6,gesture:'second scale'},
+  shared('exp',{s:1,a:0,b:12,xt:[0,1,3,6,9,12],s0:.25,s1:4,st:[.25,1,2,3,4],kr:[-.1,12],kt:[0,4,8,12],exact:(s,q)=>q**s*gamma(s)}),
+  shared('step',{s:1,a:0,b:3,xt:[0,1,2,3],s0:.25,s1:4,st:[.25,1,2,3,4],kr:[-.1,6],kt:[0,2,4,6],exact:(s,q)=>q**s/s}),
+  shared('gaussian',{s:1,a:0,b:6,xt:[0,1,2,3,4,5,6],s0:.25,s1:4,st:[.25,1,2,3,4],kr:[-.1,8],kt:[0,2,4,6,8],exact:(s,q)=>q**s*gamma(s/2)/2}),
+  {name:'Lognormal profile',f:lognormal,s:1,q:1.5,min:.8,max:2.7,gesture:'scale',full:true,exact:(s,q)=>q**(s-1)*Math.exp(.5*.25**2*(s-1)**2)}
+ ]}
+};
+// Stable merged spec identities for numerical kernel caching.
+for(const base of Object.values(specs))for(const ex of base.examples){ex.view={...base};for(const key of ['a','b','s0','s1','xt','st','kr','kt'])if(key in ex)ex.view[key]=ex[key];}
+const C={grid:'#35404d',zero:'#647180',muted:'#a3afbd',blue:'#88bcf5',probe:'#f3cb83',pos:'#80d0b3',neg:'#e59a91',ink:'#dbe3ec'};
+const el=id=>document.getElementById(id), canvases=['f','k','p','t'].map(el);
+let spec,example,s,q,domainX,fx,curve,fr,pr,tr,ft,pt,tt,segments,frame=0,drag=null,dirty=false;
+const options={envelope:false};
+const kernelCache=new Map();
+const N=1536, M=560, P=401;
+function fmt(v){if(Math.abs(v)<1e-10)return '0';return String(+v.toPrecision(3)).replace('-','−');}
+function read(v){if(Math.abs(v)<.0005)v=0;return (Math.abs(v)>=100?v.toPrecision(4):v.toFixed(3)).replace('-','−');}
+function limits(lo,hi){lo=Math.min(0,lo);hi=Math.max(0,hi);const span=Math.max(hi-lo,1e-9);return [lo-.085*span,hi+.10*span];}
+function ticks(r){const span=r[1]-r[0];let unit=10**Math.floor(Math.log10(span/2));let n=span/2/unit;let step=(n>=5?5:n>=2?2:1)*unit;let a=[];for(let i=Math.ceil(r[0]/step);i<=Math.floor(r[1]/step);i++)a.push(i*step);if(a.length>5)a=a.filter((_,i)=>i%2===0);return a;}
+function gridCache(){let c=kernelCache.get(spec);if(c)return c;const h=(spec.b-spec.a)/N,x=new Float64Array(N+1),w=new Float64Array(N+1);for(let j=0;j<=N;j++){x[j]=spec.a+j*h;w[j]=(j===0||j===N?1:j%2?4:2)*h/3;}const values=new Float64Array(P*(N+1));for(let i=0;i<P;i++){const p=spec.s0+(spec.s1-spec.s0)*i/(P-1);for(let j=0;j<=N;j++)values[i*(N+1)+j]=spec.kernel(x[j],p);}c={x,w,values};kernelCache.set(spec,c);return c;}
+function integral(p){if(example.exact)return example.exact(p,q);let sum=0;const {x,w}=segments;for(let j=0;j<x.length;j++)sum+=w[j]*spec.kernel(x[j],p);return sum;}
+function computeCurve(param){if(example.exact)return Array.from({length:P},(_,i)=>{const p=spec.s0+(spec.s1-spec.s0)*i/(P-1);return [p,example.exact(p,param)];});const {x,w,values}=gridCache(),weighted=new Float64Array(N+1);for(let j=0;j<=N;j++)weighted[j]=w[j]*example.f(x[j],param);if(param===q)segments={x,w:weighted};return Array.from({length:P},(_,i)=>{let sum=0,offset=i*(N+1);for(let j=0;j<=N;j++)sum+=weighted[j]*values[offset+j];return [spec.s0+(spec.s1-spec.s0)*i/(P-1),sum];});}
+function samples(param){const xs=Array.from({length:M+1},(_,i)=>spec.a+(spec.b-spec.a)*i/M);if(spec.a===0&&el('transform').value==='mellin'){for(let i=1;i<=60;i++)xs.push(spec.b/M*Math.exp(-i/5));}for(const b of (example.breaks?.(param)||[])){if(b>spec.a&&b<spec.b)xs.push(b-1e-9,b+1e-9);}xs.sort((a,b)=>a-b);return [xs,xs.map(x=>example.f(x,param))];}
+function rebuild(){[domainX,fx]=samples(q);curve=computeCurve(q);dirty=false;}
+function setup(retainQ){example=specs[el('transform').value].examples[Number(el('example').value)||0];spec=example.view;s=example.s??spec.start;q=Number.isFinite(retainQ)?Math.max(example.min,Math.min(example.max,retainQ)):example.q;dirty=false;rebuild();
+ // Fix axes across both probe movement and function gestures. Sample parameter
+ // extremes and intermediate states; generous headroom prevents visual rescaling.
+ let flo=0,fhi=0,plo=0,phi=0,tlo=0,thi=0;
+ for(const param of [...Array.from({length:13},(_,i)=>example.min+(example.max-example.min)*i/12),q]){
+  const [xs,ys]=samples(param);for(let i=0;i<xs.length;i++){const x=xs[i],f=ys[i];flo=Math.min(flo,f);fhi=Math.max(fhi,f);if(el('transform').value==='cosine'){plo=Math.min(plo,-Math.abs(f));phi=Math.max(phi,Math.abs(f));}else{for(const p of [spec.s0,spec.s1]){const v=f*plotKernel(x,p);plo=Math.min(plo,v);phi=Math.max(phi,v);}}}
+  for(const [,v] of computeCurve(param)){tlo=Math.min(tlo,v);thi=Math.max(thi,v);}
+ }
+ fr=limits(flo,fhi);ft=ticks(fr);if(spec.a===0&&el('transform').value==='mellin'){phi=Math.min(phi,example.id==='exp'?12:example.id==='step'?8:5);}pr=limits(plo,phi);pt=ticks(pr);tr=limits(tlo,thi);tt=ticks(tr);
+ el('kernelLabel').innerHTML='K(x,s) = '+spec.html;el('formula').innerHTML='<i>F(s)</i> = ∫<sub>'+(example.full?0:spec.a)+'</sub><sup>'+(example.full?'∞':spec.b)+'</sup> <i>f(x)K(x,s) dx</i>'+(example.full?' <span style="font-family:system-ui;font-size:10px">· plots show finite window</span>':'');
+ const t=el('t');t.setAttribute('aria-valuemin',spec.s0);t.setAttribute('aria-valuemax',spec.s1);
+ const f=el('f');f.setAttribute('aria-valuemin',example.min);f.setAttribute('aria-valuemax',example.max);f.setAttribute('aria-label',example.gesture+' of original function');updateHint();schedule();}
+function updateHint(){el('gesture').textContent='Drag '+example.gesture;}
+function fillExamples(){const oldId=example?.id,oldQ=q;const sel=el('example'), list=specs[el('transform').value].examples;sel.replaceChildren();list.forEach((e,i)=>{const o=document.createElement('option');o.value=i;o.textContent=e.name;sel.appendChild(o);});const i=oldId?list.findIndex(e=>e.id===oldId):-1;if(i>=0)sel.value=i;setup(i>=0?oldQ:undefined);}
+function geometry(canvas){const rect=canvas.getBoundingClientRect(),w=rect.width,h=rect.height,d=Math.min(window.devicePixelRatio||1,3);if(canvas.width!==Math.round(w*d)||canvas.height!==Math.round(h*d)){canvas.width=Math.round(w*d);canvas.height=Math.round(h*d);}const ctx=canvas.getContext('2d');ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,w,h);return {ctx,w,h,L:36,R:w-13,T:5,B:h-20};}
+function axes(g,xrange,yrange,xt,yt,xname){const {ctx,L,R,T,B}=g;const X=x=>L+(x-xrange[0])/(xrange[1]-xrange[0])*(R-L),Y=y=>B-(y-yrange[0])/(yrange[1]-yrange[0])*(B-T);ctx.lineWidth=1;ctx.font='10px system-ui,sans-serif';ctx.textBaseline='middle';ctx.fillStyle=C.muted;
+ for(const y of yt){const yp=Y(y);if(yp<T-.1||yp>B+.1)continue;ctx.strokeStyle=Math.abs(y)<1e-10?C.zero:C.grid;ctx.beginPath();ctx.moveTo(L,yp);ctx.lineTo(R,yp);ctx.stroke();ctx.textAlign='right';ctx.fillText(fmt(y),L-5,yp);}
+ for(const x of xt){const xp=X(x);ctx.strokeStyle=C.grid;ctx.beginPath();ctx.moveTo(xp,T);ctx.lineTo(xp,B);ctx.stroke();ctx.textAlign='center';ctx.textBaseline='top';ctx.fillText(fmt(x),xp,B+4);}
+ ctx.strokeStyle=C.grid;ctx.strokeRect(L,T,R-L,B-T);ctx.font='italic 11px Georgia,serif';ctx.textAlign='right';ctx.textBaseline='bottom';ctx.fillText(xname,R+7,B-3);return {X,Y};}
+function path(ctx,x,y,X,Y){ctx.beginPath();for(let i=0;i<x.length;i++){const a=X(x[i]),b=Y(y[i]);if(i===0)ctx.moveTo(a,b);else ctx.lineTo(a,b);}}
+function line(g,x,y,X,Y,color,width=1.7){const {ctx,L,R,T,B}=g;ctx.save();ctx.beginPath();ctx.rect(L,T,R-L,B-T);ctx.clip();path(ctx,x,y,X,Y);ctx.strokeStyle=color;ctx.lineWidth=width;ctx.lineJoin='round';ctx.lineCap='round';ctx.stroke();ctx.restore();}
+function signed(g,x,y,X,Y){const {ctx,L,R,T,B}=g;const z=Y(0);for(const [positive,color] of [[true,C.pos],[false,C.neg]]){ctx.save();ctx.beginPath();ctx.rect(L,positive?T:z,R-L,positive?z-T:B-z);ctx.clip();path(ctx,x,y,X,Y);ctx.lineTo(X(x[x.length-1]),z);ctx.lineTo(X(x[0]),z);ctx.closePath();ctx.fillStyle=color;ctx.globalAlpha=.32;ctx.fill();ctx.globalAlpha=1;path(ctx,x,y,X,Y);ctx.strokeStyle=color;ctx.lineWidth=1.6;ctx.lineJoin='round';ctx.stroke();ctx.restore();}}
+function envelope(g,x,k,X,Y,yrange){const {ctx,L,R,T,B}=g;const amp=.46*Math.max(Math.abs(yrange[0]),Math.abs(yrange[1]),1e-6);let maxk=Math.max(1,spec.kr[1]);if(maxk<1e-9)return;const up=k.map(v=>amp*Math.abs(v)/maxk), down=up.map(v=>-v);ctx.save();ctx.beginPath();ctx.rect(L,T,R-L,B-T);ctx.clip();ctx.beginPath();for(let i=0;i<x.length;i++){const xp=X(x[i]),yp=Y(up[i]);if(i===0)ctx.moveTo(xp,yp);else ctx.lineTo(xp,yp);}for(let i=x.length-1;i>=0;i--){ctx.lineTo(X(x[i]),Y(down[i]));}ctx.closePath();ctx.fillStyle=C.probe;ctx.globalAlpha=.10;ctx.fill();ctx.beginPath();for(let i=0;i<x.length;i++){const xp=X(x[i]),yp=Y(up[i]);if(i===0)ctx.moveTo(xp,yp);else ctx.lineTo(xp,yp);}ctx.strokeStyle=C.probe;ctx.globalAlpha=.45;ctx.lineWidth=1;ctx.stroke();ctx.beginPath();for(let i=0;i<x.length;i++){const xp=X(x[i]),yp=Y(down[i]);if(i===0)ctx.moveTo(xp,yp);else ctx.lineTo(xp,yp);}ctx.stroke();ctx.restore();}
+function plotKernel(x,p){if(x===0&&el('transform').value==='mellin'&&p<1)return Math.pow(1e-9,p-1);return spec.kernel(x,p);}
+function draw(){frame=0;if(!spec)return;if(dirty)rebuild();const kv=domainX.map(x=>plotKernel(x,s)),pv=fx.map((f,i)=>f*kv[i]),value=integral(s);const xr=[spec.a,spec.b];let g=geometry(el('f')),a=axes(g,xr,fr,spec.xt,ft,'x');line(g,domainX,fx,a.X,a.Y,C.blue);
+ g=geometry(el('k'));a=axes(g,xr,spec.kr,spec.xt,spec.kt,'x');line(g,domainX,kv,a.X,a.Y,C.probe);if(el('transform').value==='mellin'){g.ctx.fillStyle=C.probe;g.ctx.beginPath();g.ctx.arc(a.X(1),a.Y(1),3,0,2*Math.PI);g.ctx.fill();}
+ g=geometry(el('p'));a=axes(g,xr,pr,spec.xt,pt,'x');if(options.envelope)envelope(g,domainX,kv,a.X,a.Y,pr);signed(g,domainX,pv,a.X,a.Y);
+ g=geometry(el('t'));a=axes(g,[spec.s0,spec.s1],tr,spec.st,tt,'s');line(g,curve.map(d=>d[0]),curve.map(d=>d[1]),a.X,a.Y,C.blue,2);const x=a.X(s),y=a.Y(value),ctx=g.ctx;ctx.save();ctx.strokeStyle=C.probe;ctx.lineWidth=1;ctx.setLineDash([3,4]);ctx.beginPath();ctx.moveTo(x,g.T);ctx.lineTo(x,g.B);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle=C.probe;ctx.beginPath();ctx.arc(x,y,4.5,0,2*Math.PI);ctx.fill();ctx.strokeStyle='#1d242e';ctx.lineWidth=1.3;ctx.stroke();ctx.restore();el('kernelValue').textContent=`s = ${s.toFixed(2)}`;el('f').setAttribute('aria-valuenow',q.toFixed(3));el('f').setAttribute('aria-valuetext',`${example.gesture} ${q.toFixed(2)}`);el('readout').textContent=`F(${s.toFixed(2)}) = ${read(value)}`;el('t').setAttribute('aria-valuenow',s.toFixed(3));el('t').setAttribute('aria-valuetext',`s ${s.toFixed(2)}, transform ${read(value)}`);}
+function schedule(){if(!frame)frame=requestAnimationFrame(draw);}
+function setS(q){s=Math.max(spec.s0,Math.min(spec.s1,q));schedule();}
+const t=el('t');function pointer(e){const rect=t.getBoundingClientRect(),u=(e.clientX-rect.left-36)/(rect.width-49);setS(spec.s0+u*(spec.s1-spec.s0));}
+t.addEventListener('pointerdown',e=>{if(!e.isPrimary||e.button!==0)return;drag=e.pointerId;t.setPointerCapture(e.pointerId);pointer(e);});t.addEventListener('pointermove',e=>{if(e.pointerId===drag)pointer(e);});for(const name of ['pointerup','pointercancel','lostpointercapture'])t.addEventListener(name,e=>{if(e.pointerId===drag){if(name==='pointerup')pointer(e);drag=null;}});
+t.addEventListener('keydown',e=>{const step=(spec.s1-spec.s0)/140;let q=s;switch(e.key){case 'ArrowLeft':case 'ArrowDown':q-=step;break;case 'ArrowRight':case 'ArrowUp':q+=step;break;case 'PageDown':q-=10*step;break;case 'PageUp':q+=10*step;break;case 'Home':q=spec.s0;break;case 'End':q=spec.s1;break;default:return;}e.preventDefault();setS(q);});
+// Function manipulation: a single horizontal drag translates pulses or acts
+// as the moving right finger of a virtual pinch. The left finger is fixed
+// half a plot width to the left of the initial contact, avoiding jumps or
+// excessive sensitivity when a drag begins near the left edge.
+const f=el('f');let gesture=null;
+function setQ(v){const next=Math.max(example.min,Math.min(example.max,v));if(Math.abs(next-q)<1e-9)return;q=next;dirty=true;schedule();}
+function moveFunction(e){if(!gesture||e.pointerId!==gesture.id)return;const dx=e.clientX-gesture.x;if(example.drag){setQ(gesture.q+dx*(spec.b-spec.a)/gesture.width);}else{const ratio=Math.max(.05,1+dx/gesture.distance);setQ(gesture.q*(example.inverse?1/ratio:ratio));}}
+f.addEventListener('pointerdown',e=>{if(!e.isPrimary||e.button!==0||gesture)return;const width=Math.max(1,f.clientWidth-49);gesture={id:e.pointerId,q,x:e.clientX,width,distance:Math.max(1,width*.5)};f.setPointerCapture(e.pointerId);});
+f.addEventListener('pointermove',moveFunction);
+for(const event of ['pointerup','pointercancel','lostpointercapture'])f.addEventListener(event,e=>{if(gesture&&e.pointerId===gesture.id){if(event==='pointerup')moveFunction(e);gesture=null;}});
+f.addEventListener('wheel',e=>{e.preventDefault();const delta=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?f.clientHeight:1);if(example.drag)setQ(q-delta*(example.max-example.min)/700);else setQ(q*Math.exp(Math.max(-.5,Math.min(.5,-delta/450))*(example.inverse?-1:1)));},{passive:false});
+f.addEventListener('dblclick',()=>setQ(example.q));
+f.addEventListener('keydown',e=>{const step=(example.max-example.min)/80;let next=q;switch(e.key){case 'ArrowLeft':case 'ArrowDown':case '-':next-=step;break;case 'ArrowRight':case 'ArrowUp':case '+':case '=':next+=step;break;case 'Home':next=example.q;break;default:return;}e.preventDefault();setQ(next);});
+function resetGestures(){if(gesture&&f.hasPointerCapture(gesture.id))f.releasePointerCapture(gesture.id);gesture=null;}
+const menuButton=el('menuButton'), menu=el('menu'), optEnvelope=el('optEnvelope');
+function closeMenu(){menu.classList.remove('open');menuButton.setAttribute('aria-expanded','false');}
+menuButton.addEventListener('click',e=>{e.stopPropagation();const open=menu.classList.toggle('open');menuButton.setAttribute('aria-expanded',String(open));});
+document.addEventListener('click',e=>{if(!menu.contains(e.target)&&e.target!==menuButton)closeMenu();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu();});
+optEnvelope.addEventListener('change',()=>{options.envelope=optEnvelope.checked;optEnvelope.parentElement.setAttribute('aria-checked',String(options.envelope));schedule();});
+el('transform').addEventListener('change',()=>{resetGestures();fillExamples();});el('example').addEventListener('change',()=>{resetGestures();setup();});new ResizeObserver(schedule).observe(el('f'));window.addEventListener('resize',schedule);fillExamples();
+</script>
+</body>
+</html>

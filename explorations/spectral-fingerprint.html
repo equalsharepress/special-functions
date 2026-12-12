@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#0b1722" />
+<title>The Spectral Fingerprint · Version 3</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1722;--panel:#10212f;--surface:#152b3a;--line:#2b4a5c;--ink:#e3edf4;--muted:#9db3c3;--cyan:#4be0c6;--ref:#92a9bb;--amber:#e0a272;--good:#a2ebde}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.38 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,input{font:inherit}button{cursor:pointer;-webkit-tap-highlight-color:transparent}button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid #a1efdc;outline-offset:2px}
+main{width:min(100%,710px);margin:0 auto;padding:13px 15px 30px}
+h1{font-size:22px;line-height:1.15;letter-spacing:-.025em;margin:0;font-weight:730}
+.titleline{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 3px}
+#exploreBtn{border-color:#55778a;display:inline-flex;align-items:center;justify-content:center;gap:7px;background:#193242;font-size:12px;flex-shrink:0}
+#exploreBtn svg{width:15px;height:15px;stroke:#cbe8e5;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.subtitle{font-size:11.8px;color:var(--muted);margin:0 0 11px}
+h2{font-size:14px;font-weight:730;margin:0;line-height:1.3}
+.head{display:flex;align-items:center;justify-content:space-between;gap:7px;margin:0 0 5px;min-height:26px}
+.legend{display:flex;align-items:center;flex-wrap:wrap;justify-content:flex-end;gap:10px;color:var(--muted);font-size:11.5px}
+.legend span{display:flex;align-items:center;gap:5px;white-space:nowrap}
+.linekey{display:inline-block;width:18px;height:0;border-top:3px solid var(--cyan);border-radius:5px}
+.linekey.ref{border-color:var(--ref);border-top-style:dashed;border-top-width:2px}
+.cardline{border-top:1px solid #203b4c;margin:9px 0 9px}
+.plot{display:block;width:100%;height:auto;border-radius:10px;background:var(--panel);overflow:hidden}
+.inputPlot{border:1px solid #a47d5438;box-shadow:inset 0 0 0 1px #d49b5c0c}
+.controlCue{color:#e4ab7d;font-size:11px;font-weight:680;white-space:nowrap}
+#spectrumPlot{cursor:pointer}
+.plot text{pointer-events:none;user-select:none;-webkit-user-select:none;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+.axis{stroke:#8da5b7;stroke-width:1;opacity:.45}.gridline{stroke:#50718a;stroke-width:.85;opacity:.17}.tick{fill:#9bb0bf;font-size:12px}.xlabel{fill:#aec3d1;font-size:12px}
+#potentialPlot{touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}#potentialPlot.dragging{cursor:grabbing}
+#potentialArea{fill:var(--amber);fill-opacity:.18}#potentialLine{stroke:var(--amber);stroke-width:3.2;fill:none;stroke-linejoin:round;stroke-linecap:round}#ghostPotential{stroke:var(--amber);stroke-opacity:.38;stroke-width:1.8;fill:none;stroke-dasharray:6 5}
+#bumpHandle{fill:#f4bc91;stroke:#533d2c;stroke-width:3}#bumpHalo{fill:#e0a272;fill-opacity:.14;stroke:#e0a272;stroke-opacity:.38;stroke-width:1.3}#bumpGuide{stroke:#dca170;stroke-width:1;stroke-dasharray:3 5;opacity:.5}
+#referenceMode{fill:none;stroke:var(--ref);stroke-width:2.5;stroke-dasharray:7 6;stroke-linejoin:round;stroke-linecap:round;opacity:.88}
+#currentMode{fill:none;stroke:var(--cyan);stroke-width:3.8;stroke-linejoin:round;stroke-linecap:round;paint-order:stroke;stroke-linecap:round}
+#modeNodes circle{fill:var(--panel);stroke:var(--cyan);stroke-width:1.6;opacity:.85}
+.tip{font-size:11px;color:var(--muted);margin:4px 0 0;min-height:16px}
+button{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:9px;font-size:12px;font-weight:680;min-height:32px;padding:5px 10px}
+button:hover:not(:disabled){background:#1e394b}button:disabled{opacity:.5;cursor:default}
+.small{font-size:11px;min-height:29px;padding:4px 8px}.subtle{color:#c0d2de}
+.segment{display:flex;padding:3px;border-radius:10px;background:#112634;border:1px solid var(--line);gap:3px;flex-shrink:0}
+.segment button{border:0;background:transparent;color:var(--muted);padding:5px 10px;min-height:27px;border-radius:7px;font-size:11.5px}
+.segment button[aria-pressed="true"]{color:#e8f7fb;background:#355c72}
+.metrictag{color:var(--cyan);font-weight:740;font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.controlrow{display:flex;align-items:center;justify-content:space-between;gap:7px}
+.controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.spectrum-wrap{position:relative}.spectrum-wrap .plot{touch-action:manipulation}
+#spectrumHit rect{fill:transparent;cursor:pointer}#spectrumHit rect:focus{outline:none}#spectrumHit rect:focus-visible{fill:#91cce01e}
+.overlayBackdrop{position:fixed;inset:0;z-index:50;background:#000b;display:none;align-items:center;justify-content:center;padding:16px;overscroll-behavior:contain}
+.overlayBackdrop.open{display:flex}
+body.overlayOpen{overflow:hidden}
+.overlayCard{width:min(100%,560px);max-height:min(90dvh,780px);overflow-y:auto;overscroll-behavior:contain;border:1px solid #4b6979;border-radius:16px;background:#132938;box-shadow:0 25px 65px #000b;padding:17px}
+.overlayHead{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:10px}
+.overlayHead h2{font-size:18px;line-height:1.2;margin:1px 0 3px}
+.overlaySubtitle{margin:0;color:var(--muted);font-size:12px;line-height:1.4}
+#closeExplore{border-radius:50%;font-weight:550;font-size:22px;line-height:1;width:34px;height:34px;min-height:34px;padding:0;flex-shrink:0}
+.investigation{padding:14px 0;border-top:1px solid #315063}
+.investigation:first-of-type{border-top:0}
+.investigation h3{font-size:13.5px;margin:0 0 5px;font-weight:740}
+.investigation p{font-size:12.5px;line-height:1.55;color:#bbced9;margin:0 0 10px}
+.investigation button{background:#245264;border-color:#497e8a;color:#eefaf8;min-height:34px}
+.investigation button:hover{background:#2c6377}
+.overlayFootnote{margin:3px 0 0;color:var(--muted);font-size:11px}
+.settings{position:relative}
+.settingsPanel{display:none;position:absolute;top:calc(100% + 7px);right:0;width:min(310px,calc(100vw - 25px));z-index:8;background:#1a3445;border:1px solid #456779;border-radius:12px;padding:13px;box-shadow:0 13px 32px #0009}
+.settingsPanel.open{display:block}
+.setting{display:grid;gap:5px;margin-bottom:12px;font-size:12px}
+.setting:last-child{margin-bottom:0}.setting label{display:flex;justify-content:space-between;gap:10px;color:#d6e6ee;font-weight:650}
+.setting output{font-variant-numeric:tabular-nums;color:#a8e2d8}
+.densitySetting{margin-bottom:13px;padding-bottom:11px;border-bottom:1px solid #345468}
+.densitySetting label.densityLabel{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;color:var(--ink)}
+.densitySetting input[type=checkbox]{width:19px;height:19px;accent-color:var(--cyan);cursor:pointer;flex-shrink:0}
+.settingHint{color:var(--muted);font-size:10.5px;font-weight:450}
+input[type=range]{width:100%;accent-color:#60d2bf}
+.details{margin-top:13px;border-top:1px solid var(--line);padding-top:10px;font-size:11.5px;color:var(--muted)}
+.details summary{cursor:pointer;color:#d3e2ea;font-weight:710}.details p{line-height:1.6;margin:9px 0}.formula{font-family:Georgia,'Times New Roman',serif;color:#e2edf5;font-size:14px}
+footer{font-size:10.5px;color:#7f9aaa;margin-top:13px}
+.math{font-family:Georgia,"Times New Roman",serif;font-style:italic}
+@media(max-width:520px){main{padding:9px 11px 26px}h1{font-size:20px}.subtitle{margin-bottom:8px}.cardline{margin:7px 0}.head{margin-bottom:4px;min-height:24px}.legend{font-size:10.5px;gap:7px}.tip{font-size:10.5px}.segment button{padding:5px 9px}.overlayCard{padding:14px}.investigation{padding:12px 0}}
+@media(max-width:360px){h2{font-size:13px}.metrictag{font-size:11px}.legend{font-size:10px;gap:5px}.small{padding:4px 6px}.segment button{font-size:10px;padding:4px 7px}}
+</style>
+</head>
+<body>
+<main>
+  <div class="titleline">
+    <h1>The spectral fingerprint</h1>
+    <button type="button" id="exploreBtn" aria-haspopup="dialog" aria-controls="exploreOverlay" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M11 7v4.7l2.8 2.1"/><path d="M16.8 16.8 21 21"/></svg>Explore</button>
+  </div>
+  <p class="subtitle">Particle in a box · perturbing a differential operator</p>
+  <div class="head">
+    <h2>Potential <span class="math">V</span>(<span class="math">x</span>) <span class="controlCue">· drag / pinch</span></h2>
+    <div class="controls">
+      <button id="emptyBtn" class="small subtle" type="button">Empty box</button>
+      <div class="settings">
+        <button id="settingsBtn" class="small" type="button" aria-label="Settings" aria-expanded="false" title="Settings">⚙</button>
+        <div id="settingsPanel" class="settingsPanel" role="group" aria-label="Display and potential settings">
+          <div class="setting densitySetting">
+            <label class="densityLabel" for="densityToggle"><span>Show probability density |<span class="math">ψ</span>|²</span><input type="checkbox" id="densityToggle" /></label>
+            <span class="settingHint">Default: wavefunction <span class="math">ψ</span></span>
+          </div>
+          <div class="setting"><label for="amplitude">Bump amplitude <output id="amplitudeValue">+75</output></label><input id="amplitude" type="range" min="-160" max="160" step="1" value="75" /></div>
+          <div class="setting"><label for="width">Bump width <output id="widthValue">0.060</output></label><input id="width" type="range" min="0.025" max="0.20" step="0.005" value="0.060" /></div>
+          <div class="setting"><label for="position">Position <output id="positionValue">0.25</output></label><input id="position" type="range" min="0.04" max="0.96" step="0.005" value="0.25" /></div>
+          <button class="small" id="restoreBtn" type="button">Restore starting example</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <svg class="plot inputPlot" id="potentialPlot" viewBox="0 0 660 215" role="img" aria-label="Draggable Gaussian potential. Horizontal drag translates it, vertical drag changes strength, pinch changes width.">
+    <defs><clipPath id="potentialClip"><rect x="38" y="10" width="605" height="183"/></clipPath></defs>
+    <g id="potentialGrid"></g>
+    <g clip-path="url(#potentialClip)">
+      <path id="potentialArea"/>
+      <path id="ghostPotential"/>
+      <path id="bumpGuide"/>
+      <path id="potentialLine"/>
+      <circle id="bumpHalo" r="12"/>
+      <circle id="bumpHandle" r="7"/>
+    </g>
+  </svg>
+  <p class="tip">Drag sideways: position · up/down: strength · pinch: width</p>
+  <div class="cardline"></div>
+  <div class="head">
+    <h2><span id="modeHeading">Eigenfunction</span> <span id="modeName" class="math">ψ₂</span><span id="modeArgument">(<span class="math">x</span>)</span></h2>
+    <div class="legend"><span><i class="linekey ref"></i>Empty box</span><span><i class="linekey"></i>Perturbed</span></div>
+  </div>
+  <svg class="plot" id="modePlot" viewBox="0 0 660 275" role="img" aria-label="Eigenfunction of perturbed operator compared with the unperturbed sine eigenfunction">
+    <defs><clipPath id="modeClip"><rect x="38" y="12" width="605" height="229"/></clipPath></defs>
+    <g id="modeGrid"></g>
+    <g clip-path="url(#modeClip)"><path id="referenceMode"/><path id="currentMode"/><g id="modeNodes"></g></g>
+  </svg>
+  <p class="tip" id="modeHint">The dashed curve is the exact empty-box solution.</p>
+  <div class="cardline"></div>
+  <div class="head">
+    <h2>Eigenvalues</h2>
+    <div class="segment" role="group" aria-label="Spectrum display">
+      <button type="button" data-view="levels" aria-pressed="true">Levels</button>
+      <button type="button" data-view="shifts" aria-pressed="false">Shifts ±</button>
+    </div>
+  </div>
+  <svg class="plot" id="spectrumPlot" viewBox="0 0 660 225" role="img" aria-label="First six energy levels; tap a level to select its eigenfunction">
+    <g id="spectrumGrid"></g>
+    <g id="spectrumMarks"></g>
+    <g id="spectrumHit"></g>
+  </svg>
+  <div class="controlrow" style="margin-top:5px">
+    <div class="tip" style="margin:0">Tap a level to inspect its eigenfunction.</div>
+    <div class="metrictag" id="eigenReadout" style="color:var(--cyan);font-weight:740;font-size:12px;font-variant-numeric:tabular-nums">E₂ = —</div>
+  </div>
+  <div id="exploreOverlay" class="overlayBackdrop" aria-hidden="true">
+    <div class="overlayCard" role="dialog" aria-modal="true" aria-labelledby="exploreHeading" tabindex="-1">
+      <div class="overlayHead"><div><h2 id="exploreHeading">Things to discover</h2><p class="overlaySubtitle">Three ways to explore how the potential changes the spectrum.</p></div><button type="button" id="closeExplore" aria-label="Close investigations">×</button></div>
+      <section class="investigation"><h3>1 · Nodes and antinodes</h3><p>Move a narrow bump from an antinode of the second eigenfunction near <i>x</i> = ¼ toward its node at <i>x</i> = ½. Which energy level responds most?</p><button type="button" data-setup="0">Set up investigation</button></section>
+      <section class="investigation"><h3>2 · Bumps and wells</h3><p>Pull the potential below zero to make an attractive well. How does the lowest eigenfunction change as the well deepens?</p><button type="button" data-setup="1">Set up investigation</button></section>
+      <section class="investigation"><h3>3 · What remains unchanged?</h3><p>Choose the third mode, then move and reshape a strong bump. How do its interior zeros move—and how many remain?</p><button type="button" data-setup="2">Set up investigation</button></section>
+      <p class="overlayFootnote">Close to return to your current experiment without changing it.</p>
+    </div>
+  </div>
+  <details class="details"><summary>Why does the spectrum change?</summary>
+    <p>In dimensionless units the operator is <span class="formula">L = −d²/dx² + V(x)</span>, with fixed endpoints <span class="formula">ψ(0) = ψ(1) = 0</span>. For the empty box, <span class="formula">ψₙ(x) = √2 sin(nπx)</span> and <span class="formula">Eₙ = n²π²</span>.</p>
+    <p>For a small perturbation, the first-order shift is <span class="formula">ΔEₙ ≈ ∫₀¹ V(x)|ψₙ⁽⁰⁾(x)|² dx</span>. A localized perturbation is most influential near an antinode. In the full numerical solution the eigenfunction also changes, and the nth mode retains n−1 interior nodes.</p>
+    <p>The numerical solver uses a Galerkin expansion in 36 empty-box sine functions. The displayed values and solid eigenfunctions come from diagonalizing the resulting real symmetric matrix, not from the first-order formula. Extreme narrow or deep potentials are represented approximately.</p>
+    <p>Changing the bump width at fixed height also changes its total integrated strength. A set of eigenvalues is a spectral response to the operator, not necessarily a unique identification of the underlying potential.</p>
+  </details>
+  <footer>Sturm–Liouville chapter · interactive numerical exploration · computed locally</footer>
+</main>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id), NS='http://www.w3.org/2000/svg';
+const PI=Math.PI,M=36,Q=320,NSHOW=6, NX=260;
+const X0=38,X1=643,PW=X1-X0;
+const MAXAMP=160, MINWIDTH=.025,MAXWIDTH=.20;
+const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
+const fmt=(v,d=1)=>Math.abs(v)<.5*Math.pow(10,-d)?(0).toFixed(d):v.toFixed(d);
+const SUB=['₀','₁','₂','₃','₄','₅','₆','₇','₈'];
+const baseE=Array.from({length:NSHOW},(_,i)=>(i+1)**2*PI*PI);
+const qs=new Float64Array((Q+1)*M),quad=new Float64Array(Q+1);
+for(let k=0;k<=Q;k++){
+ const x=k/Q;quad[k]=(k===0||k===Q?1:k%2?4:2)/(3*Q);
+ for(let j=0;j<M;j++)qs[k*M+j]=Math.SQRT2*Math.sin((j+1)*PI*x);
+}
+const xi=new Float64Array(NX+1),sinPlot=new Float64Array((NX+1)*M);
+for(let k=0;k<=NX;k++) {const x=k/NX;xi[k]=x;for(let j=0;j<M;j++)sinPlot[k*M+j]=Math.SQRT2*Math.sin((j+1)*PI*x);}
+const state={A:75,center:.25,width:.060,mode:2,view:'levels',density:false,prompt:0,eigen:null,sampled:null,pending:false,lastCompute:0,solving:false,everInteracted:false};
+let lastCoeffs=null,perfInfo={ms:0,sweeps:0,maxOff:0};
+const prompts=[
+ {title:'1 · Nodes and antinodes',text:'Select mode 2. Move the narrow bump from its antinode near x = ¼ toward its node at x = ½. Watch the second energy level.',config:{A:65,center:.25,width:.043,mode:2,view:'shifts'}},
+ {title:'2 · Bump or well?',text:'Pull the potential below zero to make an attractive well. How does the lowest eigenfunction change as the well deepens?',config:{A:-110,center:.62,width:.078,mode:1,view:'levels'}},
+ {title:'3 · Count the nodes',text:'Choose mode 3 and move a strong bump across the box. Its nodes shift, but how many interior zero-crossings remain?',config:{A:95,center:.38,width:.08,mode:3,view:'levels'}}
+];
+function make(tag,attrs={},parent){const n=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));if(parent)parent.appendChild(n);return n;}
+function textSvg(parent,x,y,t,attrs={}){const node=make('text',{x,y,...attrs},parent);node.textContent=t;return node;}
+function svgCoord(el,clientX,clientY){const ctm=el.getScreenCTM();if(ctm && typeof DOMPoint!=='undefined'){const p=new DOMPoint(clientX,clientY).matrixTransform(ctm.inverse());return {x:p.x,y:p.y};}
+ const r=el.getBoundingClientRect(), vb=el.viewBox.baseVal;return{x:vb.x+(clientX-r.left)*vb.width/r.width,y:vb.y+(clientY-r.top)*vb.height/r.height};}
+function xpx(x){return X0+PW*x;}
+function vpx(v){return 101-v*(87/MAXAMP);}
+function gaussian(x){return state.A*Math.exp(-.5*((x-state.center)/state.width)**2);}
+function pathPlot(fn,from=0,to=1,count=230,yp=vpx){let p='';for(let i=0;i<=count;i++){const x=from+(to-from)*i/count;p+=(i?'L':'M')+xpx(x).toFixed(2)+','+yp(fn(x)).toFixed(2)+' ';}return p;}
+function setupGrid(){const pg=$('potentialGrid');
+ for(const k of [0,.25,.5,.75,1])make('line',{x1:xpx(k),x2:xpx(k),y1:12,y2:193,class:'gridline'},pg);
+ make('line',{x1:X0,x2:X1,y1:vpx(0),y2:vpx(0),class:'axis'},pg);
+ textSvg(pg,X0,208,'0',{class:'tick'});textSvg(pg,X1,208,'1',{class:'tick','text-anchor':'end'});
+}
+function drawModeGrid(density,yMax=2.5){const g=$('modeGrid');g.replaceChildren();
+ for(const k of [0,.25,.5,.75,1])make('line',{x1:xpx(k),x2:xpx(k),y1:12,y2:243,class:'gridline'},g);
+ if(!density){
+  const zero=130;make('line',{x1:X0,x2:X1,y1:zero,y2:zero,class:'axis'},g);
+  for(const k of [-2,-1,1,2])make('line',{x1:X0,x2:X1,y1:zero-51*k,y2:zero-51*k,class:'gridline'},g);
+ }else{
+  const bottom=239,top=18,step=yMax<=3?1:yMax<=6?2:5;
+  make('line',{x1:X0,x2:X1,y1:bottom,y2:bottom,class:'axis'},g);
+  for(let tick=0;tick<=yMax+1e-8;tick+=step){
+   const y=bottom-(bottom-top)*tick/yMax;
+   if(tick>0)make('line',{x1:X0,x2:X1,y1:y,y2:y,class:'gridline'},g);
+   textSvg(g,X0-7,Math.min(243,y+4),String(tick),{class:'tick','text-anchor':'end'});
+  }
+ }
+ textSvg(g,X0,266,'0',{class:'tick'});textSvg(g,X1,266,'1',{class:'tick','text-anchor':'end'});
+}
+function drawPotential(){const y0=vpx(0),path=pathPlot(gaussian);
+ $('potentialLine').setAttribute('d',path);
+ $('potentialArea').setAttribute('d',path+'L'+X1+','+y0+' L'+X0+','+y0+' Z');
+ const y=vpx(state.A),xc=xpx(state.center);
+ for(const id of ['bumpHalo','bumpHandle']){$(id).setAttribute('cx',xc);$(id).setAttribute('cy',state.A===0?y0:y);}
+ $('bumpGuide').setAttribute('d',`M${xc} ${Math.min(y,y0)} V${Math.max(y,y0)}`);
+ if(Math.abs(state.A)<.0001){$('ghostPotential').setAttribute('d',pathPlot(x=>17*Math.exp(-.5*((x-state.center)/state.width)**2)));$('ghostPotential').style.display='';}
+ else{$('ghostPotential').style.display='none';}
+ $('amplitude').value=state.A;$('width').value=state.width;$('position').value=state.center;
+ $('amplitudeValue').textContent=(state.A>=0?'+':'')+fmt(state.A,0);
+ $('widthValue').textContent=state.width.toFixed(3);
+ $('positionValue').textContent=state.center.toFixed(2);
+ $('emptyBtn').textContent=state.A===0?'Restore bump':'Empty box';
+}
+function computeMatrix(){const H=new Float64Array(M*M);for(let j=0;j<M;j++)H[j*M+j]=(j+1)**2*PI*PI;
+ if(Math.abs(state.A)<1e-12)return H;
+ const wx=new Float64Array(M);
+ for(let k=1;k<Q;k++){
+  const x=k/Q,z=(x-state.center)/state.width, v=quad[k]*state.A*Math.exp(-.5*z*z);
+  if(Math.abs(v)<1e-13)continue;
+  const off=k*M;
+  for(let i=0;i<M;i++)wx[i]=v*qs[off+i];
+  for(let i=0;i<M;i++){
+   const ri=i*M,wi=wx[i];for(let j=0;j<=i;j++)H[ri+j]+=wi*qs[off+j];
+  }
+ }
+ for(let i=0;i<M;i++)for(let j=0;j<i;j++)H[j*M+i]=H[i*M+j];
+ return H;
+}
+// Symmetric Jacobi diagonalization. The small, well-conditioned Galerkin matrix allows this to remain dependency-free.
+function diagonalize(H){const V=new Float64Array(M*M);for(let i=0;i<M;i++)V[i*M+i]=1;
+ let sweep=0,maxOff=0;
+ for(;sweep<20;sweep++){
+  maxOff=0;
+  for(let i=0;i<M;i++)for(let j=i+1;j<M;j++)maxOff=Math.max(maxOff,Math.abs(H[i*M+j]));
+  if(maxOff<3e-9)break;
+  let nRotate=0;
+  for(let p=0;p<M-1;p++)for(let q=p+1;q<M;q++){
+   const pq=p*M+q,apq=H[pq];
+   if(Math.abs(apq)<1e-11)continue;
+   const pp=p*M+p,qq=q*M+q,tau=(H[qq]-H[pp])/(2*apq);
+   const t=(tau>=0?1:-1)/(Math.abs(tau)+Math.sqrt(1+tau*tau)),c=1/Math.sqrt(1+t*t),s=t*c;
+   H[pp]-=t*apq;H[qq]+=t*apq;H[pq]=0;H[q*M+p]=0;
+   for(let k=0;k<M;k++){
+    if(k!==p&&k!==q){const kp=H[k*M+p],kq=H[k*M+q];const pNew=c*kp-s*kq,qNew=s*kp+c*kq;
+     H[k*M+p]=H[p*M+k]=pNew;H[k*M+q]=H[q*M+k]=qNew;}
+    const vp=V[k*M+p],vq=V[k*M+q];V[k*M+p]=c*vp-s*vq;V[k*M+q]=s*vp+c*vq;
+   }
+   nRotate++;
+  }
+  if(!nRotate)break;
+ }
+ const order=Array.from({length:M},(_,i)=>i).sort((a,b)=>H[a*M+a]-H[b*M+b]);
+ const values=[],vectors=[];
+ for(let n=0;n<NSHOW;n++){
+  const idx=order[n],vec=new Float64Array(M);for(let j=0;j<M;j++)vec[j]=V[j*M+idx];
+  if(lastCoeffs && lastCoeffs[n]){
+   let correlation=0;for(let j=0;j<M;j++)correlation+=vec[j]*lastCoeffs[n][j];
+   if(correlation<0)for(let j=0;j<M;j++)vec[j]=-vec[j];
+  }else if(vec[n]<0)for(let j=0;j<M;j++)vec[j]=-vec[j];
+  values.push(H[idx*M+idx]);vectors.push(vec);
+ }
+ lastCoeffs=vectors;
+ return{values,vectors,sweeps:sweep,maxOff};
+}
+function sampleModes(vectors){return vectors.map(v=>{
+ const a=new Float64Array(NX+1);
+ for(let i=0;i<=NX;i++){let s=0;const off=i*M;for(let j=0;j<M;j++)s+=sinPlot[off+j]*v[j];a[i]=s;}
+ return a;
+});}
+function solve(){state.solving=true;const t0=performance.now();const H=computeMatrix();const result=diagonalize(H);
+ state.eigen=result;state.sampled=sampleModes(result.vectors);perfInfo={ms:performance.now()-t0,sweeps:result.sweeps,maxOff:result.maxOff};
+ state.lastCompute=performance.now();state.solving=false;drawMode();drawSpectrum();drawPotential();
+}
+function requestSolve(immediate=false){if(immediate){state.pending=false;solve();return;}
+ if(state.pending)return;state.pending=true;
+ requestAnimationFrame(()=>{state.pending=false;if(state.solving)return;if(performance.now()-state.lastCompute<38){setTimeout(()=>requestSolve(true),40);return;}solve();});
+}
+function drawMode(){if(!state.sampled)return;
+ const n=state.mode,arr=state.sampled[n-1],density=state.density;
+ let yMax=2.5,yp;
+ if(density){
+  let maximum=2;
+  for(const value of arr)maximum=Math.max(maximum,value*value);
+  // Both reference and perturbed curves share one vertical axis; the reference peak is 2.
+  // Show a labelled axis change if localization pushes the density past that range.
+  const target=Math.max(2.15,maximum*1.075),step=target<=5?.5:1;
+  yMax=Math.ceil(target/step)*step;
+  yp=y=>239-221*y/yMax;
+ }else{yp=y=>130-51*y;}
+ drawModeGrid(density,yMax);
+ const ref=x=>Math.SQRT2*Math.sin(n*PI*x);
+ $('referenceMode').setAttribute('d',pathPlot(x=>density?ref(x)**2:ref(x),0,1,NX,yp));
+ let p='';for(let i=0;i<=NX;i++){
+  const value=density?arr[i]*arr[i]:arr[i];
+  p+=(i?'L':'M')+xpx(xi[i]).toFixed(2)+','+yp(value).toFixed(2)+' ';
+ }
+ $('currentMode').setAttribute('d',p);
+ $('modeHeading').textContent=density?'Probability density':'Eigenfunction';
+ $('modeName').textContent=density?'|ψ'+SUB[n]+'(x)|²':'ψ'+SUB[n];
+ $('modeArgument').style.display=density?'none':'';
+ $('modePlot').setAttribute('aria-label',density?
+  `Probability density of mode ${n}: perturbed and unperturbed densities, normalized to unit area`:
+  `Eigenfunction of perturbed operator compared with the unperturbed sine eigenfunction, mode ${n}`);
+ let nodes=0;const nodeG=$('modeNodes');nodeG.replaceChildren();
+ for(let i=2;i<NX-1;i++){
+  if(arr[i]*arr[i+1]<0){const ratio=arr[i]/(arr[i]-arr[i+1]);const x=(i+ratio)/NX;
+   if(x>.015&&x<.985){nodes++;
+    if(!density)make('circle',{cx:xpx(x),cy:130,r:3.4},nodeG);
+   }
+  }
+ }
+ $('modeHint').textContent=density?
+  'Probability density ≥ 0 · each curve integrates to 1 · dashed = empty box':
+  `${nodes} interior ${nodes===1?'node':'nodes'} · both functions have unit L² norm · dashed = empty box`;
+ updateReadout();
+}
+function niceCeil(v){if(v<=0)return 1;const p=10**Math.floor(Math.log10(v)),m=v/p;return(m<=1?1:m<=2?2:m<=5?5:10)*p;}
+function drawSpectrum(){if(!state.eigen)return;
+ const values=state.eigen.values;const grid=$('spectrumGrid'),marks=$('spectrumMarks'),hit=$('spectrumHit');grid.replaceChildren();marks.replaceChildren();hit.replaceChildren();
+ const sx=i=>82+(i+.5)*87.5, bar=37,axisBottom=190,axisTop=18,plotH=axisBottom-axisTop;
+ const shifts=values.map((x,i)=>x-baseE[i]);
+ if(state.view==='levels'){
+  const hi=niceCeil(Math.max(...values,...baseE)*1.06),lo=Math.min(0,-niceCeil(Math.max(0,...values.map(v=>-v))*1.05));
+  const yp=v=>axisBottom-plotH*(v-lo)/(hi-lo),zeroY=yp(0);
+  const ticks=lo<0?[lo,0,hi/2,hi]:[0,hi/2,hi];
+  for(const tick of ticks){const y=yp(tick);make('line',{x1:48,x2:628,y1:y,y2:y,class:'gridline'},grid);textSvg(grid,42,y+4,String(Math.round(tick)),{class:'tick','text-anchor':'end'});}
+  for(let i=0;i<NSHOW;i++){
+   const x=sx(i),focused=i+1===state.mode,col=focused?'#4be0c6':'#6f9bb0',pY=yp(values[i]),rY=yp(baseE[i]);
+   make('rect',{x:x-bar/2,y:Math.min(pY,zeroY),width:bar,height:Math.max(2,Math.abs(zeroY-pY)),rx:2,fill:col,opacity:focused?'.90':'.57'},marks);
+   make('line',{x1:x-24,x2:x+24,y1:rY,y2:rY,stroke:'#a7b8c5','stroke-dasharray':'4 3','stroke-width':focused?2.5:2,opacity:'.85'},marks);
+   if(focused){make('rect',{x:x-32,y:12,width:64,height:184,rx:7,fill:'none',stroke:'#6ed8c7','stroke-width':1.4,'stroke-opacity':'.67'},marks);}
+   textSvg(marks,x,216,String(i+1),{class:'tick','text-anchor':'middle',fill:focused?'#c3fff1':undefined,'font-weight':focused?'700':'500'});
+  }
+ }else{
+  const maxDelta=Math.max(1,...shifts.map(Math.abs));const hi=niceCeil(Math.max(5,maxDelta*1.08));
+  const zero=105,scale=78/hi,yp=v=>zero-v*scale;
+  for(const tick of [-hi,0,hi]){const y=yp(tick);make('line',{x1:48,x2:628,y1:y,y2:y,stroke:tick===0?'#9cb6c7':'#50718a','stroke-width':tick===0?1.3:.8,opacity:tick===0?.55:.26},grid);textSvg(grid,43,y+4,(tick>0?'+':'')+String(tick),{class:'tick','text-anchor':'end'});}
+  for(let i=0;i<NSHOW;i++){
+   const x=sx(i),v=shifts[i],y=yp(v),focused=i+1===state.mode,col=focused?'#4be0c6':'#7b9fb5';
+   make('rect',{x:x-bar/2,y:Math.min(y,zero),width:bar,height:Math.max(1,Math.abs(zero-y)),rx:2,fill:col,opacity:focused?'.97':'.67'},marks);
+   if(focused)make('rect',{x:x-32,y:12,width:64,height:184,rx:7,fill:'none',stroke:'#6ed8c7','stroke-width':1.4,'stroke-opacity':'.67'},marks);
+   textSvg(marks,x,216,String(i+1),{class:'tick','text-anchor':'middle',fill:focused?'#c3fff1':undefined,'font-weight':focused?'700':'500'});
+  }
+ }
+ for(let i=0;i<NSHOW;i++){
+  const r=make('rect',{x:sx(i)-36,y:10,width:72,height:208,tabindex:'0',role:'button','aria-label':`Inspect mode ${i+1}`},hit);
+  r.addEventListener('click',()=>selectMode(i+1));r.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();selectMode(i+1);}});
+ }
+ updateReadout();
+}
+function updateReadout(){if(!state.eigen)return;const i=state.mode-1,E=state.eigen.values[i],d=E-baseE[i];
+ $('eigenReadout').textContent=`E${SUB[state.mode]} ${fmt(E,2)} · Δ ${d>=0?'+':''}${fmt(d,2)}`;
+}
+function selectMode(n){state.mode=n;drawMode();drawSpectrum();}
+function setView(view){state.view=view;document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===view)));drawSpectrum();}
+function updateParams(p){Object.assign(state,p);state.everInteracted=true;drawPotential();requestSolve();}
+const plot=$('potentialPlot');const pointers=new Map();let dragStart=null,pinchStart=null,hadPinch=false;
+function beginDrag(){if(pointers.size===1){const p=[...pointers.values()][0];dragStart={x:p.x,y:p.y,A:state.A,center:state.center,mode:null};pinchStart=null;}
+ else if(pointers.size>=2){hadPinch=true;const [a,b]=[...pointers.values()];pinchStart={distance:Math.hypot(a.x-b.x,a.y-b.y),width:state.width};dragStart=null;}}
+plot.addEventListener('pointerdown',e=>{e.preventDefault();try{plot.setPointerCapture(e.pointerId);}catch(_){}
+ if(pointers.size===0)hadPinch=false;
+ pointers.set(e.pointerId,svgCoord(plot,e.clientX,e.clientY));beginDrag();plot.classList.add('dragging');});
+plot.addEventListener('pointermove',e=>{
+ if(!pointers.has(e.pointerId))return;e.preventDefault();const pos=svgCoord(plot,e.clientX,e.clientY);pointers.set(e.pointerId,pos);
+ if(pointers.size>=2){const [a,b]=[...pointers.values()];if(!pinchStart)beginDrag();const dist=Math.hypot(a.x-b.x,a.y-b.y);if(pinchStart.distance>2){updateParams({width:clamp(pinchStart.width*dist/pinchStart.distance,MINWIDTH,MAXWIDTH)});}return;}
+ if(!dragStart)return;
+ const dx=pos.x-dragStart.x,dy=pos.y-dragStart.y;
+ if(!dragStart.mode && Math.hypot(dx,dy)>7)dragStart.mode=Math.abs(dx)>Math.abs(dy)*1.12?'horizontal':'vertical';
+ if(dragStart.mode==='horizontal')updateParams({center:clamp(dragStart.center+dx/PW,.04,.96)});
+ if(dragStart.mode==='vertical')updateParams({A:clamp(dragStart.A-dy*MAXAMP/87,-MAXAMP,MAXAMP)});
+});
+function endPointer(e){if(!pointers.has(e.pointerId))return;const pos=pointers.get(e.pointerId);
+ if(pointers.size===1 && !hadPinch && dragStart && !dragStart.mode && pos){const x=clamp((pos.x-X0)/PW,.04,.96);if(Math.abs(x-state.center)>.12){updateParams({center:x});}}
+ pointers.delete(e.pointerId);if(pointers.size===0){dragStart=null;pinchStart=null;hadPinch=false;plot.classList.remove('dragging');requestSolve(true);}
+ else beginDrag();}
+plot.addEventListener('pointerup',endPointer);plot.addEventListener('pointercancel',endPointer);plot.addEventListener('lostpointercapture',endPointer);
+plot.addEventListener('contextmenu',e=>e.preventDefault());
+$('densityToggle').addEventListener('change',e=>{state.density=e.target.checked;drawMode();});
+for(const id of ['amplitude','position','width'])$(id).addEventListener('input',e=>{const k=id==='amplitude'?'A':id==='position'?'center':'width';updateParams({[k]:+e.target.value});});
+$('emptyBtn').addEventListener('click',()=>{updateParams({A:state.A===0?75:0});requestSolve(true);});
+$('restoreBtn').addEventListener('click',()=>{updateParams({A:75,center:.25,width:.06,mode:2,view:'levels'});setView('levels');requestSolve(true);});
+const settingsBtn=$('settingsBtn'),settingsPanel=$('settingsPanel');
+function closeSettings(){settingsPanel.classList.remove('open');settingsBtn.setAttribute('aria-expanded','false');}
+settingsBtn.addEventListener('click',e=>{e.stopPropagation();const open=settingsPanel.classList.toggle('open');settingsBtn.setAttribute('aria-expanded',String(open));});
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('.settings'))closeSettings();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeSettings();closeExplore();}});
+document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.view)));
+const overlay=$('exploreOverlay'),exploreBtn=$('exploreBtn'),closeBtn=$('closeExplore');
+let beforeOverlay=null;
+function openExplore(){beforeOverlay=document.activeElement;closeSettings();overlay.classList.add('open');overlay.setAttribute('aria-hidden','false');exploreBtn.setAttribute('aria-expanded','true');document.body.classList.add('overlayOpen');closeBtn.focus();}
+function closeExplore(){if(!overlay.classList.contains('open'))return;overlay.classList.remove('open');overlay.setAttribute('aria-hidden','true');exploreBtn.setAttribute('aria-expanded','false');document.body.classList.remove('overlayOpen');if(beforeOverlay&&typeof beforeOverlay.focus==='function')beforeOverlay.focus();}
+exploreBtn.addEventListener('click',openExplore);
+closeBtn.addEventListener('click',closeExplore);
+overlay.addEventListener('pointerdown',e=>{if(e.target===overlay)closeExplore();});
+overlay.addEventListener('keydown',e=>{if(e.key==='Tab'){
+ const focusables=[...overlay.querySelectorAll('button:not(:disabled)')];const first=focusables[0],last=focusables[focusables.length-1];
+ if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
+ if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
+}});
+document.querySelectorAll('[data-setup]').forEach(b=>b.addEventListener('click',()=>{
+ const p=prompts[+b.dataset.setup];lastCoeffs=null;state.pending=false;
+ updateParams(p.config);setView(p.config.view);selectMode(p.config.mode);requestSolve(true);
+ closeExplore();
+}));
+// Inspection hooks used only for local numerical verification, not for user controls.
+window.__spectralCheck=()=>({parameters:{A:state.A,center:state.center,width:state.width},values:state.eigen?state.eigen.values.slice():[],vectors:state.eigen?state.eigen.vectors.map(a=>Array.from(a)):[],mode:state.mode,view:state.view,density:state.density,performance:perfInfo});
+setupGrid();drawPotential();solve();
+})();
+</script>
+</body>
+</html>

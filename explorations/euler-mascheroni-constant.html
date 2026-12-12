@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Euler–Mascheroni constant — interactive rectangles</title><style>
+html{background:#091421}
+body{margin:0;padding:18px 10px 30px}
+.em-app{--bg:#0c1624;--card:#132233;--edge:#2a4156;--fg:#edf3f7;--muted:#9cb1bf;--blue:#90d0ed;--blue2:#5fb0d6;--gold:#f2bd70;--gold2:#cf9957;--paper:#f2ead6;box-sizing:border-box;max-width:940px;margin:0 auto;padding:20px 20px 16px;color:var(--fg);font:15px/1.45 system-ui,-apple-system,'Segoe UI',sans-serif;color-scheme:dark;background:linear-gradient(160deg,#142739 0%,#0d1726 70%);border-radius:22px;border:1px solid #2c455b;box-shadow:0 10px 28px rgba(0,0,0,.18)}
+.em-app *{box-sizing:border-box}.em-app button,.em-app input{font:inherit}.em-app .eyebrow{font-size:10px;font-weight:700;letter-spacing:.18em;color:#aacbdd;text-transform:uppercase;margin-bottom:6px}.em-app h1{font-family:Georgia,'Times New Roman',serif;font-size:clamp(26px,3.6vw,38px);line-height:1.12;letter-spacing:-.02em;margin:0 0 14px;font-weight:500;color:#f6f0e0}.em-app .card{border:1px solid var(--edge);border-radius:18px;padding:18px 18px 14px;background:rgba(18,32,48,.94);min-width:0}.em-app .top-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px;align-items:start}.em-app .metrics{display:grid;grid-template-columns:1fr;gap:10px}.em-app .metric-group{padding:2px 0}.em-app .metric-header{font-family:Georgia,'Times New Roman',serif;font-size:15px;color:#d8e2e8;margin-bottom:4px}.em-app .metric-header .math-inline{font-size:inherit;color:inherit;margin-left:4px;display:inline;vertical-align:baseline}.em-app .metric{font-size:clamp(28px,3.2vw,40px);font-weight:640;letter-spacing:-.035em;font-variant-numeric:tabular-nums;line-height:1.08;margin:0}.em-app .metric.gamma{color:var(--blue)}.em-app .metric.current{color:var(--gold)}.em-app .match{color:var(--blue)}.em-app .unmatched-current{color:var(--gold)}.em-app .side{display:flex;flex-direction:column;gap:6px;align-items:end;justify-content:start;padding-top:2px}.em-app .small{font-size:11px;color:var(--muted);letter-spacing:.02em}.em-app .inline-metric{font-variant-numeric:tabular-nums;font-size:17px;font-weight:640;color:#f2c27c}.em-app .controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:16px}.em-app .slider-wrap{min-width:190px;flex:1 1 320px}.em-app .range{appearance:none;-webkit-appearance:none;width:100%;height:6px;background:linear-gradient(90deg,#d3a062,#4a6880);border-radius:8px;outline:none;margin:8px 0 6px;cursor:pointer}.em-app .range::-webkit-slider-thumb{appearance:none;width:19px;height:19px;border-radius:50%;background:#f3bf72;box-shadow:0 0 0 3px #1f3244;border:1px solid #f6d9a6}.em-app .range::-moz-range-thumb{width:19px;height:19px;border-radius:50%;background:#f3bf72;border:1px solid #f6d9a6}.em-app .slider-labels{display:flex;justify-content:space-between;font-size:11px;color:#a0b6c6}.em-app .plot-card{margin-top:14px}.em-app .plot-header{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}.em-app .card-title{font-family:Georgia,'Times New Roman',serif;font-weight:500;font-size:18px;color:#f2ebda;margin:0}.em-app .plot-wrap{margin-top:10px;border:1px solid #2b4459;border-radius:13px;background:#0c1929;overflow:hidden}.em-app svg{display:block;width:100%;height:auto;user-select:none}.em-app .geometry{height:372px}.em-app .mini{font-size:12px;color:#9cb6c9}.em-app .formula-overlay{font-size:13px;fill:#dfe8ee}.em-app .footer{margin:2px 0 0;color:#7f98ab;font-size:11px;height:8px}.em-app button:focus-visible,.em-app input:focus-visible{outline:2px solid #ffd18c;outline-offset:3px}
+@media(max-width:735px){.em-app{padding:14px;border-radius:16px}.em-app .card{padding:14px 14px 12px}.em-app .geometry{height:320px}.em-app .metric{font-size:31px}.em-app .top-row{grid-template-columns:1fr}.em-app .side{align-items:start}}
+@media(max-width:380px){.em-app .geometry{height:286px}}
+</style></head><body>
+<div class="em-app" data-euler-root>
+  <div class="eyebrow">SPECIAL FUNCTIONS · INTERACTIVE EXPLORATION</div>
+  <h1>A constant between a sum and an integral</h1>
+  <div class="card">
+    <div class="top-row">
+      <div class="metrics">
+        <div class="metric-group">
+          <div class="metric-header">Euler–Mascheroni constant <span class="math-inline" data-gamma-symbol>(γ)</span></div>
+          <div class="metric gamma" data-gamma>0.577215665</div>
+        </div>
+        <div class="metric-group">
+          <div class="metric-header">Accumulated excess area <span class="math-inline" data-sum-label>(Hₙ − log(N + 1))</span></div>
+          <div class="metric current" data-total>0.306852819</div>
+        </div>
+      </div>
+      <div class="side">
+        <div class="small">Current term</div>
+        <div class="inline-metric" data-n-label>N = 1</div>
+      </div>
+    </div>
+    <div class="controls">
+      <div class="slider-wrap">
+        <input class="range" data-slider type="range" min="0" max="1000" step="1" value="0" aria-label="Number of rectangles; compressed scale"/>
+        <div class="slider-labels"><span>1</span><span>30</span><span>1,000</span><span>100,000</span></div>
+      </div>
+    </div>
+  </div>
+  <section class="card plot-card" aria-label="Area difference between rectangles and integral">
+    <div class="plot-header"><div class="card-title">Rectangles and wedges</div><div class="mini" data-zoom-label>Full rectangle height</div></div>
+    <div class="plot-wrap"><svg class="geometry" data-geometry role="img" aria-label="Unit-width rectangles above the curve one over x, with accumulated excess areas shaded"></svg></div>
+  </section>
+  
+</div>
+<script>
+function mountEuler(root){
+'use strict';
+const $ = s => root.querySelector(s);
+const MAX=100000, GAMMA_NUM=0.5772156649015329;
+const pref=new Float64Array(MAX+1);
+let acc=0,comp=0;
+for(let k=1;k<=MAX;k++){
+  const term=1/k-Math.log1p(1/k), y=term-comp, next=acc+y;
+  comp=(next-acc)-y;acc=next;pref[k]=acc;
+}
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const fmt=n=>n.toLocaleString('en-US');
+const metricFixed=v => v.toFixed(9);
+const gammaString = metricFixed(GAMMA_NUM);
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function coeffText(v){
+  const av=Math.abs(v);
+  if(av===0) return {plain:'0', sci:false};
+  if(av>=1e-4){
+    const plain = (av>=.001 ? v.toFixed(9) : v.toFixed(10)).replace(/0+$/,'').replace(/\.$/,'');
+    return {plain, sci:false};
+  }
+  const exp = Math.floor(Math.log10(av));
+  const mant = (v/Math.pow(10,exp)).toFixed(3).replace(/0+$/,'').replace(/\.$/,'');
+  return {mant, exp:String(exp), sci:true, plain:`${mant} × 10^${exp}`};
+}
+function svgSciText(x,y,obj,size=12,fill='#ffc773',anchor='start'){
+  if(!obj.sci) return svgText(x,y,obj.plain,size,fill,anchor);
+  return `<text x="${x}" y="${y}" font-size="${size}" fill="${fill}" text-anchor="${anchor}">` +
+    `${esc(obj.mant)} × 10` +
+    `<tspan baseline-shift="super" font-size="${Math.max(9,size-2)}">${esc(obj.exp)}</tspan>` +
+    `</text>`;
+}
+function highlightDigits(current){
+  let i=0;
+  while(i<current.length && i<gammaString.length && current[i]===gammaString[i]) i++;
+  return `<span class="match">${esc(current.slice(0,i))}</span><span class="unmatched-current">${esc(current.slice(i))}</span>`;
+}
+const nFromSlider=t=>{
+ t=clamp(+t,0,1000)/1000;
+ if(t<=0.35)return clamp(Math.round(1+29*t/.35),1,30);
+ return clamp(Math.round(30*Math.pow(MAX/30,(t-.35)/.65)),1,MAX);
+};
+const sliderFromN=n=>{
+ if(n<=30)return (n-1)*350/29;
+ return 350+650*Math.log(n/30)/Math.log(MAX/30);
+};
+let n=1,destroyed=false,katexReady=false;
+const slider=$('[data-slider]'),geo=$('[data-geometry]');
+const total=$('[data-total]'),gamma=$('[data-gamma]'),nLabel=$('[data-n-label]'),zoomLabel=$('[data-zoom-label]'),sumLabel=$('[data-sum-label]'),gammaSymbol=$('[data-gamma-symbol]');
+const svgLine=(x1,y1,x2,y2,stroke,width=1,opacity=1,dash='')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${stroke}" stroke-width="${width}" opacity="${opacity}" ${dash?`stroke-dasharray="${dash}"`:''}/>`;
+const svgText=(x,y,text,size=11,fill='#aec4d5',anchor='start',extra='')=>`<text x="${x}" y="${y}" font-size="${size}" fill="${fill}" text-anchor="${anchor}" ${extra}>${esc(text)}</text>`;
+function sizes(el){const r=el.getBoundingClientRect();return {w:Math.max(290,r.width),h:Math.max(220,r.height)};}
+function setN(v){const next=clamp(Math.round(+v||1),1,MAX);if(n===next){draw();return;}n=next;draw();}
+function view(){let start=Math.max(1,n-5);return {start,end:start+8};}
+function renderMath(){
+  if(!(window.katex&&katexReady)) return;
+  try{
+    window.katex.render(String.raw`\left(\gamma\right)`, gammaSymbol, {throwOnError:false, displayMode:false});
+    window.katex.render(String.raw`\left(H_N-\log(N+1)\right)`, sumLabel, {throwOnError:false, displayMode:false});
+  }catch{}
+}
+function drawGeometry(){
+ const {w,h}=sizes(geo);geo.setAttribute('viewBox',`0 0 ${w} ${h}`);
+ const left=w<390?45:54,right=20,top=34,bottom=h-45,pw=w-left-right,ph=bottom-top;
+ const {start,end}=view(), ymin0=1/(end+.2), ymax0=1/start;
+ const useLocal=start>=7;
+ let ymin=0,ymax=ymax0*1.065;
+ if(useLocal){const delta=ymax0-ymin0;ymin=Math.max(0,ymin0-.12*delta);ymax=ymax0+.12*delta;}
+ const xMap=x=>left+pw*(x-start)/(end-start),yMap=y=>bottom-ph*(y-ymin)/(ymax-ymin);
+ const zoom=(ymax0*1.065)/(ymax-ymin);
+ const tickStep=(ymax-ymin)/4;
+ const decimals=clamp(Math.ceil(-Math.log10(Math.max(1e-16,tickStep)))+1,2,7);
+ const labelY=z=>(Math.abs(z)<1e-13?'0':z>=.001?z.toFixed(3):z.toFixed(decimals));
+ zoomLabel.textContent=useLocal?`Local magnification · zoom ×${zoom<100?zoom.toFixed(1):fmt(Math.round(zoom))}`:'Full rectangle height';
+ let s=`<defs><clipPath id="${root.dataset.eulerClip}"><rect x="${left}" y="${top}" width="${pw}" height="${ph}"/></clipPath></defs>`;
+ s+=`<rect x="0" y="0" width="${w}" height="${h}" fill="#0c1929"/>`;
+ for(let j=0;j<=4;j++){
+   let yy=top+ph*j/4, z=ymax-(ymax-ymin)*j/4;
+   s+=svgLine(left,yy,w-right,yy,'#38536b',.8,.45);
+   s+=svgText(left-7,yy+4,labelY(z),9.5,'#8ca8bd','end');
+ }
+ s+=`<g clip-path="url(#${root.dataset.eulerClip})">`;
+ for(let k=start;k<end;k++){
+   const x=xMap(k),xr=xMap(k+1),yt=clamp(yMap(1/k),top,bottom),active=k<n,current=k===n;
+   const rectFill = current ? '#4ea6d2' : active ? '#5c95b3' : '#4e6f83';
+   const rectOpacity = current ? .58 : active ? .22 : .05;
+   const stroke = current ? '#d4f1ff' : active ? '#93c6de' : '#648294';
+   const strokeOpacity = current ? .95 : active ? .56 : .4;
+   s+=`<rect x="${x+.5}" y="${yt}" width="${Math.max(0,xr-x-1)}" height="${Math.max(0,bottom-yt)}" fill="${rectFill}" opacity="${rectOpacity}" stroke="${stroke}" stroke-width="${current?1.8:1.05}" stroke-opacity="${strokeOpacity}"/>`;
+   s+=svgLine(xMap(k),top,xMap(k),bottom,'#55758d',.85,.24);
+   if(active||current){
+     const path=[`M ${xMap(k)} ${yMap(1/k)}`,`L ${xMap(k+1)} ${yMap(1/k)}`];
+     for(let j=24;j>=0;j--){const xx=k+j/24;path.push(`L ${xMap(xx)} ${yMap(1/xx)}`)}path.push('Z');
+     const fill = current ? '#ffc773' : '#c99858';
+     const op = current ? .94 : .28;
+     const st = current ? '#ffe2aa' : 'none';
+     const sw = current ? 1.1 : 0;
+     s+=`<path d="${path.join(' ')}" fill="${fill}" fill-opacity="${op}" stroke="${st}" stroke-width="${sw}" stroke-linejoin="round"/>`;
+   }
+ }
+ const pts=[];
+ for(let j=0;j<=Math.max(220,Math.round(pw/1.5));j++){
+   const x=start+(end-start)*j/Math.max(220,Math.round(pw/1.5));
+   pts.push(`${j?'L':'M'}${xMap(x).toFixed(2)},${yMap(1/x).toFixed(2)}`);
+ }
+ s+=`<path d="${pts.join(' ')}" fill="none" stroke="#eee5ca" stroke-width="2.15" stroke-linejoin="round"/>`;
+ const xx=xMap(n), xxr=xMap(n+1), ytCur=yMap(1/n);
+ s+=svgLine(xxr,top,xxr,bottom,'#f5b15e',1.15,.8,'4 4');
+ s+=svgLine(xx,top,xx,bottom,'#ffc773',1.05,.8,'4 4');
+ // numeric wedge value to the right of current wedge
+ const mx = Math.min(w-right-6, xMap(n+1.14));
+ const my = Math.max(top+56, Math.min(bottom-10, ytCur + 14));
+ s+=svgSciText(mx, my, coeffText(1/n-Math.log1p(1/n)), 12, '#ffc773', 'start');
+ s+='</g>';
+ s+=svgLine(left,bottom,w-right,bottom,'#7593a7',1,.9);
+ for(let k=start;k<=end;k++){
+   const drawLabel=(start>=10000&&w<450)?((k-start)%2===0):(end<=11||k===start||k===end||k===n||k===n+1||((k-start)%2===0));
+   if(drawLabel){
+     let x=xMap(k);
+     const color=(k===n||k===n+1)?'#ffc773':'#adc4d6';
+     s+=svgText(x,bottom+16,fmt(k),w<390?9:10,color,'middle');
+   }
+ }
+ s+=svgText(w-right,bottom+35,'x',12,'#a3bdcd','end');
+ geo.innerHTML=s;
+}
+function draw(){if(destroyed)return;
+ const currentString = metricFixed(pref[n]);
+ total.innerHTML = highlightDigits(currentString);
+ gamma.textContent = gammaString;
+ nLabel.textContent=`N = ${fmt(n)}`;
+ slider.value=String(Math.round(sliderFromN(n)));
+ drawGeometry();
+ renderMath();
+}
+function onSlider(){setN(nFromSlider(slider.value));}
+slider.addEventListener('input',onSlider);
+const observer=typeof ResizeObserver!=='undefined'?new ResizeObserver(()=>draw()):null;
+if(observer)observer.observe(geo);
+let pending;function windowResize(){clearTimeout(pending);pending=setTimeout(draw,100)}
+if(!observer)window.addEventListener('resize',windowResize);
+const uid=`emclip-${Math.random().toString(36).slice(2)}`;root.dataset.eulerClip=uid;
+function loadKaTeX(){
+  const css=document.createElement('link'); css.rel='stylesheet'; css.href='https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css'; document.head.appendChild(css);
+  const script=document.createElement('script'); script.src='https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js'; script.onload=()=>{katexReady=true; draw();}; document.head.appendChild(script);
+}
+loadKaTeX();
+draw();
+return ()=>{destroyed=true;observer?.disconnect();clearTimeout(pending);if(!observer)window.removeEventListener('resize',windowResize);};
+}
+mountEuler(document.querySelector('[data-euler-root]'));
+</script></body></html>
