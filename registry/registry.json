@@ -15,7 +15,7 @@
       "publicationReady": false,
       "alias": "",
       "destination": "",
-      "notes": "Initial inventory; source and status require reconciliation.",
+      "notes": "Initial inventory; source and status require reconciliation. No standalone HTML recovered in this consolidation; retain record for subsequent source reconciliation.",
       "implementations": [],
       "section": "",
       "designSystemVersion": "",
@@ -39,8 +39,17 @@
       "publicationReady": false,
       "alias": "",
       "destination": "",
-      "notes": "Initial inventory; source and status require reconciliation.",
-      "implementations": [],
+      "notes": "Initial inventory; source and status require reconciliation. HTML source recovered and packaged; validation and publication remain pending.",
+      "implementations": [
+        {
+          "kind": "local-html",
+          "filename": "conformal_microscope_v5.html",
+          "htmlPath": "explorations/conformal-microscope.html",
+          "version": "5",
+          "url": "",
+          "notes": "Recovered original HTML, staged for upload to equalsharepress/special-functions; GitHub deployment not verified. Tabled; retained for future review."
+        }
+      ],
       "section": "",
       "designSystemVersion": "",
       "offline": "not-reviewed",
@@ -63,8 +72,17 @@
       "publicationReady": false,
       "alias": "",
       "destination": "",
-      "notes": "Initial inventory; source and status require reconciliation.",
-      "implementations": [],
+      "notes": "Initial inventory; source and status require reconciliation. HTML source recovered and packaged; validation and publication remain pending.",
+      "implementations": [
+        {
+          "kind": "local-html",
+          "filename": "harmonic_twins_v2.html",
+          "htmlPath": "explorations/harmonic-twins.html",
+          "version": "2",
+          "url": "",
+          "notes": "Recovered original HTML, staged for upload to equalsharepress/special-functions; GitHub deployment not verified."
+        }
+      ],
       "section": "",
       "designSystemVersion": "",
       "offline": "not-reviewed",
@@ -87,8 +105,17 @@
       "publicationReady": false,
       "alias": "",
       "destination": "",
-      "notes": "Initial inventory; source and status require reconciliation.",
-      "implementations": [],
+      "notes": "Initial inventory; source and status require reconciliation. HTML source recovered and packaged; validation and publication remain pending.",
+      "implementations": [
+        {
+          "kind": "local-html",
+          "filename": "singularity_gallery_v6.html",
+          "htmlPath": "explorations/singularities-gallery.html",
+          "version": "6",
+          "url": "",
+          "notes": "Recovered original HTML, staged for upload to equalsharepress/special-functions; GitHub deployment not verified."
+        }
+      ],
       "section": "",
       "designSystemVersion": "",
       "offline": "not-reviewed",
@@ -111,8 +138,17 @@
       "publicationReady": false,
       "alias": "",
       "destination": "",
-      "notes": "Initial inventory; source and status require reconciliation.",
-      "implementations": [],
+      "notes": "Initial inventory; source and status require reconciliation. HTML source recovered and packaged; validation and publication remain pending.",
+      "implementations": [
+        {
+          "kind": "local-html",
+          "filename": "integral_transform_exploration_v3.html",
+          "htmlPath": "explorations/integral-transforms.html",
+          "version": "3",
+          "url": "",
+          "notes": "Recovered original HTML, staged for upload to equalsharepress/special-functions; GitHub deployment not verified."
+        }
+      ],
       "section": "",
       "designSystemVersion": "",
       "offline": "not-reviewed",
@@ -136,7 +172,148 @@
       "alias": "",
       "destination": "",
       "notes": "Initial inventory; source and status require reconciliation.",
-      "implementations": [],
+      "implementations": [
+        {
+          "kind": "observable",
+          "filename": "Contour Integral Color.html",
+          "htmlPath": "",
+          "version": "",
+          "url": "",
+          "notes": "Recovered Observable notebook document (not a standalone browser app); deferred per consolidation scope."
+        }
+      ],
+      "section": "",
+      "designSystemVersion": "",
+      "offline": "not-reviewed",
+      "releaseVersion": "",
+      "releasePath": "",
+      "publicationUrl": "",
+      "backlog": ""
+    },
+    {
+      "id": "complex-multiplication",
+      "title": "Complex Multiplication",
+      "chapter": "Complex analysis",
+      "objective": "Explore complex multiplication as scaling and rotation using two points.",
+      "stage": "prototype",
+      "disposition": "active",
+      "design": "not-reviewed",
+      "mobile": "not-reviewed",
+      "mathematics": "not-reviewed",
+      "desktop": "not-reviewed",
+      "publicationReady": false,
+      "alias": "",
+      "destination": "",
+      "notes": "Recovered during HTML consolidation; chapter assignment provisional. HTML source recovered and packaged; validation and publication remain pending.",
+      "implementations": [
+        {
+          "kind": "local-html",
+          "filename": "complex_multiplication_two_points_v2.html",
+          "htmlPath": "explorations/complex-multiplication.html",
+          "version": "2",
+          "url": "",
+          "notes": "Recovered original HTML, staged for upload to equalsharepress/special-functions; GitHub deployment not verified."
+        }
+      ],
+      "section": "",
+      "designSystemVersion": "",
+      "offline": "not-reviewed",
+      "releaseVersion": "",
+      "releasePath": "",
+      "publicationUrl": "",
+      "backlog": ""
+    },
+    {
+      "id": "conformal-grids",
+      "title": "Conformal Grids",
+      "chapter": "Complex analysis",
+      "objective": "Explore deformation of coordinate grids under complex mappings.",
+      "stage": "prototype",
+      "disposition": "active",
+      "design": "not-reviewed",
+      "mobile": "not-reviewed",
+      "mathematics": "not-reviewed",
+      "desktop": "not-reviewed",
+      "publicationReady": false,
+      "alias": "",
+      "destination": "",
+      "notes": "Recovered during HTML consolidation; chapter assignment provisional. HTML source recovered and packaged; validation and publication remain pending.",
+      "implementations": [
+        {
+          "kind": "local-html",
+          "filename": "conformal_grids_v2.html",
+          "htmlPath": "explorations/conformal-grids.html",
+          "version": "2",
+          "url": "",
+          "notes": "Recovered original HTML, staged for upload to equalsharepress/special-functions; GitHub deployment not verified."
+        }
+      ],
+      "section": "",
+      "designSystemVersion": "",
+      "offline": "not-reviewed",
+      "releaseVersion": "",
+      "releasePath": "",
+      "publicationUrl": "",
+      "backlog": ""
+    },
+    {
+      "id": "riemann-sphere",
+      "title": "Riemann Sphere",
+      "chapter": "Complex analysis",
+      "objective": "Explore stereographic projection between a sphere and the extended complex plane.",
+      "stage": "prototype",
+      "disposition": "active",
+      "design": "not-reviewed",
+      "mobile": "not-reviewed",
+      "mathematics": "not-reviewed",
+      "desktop": "not-reviewed",
+      "publicationReady": false,
+      "alias": "",
+      "destination": "",
+      "notes": "Recovered during HTML consolidation; chapter assignment provisional. HTML source recovered and packaged; validation and publication remain pending.",
+      "implementations": [
+        {
+          "kind": "local-html",
+          "filename": "riemann_sphere_prototype.html",
+          "htmlPath": "explorations/riemann-sphere.html",
+          "version": "",
+          "url": "",
+          "notes": "Recovered original HTML, staged for upload to equalsharepress/special-functions; GitHub deployment not verified. Standalone stereographic projection; later Observable-only iterations not migrated. Dependencies: External CDN dependency (internet required)."
+        }
+      ],
+      "section": "",
+      "designSystemVersion": "",
+      "offline": "not-reviewed",
+      "releaseVersion": "",
+      "releasePath": "",
+      "publicationUrl": "",
+      "backlog": ""
+    },
+    {
+      "id": "riemann-surfaces",
+      "title": "Riemann Surface Explorer",
+      "chapter": "Complex analysis",
+      "objective": "Explore complex-function surfaces, branches, and analytic continuation.",
+      "stage": "prototype",
+      "disposition": "active",
+      "design": "not-reviewed",
+      "mobile": "not-reviewed",
+      "mathematics": "not-reviewed",
+      "desktop": "not-reviewed",
+      "publicationReady": false,
+      "alias": "",
+      "destination": "",
+      "notes": "Recovered during HTML consolidation; chapter assignment provisional. HTML source recovered and packaged; validation and publication remain pending.",
+      "implementations": [
+        {
+          "kind": "local-html",
+          "filename": "riemann_surfaces_v1_6_1_standalone.html",
+          "htmlPath": "explorations/riemann-surfaces.html",
+          "version": "1.6.1",
+          "url": "",
+          "notes": "Recovered original HTML, staged for upload to equalsharepress/special-functions; GitHub deployment not verified. Dependencies: External CDN dependency (internet required)."
+        }
+      ],
       "section": "",
       "designSystemVersion": "",
       "offline": "not-reviewed",
@@ -159,8 +336,17 @@
       "publicationReady": false,
       "alias": "",
       "destination": "",
-      "notes": "Initial inventory; source and status require reconciliation.",
-      "implementations": [],
+      "notes": "Initial inventory; source and status require reconciliation. HTML source recovered and packaged; validation and publication remain pending.",
+      "implementations": [
+        {
+          "kind": "local-html",
+          "filename": "gamma_landscape_v30.html",
+          "htmlPath": "explorations/gamma-landscape.html",
+          "version": "3.0",
+          "url": "",
+          "notes": "Recovered original HTML, staged for upload to equalsharepress/special-functions; GitHub deployment not verified. Filename uses v30; internal title identifies version 3.0. Dependencies: External CDN dependency (internet required)."
+        }
+      ],
       "section": "",
       "designSystemVersion": "",
       "offline": "not-reviewed",
@@ -183,8 +369,17 @@
       "publicationReady": false,
       "alias": "",
       "destination": "",
-      "notes": "Initial inventory; source and status require reconciliation.",
-      "implementations": [],
+      "notes": "Initial inventory; source and status require reconciliation. HTML source recovered and packaged; validation and publication remain pending.",
+      "implementations": [
+        {
+          "kind": "local-html",
+          "filename": "polygamma_gallery_v2.html",
+          "htmlPath": "explorations/polygamma-gallery.html",
+          "version": "2",
+          "url": "",
+          "notes": "Recovered original HTML, staged for upload to equalsharepress/special-functions; GitHub deployment not verified."
+        }
+      ],
       "section": "",
       "designSystemVersion": "",
       "offline": "not-reviewed",
@@ -207,8 +402,83 @@
       "publicationReady": false,
       "alias": "",
       "destination": "",
-      "notes": "Initial inventory; source and status require reconciliation.",
-      "implementations": [],
+      "notes": "Initial inventory; source and status require reconciliation. HTML source recovered and packaged; validation and publication remain pending.",
+      "implementations": [
+        {
+          "kind": "local-html",
+          "filename": "hurwitz_unified_v3.html",
+          "htmlPath": "explorations/hurwitz-zeta-function-explorer.html",
+          "version": "3",
+          "url": "",
+          "notes": "Recovered original HTML, staged for upload to equalsharepress/special-functions; GitHub deployment not verified. Unified s-plane and argument-plane exploration supersedes separate gallery and s-plane prototypes."
+        }
+      ],
+      "section": "",
+      "designSystemVersion": "",
+      "offline": "not-reviewed",
+      "releaseVersion": "",
+      "releasePath": "",
+      "publicationUrl": "",
+      "backlog": ""
+    },
+    {
+      "id": "euler-mascheroni-constant",
+      "title": "Euler–Mascheroni Constant",
+      "chapter": "Gamma and related functions",
+      "objective": "Explore the difference between a harmonic sum and its logarithmic integral.",
+      "stage": "prototype",
+      "disposition": "active",
+      "design": "not-reviewed",
+      "mobile": "not-reviewed",
+      "mathematics": "not-reviewed",
+      "desktop": "not-reviewed",
+      "publicationReady": false,
+      "alias": "",
+      "destination": "",
+      "notes": "Recovered during HTML consolidation; chapter assignment provisional. HTML source recovered and packaged; validation and publication remain pending.",
+      "implementations": [
+        {
+          "kind": "local-html",
+          "filename": "euler_mascheroni_exploration_minimal_v5.html",
+          "htmlPath": "explorations/euler-mascheroni-constant.html",
+          "version": "5",
+          "url": "",
+          "notes": "Recovered original HTML, staged for upload to equalsharepress/special-functions; GitHub deployment not verified. Dependencies: External CDN dependency (internet required)."
+        }
+      ],
+      "section": "",
+      "designSystemVersion": "",
+      "offline": "not-reviewed",
+      "releaseVersion": "",
+      "releasePath": "",
+      "publicationUrl": "",
+      "backlog": ""
+    },
+    {
+      "id": "fractional-derivatives",
+      "title": "Fractional Derivatives",
+      "chapter": "Gamma and related functions",
+      "objective": "Explore fractional differentiation and its connection to gamma-function ratios.",
+      "stage": "prototype",
+      "disposition": "active",
+      "design": "not-reviewed",
+      "mobile": "not-reviewed",
+      "mathematics": "not-reviewed",
+      "desktop": "not-reviewed",
+      "publicationReady": false,
+      "alias": "",
+      "destination": "",
+      "notes": "Recovered during HTML consolidation; chapter assignment provisional. HTML source recovered and packaged; validation and publication remain pending.",
+      "implementations": [
+        {
+          "kind": "local-html",
+          "filename": "fractional_derivatives_v3.html",
+          "htmlPath": "explorations/fractional-derivatives.html",
+          "version": "3",
+          "url": "",
+          "notes": "Recovered original HTML, staged for upload to equalsharepress/special-functions; GitHub deployment not verified."
+        }
+      ],
       "section": "",
       "designSystemVersion": "",
       "offline": "not-reviewed",
@@ -231,8 +501,17 @@
       "publicationReady": false,
       "alias": "",
       "destination": "",
-      "notes": "Initial inventory; source and status require reconciliation.",
-      "implementations": [],
+      "notes": "Initial inventory; source and status require reconciliation. HTML source recovered and packaged; validation and publication remain pending.",
+      "implementations": [
+        {
+          "kind": "local-html",
+          "filename": "zeta_zero_contours_phone_v3_1.html",
+          "htmlPath": "explorations/zeros-and-contours.html",
+          "version": "3.1",
+          "url": "",
+          "notes": "Recovered original HTML, staged for upload to equalsharepress/special-functions; GitHub deployment not verified."
+        }
+      ],
       "section": "",
       "designSystemVersion": "",
       "offline": "not-reviewed",
@@ -255,8 +534,17 @@
       "publicationReady": false,
       "alias": "",
       "destination": "",
-      "notes": "Initial inventory; source and status require reconciliation.",
-      "implementations": [],
+      "notes": "Initial inventory; source and status require reconciliation. HTML source recovered and packaged; validation and publication remain pending.",
+      "implementations": [
+        {
+          "kind": "local-html",
+          "filename": "zeta_two_orbits_v3.html",
+          "htmlPath": "explorations/sum-vs-product.html",
+          "version": "3",
+          "url": "",
+          "notes": "Recovered original HTML, staged for upload to equalsharepress/special-functions; GitHub deployment not verified."
+        }
+      ],
       "section": "",
       "designSystemVersion": "",
       "offline": "not-reviewed",
@@ -279,8 +567,17 @@
       "publicationReady": false,
       "alias": "",
       "destination": "",
-      "notes": "Initial inventory; source and status require reconciliation.",
-      "implementations": [],
+      "notes": "Initial inventory; source and status require reconciliation. HTML source recovered and packaged; validation and publication remain pending.",
+      "implementations": [
+        {
+          "kind": "local-html",
+          "filename": "zeta_critical_line_mapping_v2_1.html",
+          "htmlPath": "explorations/mapping-vertical-lines.html",
+          "version": "2.1",
+          "url": "",
+          "notes": "Recovered original HTML, staged for upload to equalsharepress/special-functions; GitHub deployment not verified."
+        }
+      ],
       "section": "",
       "designSystemVersion": "",
       "offline": "not-reviewed",
@@ -303,8 +600,17 @@
       "publicationReady": false,
       "alias": "",
       "destination": "",
-      "notes": "Initial inventory; source and status require reconciliation.",
-      "implementations": [],
+      "notes": "Initial inventory; source and status require reconciliation. HTML source recovered and packaged; validation and publication remain pending.",
+      "implementations": [
+        {
+          "kind": "local-html",
+          "filename": "zeta_analytic_landscape_v1_5_1.html",
+          "htmlPath": "explorations/zeta-analytic-landscape.html",
+          "version": "1.5.1",
+          "url": "",
+          "notes": "Recovered original HTML, staged for upload to equalsharepress/special-functions; GitHub deployment not verified. Dependencies: External CDN dependency (internet required)."
+        }
+      ],
       "section": "",
       "designSystemVersion": "",
       "offline": "not-reviewed",
@@ -327,8 +633,50 @@
       "publicationReady": false,
       "alias": "",
       "destination": "",
-      "notes": "Initial inventory; source and status require reconciliation.",
-      "implementations": [],
+      "notes": "Initial inventory; source and status require reconciliation. HTML source recovered and packaged; validation and publication remain pending.",
+      "implementations": [
+        {
+          "kind": "local-html",
+          "filename": "chebyshev_zeta_zeros_prototype_v6.html",
+          "htmlPath": "explorations/riemann-explicit-formula.html",
+          "version": "6",
+          "url": "",
+          "notes": "Recovered original HTML, staged for upload to equalsharepress/special-functions; GitHub deployment not verified. Latest recovered filename says v6; document title still says Prototype 5. Original source preserved."
+        }
+      ],
+      "section": "",
+      "designSystemVersion": "",
+      "offline": "not-reviewed",
+      "releaseVersion": "",
+      "releasePath": "",
+      "publicationUrl": "",
+      "backlog": ""
+    },
+    {
+      "id": "zeta-series-walk",
+      "title": "Zeta Series Walk",
+      "chapter": "Riemann zeta function",
+      "objective": "Trace the complex partial sums of the Dirichlet series for the zeta function.",
+      "stage": "prototype",
+      "disposition": "active",
+      "design": "not-reviewed",
+      "mobile": "not-reviewed",
+      "mathematics": "not-reviewed",
+      "desktop": "not-reviewed",
+      "publicationReady": false,
+      "alias": "",
+      "destination": "",
+      "notes": "Recovered during HTML consolidation; chapter assignment provisional. HTML source recovered and packaged; validation and publication remain pending.",
+      "implementations": [
+        {
+          "kind": "local-html",
+          "filename": "zeta_series_walk.html",
+          "htmlPath": "explorations/zeta-series-walk.html",
+          "version": "",
+          "url": "",
+          "notes": "Recovered original HTML, staged for upload to equalsharepress/special-functions; GitHub deployment not verified. Single-series visualization retained as a separate exploration from the later sum-versus-product comparison."
+        }
+      ],
       "section": "",
       "designSystemVersion": "",
       "offline": "not-reviewed",
@@ -351,8 +699,17 @@
       "publicationReady": false,
       "alias": "",
       "destination": "",
-      "notes": "Initial inventory; source and status require reconciliation.",
-      "implementations": [],
+      "notes": "Initial inventory; source and status require reconciliation. HTML source recovered and packaged; validation and publication remain pending.",
+      "implementations": [
+        {
+          "kind": "local-html",
+          "filename": "sturm_liouville_function_decomposition_v6.html",
+          "htmlPath": "explorations/function-as-vector.html",
+          "version": "6",
+          "url": "",
+          "notes": "Recovered original HTML, staged for upload to equalsharepress/special-functions; GitHub deployment not verified."
+        }
+      ],
       "section": "",
       "designSystemVersion": "",
       "offline": "not-reviewed",
@@ -375,8 +732,17 @@
       "publicationReady": false,
       "alias": "",
       "destination": "",
-      "notes": "Initial inventory; source and status require reconciliation.",
-      "implementations": [],
+      "notes": "Initial inventory; source and status require reconciliation. HTML source recovered and packaged; validation and publication remain pending.",
+      "implementations": [
+        {
+          "kind": "local-html",
+          "filename": "sturm_orthogonality_unified_v3.html",
+          "htmlPath": "explorations/orthogonality-explorer.html",
+          "version": "3",
+          "url": "",
+          "notes": "Recovered original HTML, staged for upload to equalsharepress/special-functions; GitHub deployment not verified. Unified inner-product, family and Legendre stages. Internal title still says v2."
+        }
+      ],
       "section": "",
       "designSystemVersion": "",
       "offline": "not-reviewed",
@@ -399,8 +765,17 @@
       "publicationReady": false,
       "alias": "",
       "destination": "",
-      "notes": "Initial inventory; source and status require reconciliation.",
-      "implementations": [],
+      "notes": "Initial inventory; source and status require reconciliation. Implemented as part of the unified Orthogonality Explorer, not a separate HTML file.",
+      "implementations": [
+        {
+          "kind": "local-html",
+          "filename": "sturm_orthogonality_unified_v3.html",
+          "htmlPath": "explorations/orthogonality-explorer.html",
+          "version": "3",
+          "url": "",
+          "notes": "Recovered original HTML, staged for upload to equalsharepress/special-functions; GitHub deployment not verified. Unified inner-product, family and Legendre stages. Internal title still says v2. Shared file with orthogonality-explorer; Gram–Schmidt is the Legendre/polynomial stage."
+        }
+      ],
       "section": "",
       "designSystemVersion": "",
       "offline": "not-reviewed",
@@ -423,8 +798,17 @@
       "publicationReady": false,
       "alias": "",
       "destination": "",
-      "notes": "Initial inventory; source and status require reconciliation.",
-      "implementations": [],
+      "notes": "Initial inventory; source and status require reconciliation. HTML source recovered and packaged; validation and publication remain pending.",
+      "implementations": [
+        {
+          "kind": "local-html",
+          "filename": "sturm_spectral_fingerprint_v3.html",
+          "htmlPath": "explorations/spectral-fingerprint.html",
+          "version": "3",
+          "url": "",
+          "notes": "Recovered original HTML, staged for upload to equalsharepress/special-functions; GitHub deployment not verified."
+        }
+      ],
       "section": "",
       "designSystemVersion": "",
       "offline": "not-reviewed",
@@ -447,8 +831,17 @@
       "publicationReady": false,
       "alias": "",
       "destination": "",
-      "notes": "Initial inventory; source and status require reconciliation.",
-      "implementations": [],
+      "notes": "Initial inventory; source and status require reconciliation. HTML source recovered and packaged; validation and publication remain pending.",
+      "implementations": [
+        {
+          "kind": "local-html",
+          "filename": "harmonics_standalone_full.html",
+          "htmlPath": "explorations/musical-harmonics-and-frequency-ratios.html",
+          "version": "",
+          "url": "",
+          "notes": "Recovered original HTML, staged for upload to equalsharepress/special-functions; GitHub deployment not verified. Requires musical_symbols.svg beside the HTML; use HTTP(S) hosting. Dependencies: musical_symbols.svg (included)."
+        }
+      ],
       "section": "",
       "designSystemVersion": "",
       "offline": "not-reviewed",
@@ -471,7 +864,7 @@
       "publicationReady": false,
       "alias": "",
       "destination": "",
-      "notes": "Initial inventory; source and status require reconciliation.",
+      "notes": "Initial inventory; source and status require reconciliation. No standalone HTML recovered in this consolidation; retain record for subsequent source reconciliation.",
       "implementations": [],
       "section": "",
       "designSystemVersion": "",
@@ -495,7 +888,7 @@
       "publicationReady": false,
       "alias": "",
       "destination": "",
-      "notes": "Initial inventory; source and status require reconciliation.",
+      "notes": "Initial inventory; source and status require reconciliation. No standalone HTML recovered in this consolidation; retain record for subsequent source reconciliation.",
       "implementations": [],
       "section": "",
       "designSystemVersion": "",
@@ -519,8 +912,17 @@
       "publicationReady": false,
       "alias": "",
       "destination": "",
-      "notes": "Initial inventory; source and status require reconciliation.",
-      "implementations": [],
+      "notes": "Initial inventory; source and status require reconciliation. HTML source recovered and packaged; validation and publication remain pending.",
+      "implementations": [
+        {
+          "kind": "local-html",
+          "filename": "chladni_preview_faster_wider.html",
+          "htmlPath": "explorations/chladni-plate.html",
+          "version": "faster-wider",
+          "url": "",
+          "notes": "Recovered original HTML, staged for upload to equalsharepress/special-functions; GitHub deployment not verified. Precomputed mode data embedded in HTML; companion numerical source bundle not needed to run the page."
+        }
+      ],
       "section": "",
       "designSystemVersion": "",
       "offline": "not-reviewed",
@@ -543,8 +945,17 @@
       "publicationReady": false,
       "alias": "",
       "destination": "",
-      "notes": "Initial inventory; source and status require reconciliation.",
-      "implementations": [],
+      "notes": "Initial inventory; source and status require reconciliation. HTML source recovered and packaged; validation and publication remain pending.",
+      "implementations": [
+        {
+          "kind": "local-html",
+          "filename": "spherical_harmonics_v2_standalone.html",
+          "htmlPath": "explorations/spherical-harmonics-explorer.html",
+          "version": "2",
+          "url": "",
+          "notes": "Recovered original HTML, staged for upload to equalsharepress/special-functions; GitHub deployment not verified. Dependencies: External CDN dependency (internet required)."
+        }
+      ],
       "section": "",
       "designSystemVersion": "",
       "offline": "not-reviewed",
@@ -711,8 +1122,17 @@
       "publicationReady": false,
       "alias": "",
       "destination": "",
-      "notes": "Initial inventory; source and status require reconciliation.",
-      "implementations": [],
+      "notes": "Initial inventory; source and status require reconciliation. HTML source recovered and packaged; validation and publication remain pending.",
+      "implementations": [
+        {
+          "kind": "local-html",
+          "filename": "special_function_lives_prototype.html",
+          "htmlPath": "explorations/lives-in-mathematics.html",
+          "version": "",
+          "url": "",
+          "notes": "Recovered original HTML, staged for upload to equalsharepress/special-functions; GitHub deployment not verified. Historical companion, not a mathematical visualization; portraits link to remote resources. Dependencies: Remote portrait images."
+        }
+      ],
       "section": "",
       "designSystemVersion": "",
       "offline": "not-reviewed",
