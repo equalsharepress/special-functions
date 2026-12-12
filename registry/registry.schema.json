@@ -1,0 +1,188 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:esp:exploration-registry:2",
+  "title": "Equal Share Press exploration registry",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "explorations"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 2
+    },
+    "explorations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "stage",
+          "implementations"
+        ],
+        "properties": {
+          "chapter": {
+            "type": "string"
+          },
+          "section": {
+            "type": "string"
+          },
+          "objective": {
+            "type": "string"
+          },
+          "designSystemVersion": {
+            "type": "string"
+          },
+          "releaseVersion": {
+            "type": "string"
+          },
+          "releasePath": {
+            "type": "string"
+          },
+          "backlog": {
+            "type": "string"
+          },
+          "notes": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+          },
+          "title": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "stage": {
+            "type": "string",
+            "enum": [
+              "concept",
+              "prototype",
+              "refinement",
+              "standardization",
+              "validation",
+              "release-candidate",
+              "published"
+            ]
+          },
+          "disposition": {
+            "type": "string",
+            "enum": [
+              "active",
+              "tabled",
+              "archived",
+              "superseded"
+            ]
+          },
+          "implementations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "kind"
+              ],
+              "properties": {
+                "filename": {
+                  "type": "string"
+                },
+                "htmlPath": {
+                  "type": "string"
+                },
+                "version": {
+                  "type": "string"
+                },
+                "notes": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "unknown",
+                    "observable",
+                    "local-html",
+                    "github",
+                    "other",
+                    "multiple"
+                  ]
+                },
+                "url": {
+                  "type": "string",
+                  "pattern": "^(?:https?://[^\\s]+)?$"
+                }
+              },
+              "additionalProperties": true
+            }
+          },
+          "publicationReady": {
+            "type": "boolean"
+          },
+          "alias": {
+            "type": "string",
+            "pattern": "^(?:[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*)?$"
+          },
+          "destination": {
+            "type": "string",
+            "pattern": "^(?:https?://[^\\s]+)?$"
+          },
+          "publicationUrl": {
+            "type": "string",
+            "pattern": "^(?:https?://[^\\s]+)?$"
+          },
+          "design": {
+            "type": "string",
+            "enum": [
+              "not-reviewed",
+              "in-progress",
+              "passed",
+              "failed",
+              "not-applicable"
+            ]
+          },
+          "mobile": {
+            "type": "string",
+            "enum": [
+              "not-reviewed",
+              "in-progress",
+              "passed",
+              "failed",
+              "not-applicable"
+            ]
+          },
+          "mathematics": {
+            "type": "string",
+            "enum": [
+              "not-reviewed",
+              "in-progress",
+              "passed",
+              "failed",
+              "not-applicable"
+            ]
+          },
+          "desktop": {
+            "type": "string",
+            "enum": [
+              "not-reviewed",
+              "in-progress",
+              "passed",
+              "failed",
+              "not-applicable"
+            ]
+          },
+          "offline": {
+            "type": "string",
+            "enum": [
+              "not-reviewed",
+              "in-progress",
+              "passed",
+              "failed",
+              "not-applicable"
+            ]
+          }
+        },
+        "additionalProperties": true
+      }
+    }
+  },
+  "additionalProperties": true
+}
