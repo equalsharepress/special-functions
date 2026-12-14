@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f7f6f2">
+<title>Harmonic Blocks</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<style>
+  :root { color-scheme: light; --ink:#23343b; --muted:#596b72; --paper:#fff; --line:#dce2df; --accent:#166c70; --bg:#f7f6f2; }
+  * { box-sizing:border-box; }
+  body { margin:0; color:var(--ink); background:var(--bg); font:16px/1.4 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+  main { max-width:480px; margin:auto; padding: max(16px,env(safe-area-inset-top)) 12px max(16px,env(safe-area-inset-bottom)); }
+  header { margin:0 2px 12px; }
+  h1 { font-size:clamp(23px,6vw,30px); letter-spacing:-.045em; line-height:1.1; margin:0 0 6px; font-weight:650; }
+  p { margin:0; }
+  .intro { color:var(--muted); font-size:14px; max-width:38em; }
+  .controls { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 12px; margin-bottom:10px; }
+  .count { display:flex; align-items:center; gap:5px; }
+  .count-label { font-size:13px; font-weight:600; margin-right:4px; }
+  button { color:var(--ink); border:1px solid var(--line); background:var(--paper); border-radius:10px; font:inherit; font-weight:600; cursor:pointer; min-height:44px; touch-action:manipulation; }
+  button:active { background:#e8efed; }
+  button:disabled { opacity:.4; cursor:default; }
+  button:focus-visible,input:focus-visible,canvas:focus-visible { outline:3px solid #76b8ba; outline-offset:3px; }
+  .step { width:44px; font-size:22px; line-height:1; padding:0; }
+  output { min-width:24px; text-align:center; font-size:19px; font-variant-numeric:tabular-nums; font-weight:650; }
+  .reset { padding:0 12px; font-size:14px; display:flex; align-items:center; gap:7px; }
+  .reset svg { width:17px; height:17px; }
+  .stage { position:relative; border:1px solid #d6ddda; border-radius:14px; overflow:hidden; background:#f0f3f1; }
+  canvas { display:block; width:100%; aspect-ratio:360 / 400; touch-action:none; cursor:grab; user-select:none; -webkit-user-select:none; }
+  canvas.dragging { cursor:grabbing; }
+  .stage-note { position:absolute; pointer-events:none; top:12px; left:12px; font-size:11px; color:var(--muted); letter-spacing:.025em; }
+  .guide-row { display:flex; min-height:52px; align-items:center; justify-content:space-between; gap:12px; margin-top:5px; padding:0 3px; cursor:pointer; }
+  .guide-label { font-size:14px; font-weight:600; }
+  .guide-sub { display:block; font-size:12px; font-weight:400; color:var(--muted); margin-top:2px; }
+  .switch { appearance:none; -webkit-appearance:none; width:47px; height:28px; padding:0; flex:none; border-radius:99px; border:1px solid #a5b2b0; background:#d9e1df; position:relative; cursor:pointer; margin:0; }
+  .switch::after { content:""; position:absolute; width:20px; height:20px; left:3px; top:3px; border-radius:50%; background:white; box-shadow:0 1px 3px #0002; transition:transform .15s; }
+  .switch:checked { background:var(--accent); border-color:var(--accent); }
+  .switch:checked::after { transform:translateX(19px); }
+  .math { padding:11px 8px 10px; border-top:1px solid var(--line); text-align:center; }
+  .math[hidden] { display:none; }
+  .equation { display:flex; justify-content:center; align-items:center; flex-wrap:wrap; gap:7px 5px; font-size:clamp(15px,4.1vw,19px); line-height:1.15; }
+  .math-part { display:inline-flex; align-items:center; white-space:nowrap; }
+  .fallback { font:1.15em Cambria,"Times New Roman",serif; }
+  .frac { display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle; line-height:1; margin:0 .1em; font-size:.88em; }
+  .frac > span:first-child { border-bottom:1px solid currentColor; padding:0 .14em .09em; }
+  .frac > span:last-child { padding:.09em .14em 0; }
+  .math-caption { color:var(--muted); font-size:12px; margin-top:9px; }
+  .error { font-size:14px; color:#8d3d29; padding:10px 3px; }
+  .error[hidden] { display:none; }
+  @media (prefers-reduced-motion:reduce) { .switch::after { transition:none; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Harmonic Blocks</h1>
+    <p class="intro">Slide the blocks horizontally. How far can you extend the stack beyond the table without it falling?</p>
+  </header>
+  <div class="controls">
+    <div class="count" role="group" aria-label="Number of blocks">
+      <span class="count-label">Blocks</span>
+      <button class="step" id="minus" type="button" aria-label="Remove one block" disabled>−</button>
+      <output id="count" aria-live="polite">5</output>
+      <button class="step" id="plus" type="button" aria-label="Add one block" disabled>+</button>
+    </div>
+    <button id="reset" class="reset" type="button" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10a9 9 0 1 1 2.5 8.2M3 4v6h6"/></svg>Reset</button>
+  </div>
+  <div class="stage" id="stage">
+    <canvas id="canvas" role="img" aria-label="A stack of blocks on a table. Drag any block horizontally to change its overhang."></canvas>
+    <div class="stage-note">Each block has length 2.</div>
+  </div>
+  <label class="guide-row" for="optimal">
+    <span class="guide-label">Show optimal stack<span class="guide-sub">Reveal the harmonic offsets</span></span>
+    <input class="switch" type="checkbox" id="optimal" role="switch" disabled>
+  </label>
+  <section id="math" class="math" hidden aria-label="Harmonic number">
+    <div id="equation" class="equation"></div>
+    <p class="math-caption" id="mathCaption"></p>
+  </section>
+  <p id="error" class="error" role="alert" hidden></p>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/matter-js@0.20.0/build/matter.min.js"></script>
+<script async src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" id="katexScript"></script>
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const canvas = $('canvas'), ctx = canvas.getContext('2d');
+  const minus = $('minus'), plus = $('plus'), reset = $('reset'), optimal = $('optimal');
+  const W = 360, H = 400, tableEdge = 0.38 * W, tableY = 321;
+  const tableThickness = 70, blockW = 0.38 * W, blockH = 28;
+  const initialX = tableEdge - 0.25 * blockW;
+  const minBlocks = 2, maxBlocks = 9;
+  let n = 5, blocks = [], ghost = [], harmonic = 0, engine, drag = null;
+  let lastTime = null, accumulator = 0, frame = 0;
+  const step = 1000 / 60;
+
+  if (!window.Matter || !ctx) {
+    $('error').hidden = false;
+    $('error').textContent = 'The physics engine could not load. Check your internet connection and reload the page.';
+    return;
+  }
+  const {Engine, Bodies, Body, Composite, Query} = Matter;
+
+  function sizeCanvas() {
+    const rect = canvas.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 3);
+    const w = Math.max(1, Math.round(rect.width * dpr));
+    const h = Math.max(1, Math.round(rect.height * dpr));
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width = w; canvas.height = h;
+    }
+    draw();
+  }
+
+  function buildGhost() {
+    harmonic = 0;
+    let right = tableEdge;
+    ghost = Array.from({length:n}, (_, i) => {
+      const k = n - i, x0 = right;
+      harmonic += 1 / k;
+      right += blockW / (2 * k);
+      return {x0, right, left:right - blockW, top:tableY - (i+1)*blockH, k};
+    });
+  }
+
+  // Each term is an unbreakable piece; the sum may wrap between terms.
+  function updateEquation() {
+    const equation = $('equation');
+    equation.replaceChildren();
+    equation.setAttribute('aria-label', `H ${n} equals ${Array.from({length:n},(_,i)=>i ? `1 over ${i+1}` : '1').join(' plus ')}`);
+    function part(tex, fallback) {
+      const el = document.createElement('span');
+      el.className = 'math-part';
+      el.setAttribute('aria-hidden','true');
+      if (window.katex) {
+        try { window.katex.render(tex, el, {throwOnError:false, displayMode:false}); }
+        catch (_) { el.innerHTML = fallback; el.classList.add('fallback'); }
+      } else { el.innerHTML = fallback; el.classList.add('fallback'); }
+      equation.append(el);
+    }
+    part(`H_{${n}}=1`, `H<sub>${n}</sub>&nbsp;=&nbsp;1`);
+    for (let k=2; k<=n; k++) part(`+\\frac{1}{${k}}`, `+&nbsp;<span class="frac"><span>1</span><span>${k}</span></span>`);
+    $('mathCaption').textContent = `Maximum overhang ≈ ${harmonic.toFixed(3)} units · ideal balance`;
+  }
+
+  function syncControls() {
+    $('count').value = n;
+    minus.disabled = n <= minBlocks;
+    plus.disabled = n >= maxBlocks;
+    reset.disabled = false;
+    optimal.disabled = false;
+    $('math').hidden = !optimal.checked;
+  }
+
+  function endDrag(event) {
+    if (!drag || (event && event.pointerId !== drag.id)) return;
+    const {body,id} = drag;
+    drag = null;
+    Body.setStatic(body,false);
+    Body.setVelocity(body,{x:0,y:0});
+    Body.setAngularVelocity(body,0);
+    canvas.classList.remove('dragging');
+    if (canvas.hasPointerCapture(id)) canvas.releasePointerCapture(id);
+  }
+
+  function rebuild() {
+    endDrag();
+    if (engine) { Composite.clear(engine.world,false); Engine.clear(engine); }
+    // Preserve the tuned parameters in the supplied Observable notebook.
+    engine = Engine.create({positionIterations:12,velocityIterations:10,constraintIterations:4,enableSleeping:false});
+    engine.gravity.y = 1;
+    const tableWidth = tableEdge + 200;
+    const table = Bodies.rectangle(tableEdge-tableWidth/2, tableY+tableThickness/2,
+      tableWidth,tableThickness,{isStatic:true,friction:1});
+    blocks = Array.from({length:n}, (_,i) => Bodies.rectangle(initialX,tableY-(i+.5)*blockH,blockW,blockH,{
+      density:.004,friction:4.4,frictionStatic:6,frictionAir:.08,restitution:0,slop:.02
+    }));
+    Composite.add(engine.world,[table,...blocks]);
+    buildGhost(); updateEquation(); syncControls();
+    accumulator=0; lastTime=null; draw();
+  }
+
+  function drawBlock(body,i) {
+    const v=body.vertices;
+    ctx.beginPath(); ctx.moveTo(v[0].x,v[0].y);
+    for(let j=1;j<v.length;j++) ctx.lineTo(v[j].x,v[j].y);
+    ctx.closePath();
+    ctx.fillStyle = drag?.body === body ? '#a4bdbb' : (i%2 ? '#b8c5c5' : '#d4ddda');
+    ctx.strokeStyle = drag?.body === body ? '#166c70' : '#667c7e';
+    ctx.lineWidth = drag?.body === body ? 2 : 1.1;
+    ctx.fill(); ctx.stroke();
+  }
+
+  function drawGuide() {
+    ctx.save();
+    ctx.strokeStyle='#167579'; ctx.fillStyle='rgba(22,117,121,.035)';
+    ctx.lineWidth=1.65; ctx.setLineDash([5,4]);
+    for (const b of ghost) { ctx.fillRect(b.left,b.top,blockW,blockH); ctx.strokeRect(b.left,b.top,blockW,blockH); }
+    ctx.strokeStyle='rgba(22,117,121,.55)'; ctx.lineWidth=1;
+    ctx.setLineDash([3,4]); ctx.beginPath();
+    ctx.moveTo(tableEdge,ghost[n-1].top-18); ctx.lineTo(tableEdge,tableY+13); ctx.stroke();
+    ctx.setLineDash([]); ctx.strokeStyle='#166c70'; ctx.lineWidth=1.1;
+    // Dimension the exposed right-hand step. Short offsets get an external label.
+    for (const b of ghost) {
+      const y=b.top+blockH+4;
+      ctx.beginPath(); ctx.moveTo(b.x0,y); ctx.lineTo(b.right,y);
+      ctx.moveTo(b.x0,y-3);ctx.lineTo(b.x0,y+3);
+      ctx.moveTo(b.right,y-3);ctx.lineTo(b.right,y+3);ctx.stroke();
+      const wide = b.right-b.x0>=27;
+      const x = wide ? (b.x0+b.right)/2 : b.right+12;
+      const fy = wide ? y-13 : y;
+      ctx.font='600 13px Georgia, serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+      // A small opaque halo keeps labels legible on both physical and ghost blocks.
+      ctx.fillStyle='#f0f3f1';
+      const labelW=b.k===1 ? 16 : Math.max(18,ctx.measureText(String(b.k)).width+7);
+      const labelH=b.k===1 ? 17 : 24;
+      ctx.fillRect(x-labelW/2,fy-labelH/2,labelW,labelH);
+      ctx.fillStyle='#115b60';
+      if (b.k===1) ctx.fillText('1',x,fy);
+      else {
+        ctx.font='600 11.5px Georgia, serif';
+        ctx.fillText('1',x,fy-6);
+        ctx.fillText(String(b.k),x,fy+6);
+        ctx.beginPath(); ctx.moveTo(x-6,fy); ctx.lineTo(x+6,fy); ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
+
+  function draw() {
+    ctx.setTransform(canvas.width/W,0,0,canvas.height/H,0,0);
+    ctx.clearRect(0,0,W,H);
+    ctx.fillStyle='#f0f3f1';ctx.fillRect(0,0,W,H);
+    // Table, with a visually crisp support edge.
+    ctx.fillStyle='#667a7d';ctx.fillRect(0,tableY,tableEdge,tableThickness);
+    ctx.fillStyle='#50676a';ctx.fillRect(0,tableY,tableEdge,4);
+    ctx.fillStyle='#e6edeb';ctx.font='12px system-ui, sans-serif';ctx.textAlign='left';ctx.textBaseline='middle';
+    ctx.fillText('Table',12,tableY+24);
+    blocks.forEach(drawBlock);
+    if(optimal.checked && ghost.length) drawGuide();
+  }
+
+  function point(e) {
+    const r=canvas.getBoundingClientRect();
+    return {x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height};
+  }
+  canvas.addEventListener('pointerdown', e => {
+    if(drag || (e.pointerType==='mouse' && e.button!==0)) return;
+    const p=point(e), hits=Query.point(blocks,p);
+    const body=hits[hits.length-1];
+    if(!body) return;
+    // Retain the original grab offset; no jump to the finger's center.
+    drag={body,id:e.pointerId,y:body.position.y,offset:body.position.x-p.x};
+    Body.setVelocity(body,{x:0,y:0}); Body.setAngularVelocity(body,0);
+    Body.setAngle(body,0); Body.setStatic(body,true);
+    canvas.setPointerCapture(e.pointerId);canvas.classList.add('dragging');
+    e.preventDefault();
+  });
+  canvas.addEventListener('pointermove',e=>{
+    if(!drag || drag.id!==e.pointerId) return;
+    const x=Math.max(blockW/2,Math.min(W-blockW/2,point(e).x+drag.offset));
+    Body.setPosition(drag.body,{x,y:drag.y},false);
+    Body.setAngle(drag.body,0);e.preventDefault();
+  });
+  canvas.addEventListener('pointerup',endDrag);
+  canvas.addEventListener('pointercancel',endDrag);
+  canvas.addEventListener('lostpointercapture',endDrag);
+  window.addEventListener('blur',()=>endDrag());
+
+  minus.addEventListener('click',()=>{ if(n>minBlocks){n--;rebuild();} });
+  plus.addEventListener('click',()=>{ if(n<maxBlocks){n++;rebuild();} });
+  reset.addEventListener('click',rebuild);
+  optimal.addEventListener('change',()=>{ syncControls();draw(); });
+  $('katexScript').addEventListener('load',updateEquation);
+  if ('ResizeObserver' in window) new ResizeObserver(sizeCanvas).observe(canvas);
+  else window.addEventListener('resize',sizeCanvas);
+
+  function tick(now) {
+    // Fixed time step, with bounded catch-up on slow phones.
+    if(lastTime===null) lastTime=now;
+    accumulator+=Math.min(now-lastTime,step*4);lastTime=now;
+    while(accumulator>=step){Engine.update(engine,step);accumulator-=step;}
+    draw(); frame=requestAnimationFrame(tick);
+  }
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden){cancelAnimationFrame(frame);frame=0;endDrag();lastTime=null;accumulator=0;}
+    else if(!frame){frame=requestAnimationFrame(tick);}
+  });
+  rebuild();sizeCanvas();if(!document.hidden)frame=requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

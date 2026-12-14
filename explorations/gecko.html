@@ -1,0 +1,708 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="dark"><title>Gecko — Complex Mappings</title>
+<style>
+:root{color-scheme:dark;--bg:#141a21;--panel:#1b232d;--border:#303b48;--text:#e7eaf0;--muted:#a6b6c2;--accent:#f5d875;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;--plot-size:clamp(220px,calc((100svh - 190px)*.52),350px)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text)}main{max-width:560px;margin:auto;padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 2px 8px}h1{margin:0;font-size:18px;letter-spacing:-.025em;font-weight:620}button,select{font:inherit;font-size:14px;background:#26313e;border:1px solid #3b4856;color:var(--text);border-radius:9px;min-height:42px;padding:0 12px;cursor:pointer}button:active{background:#354454}:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.controls{display:grid;background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:7px 10px;gap:5px}.map-row{display:flex;align-items:center;gap:10px}.map-row select{flex:1;min-width:0;font-size:17px;font-family:Georgia,"Times New Roman",serif}.label{font-size:13px;color:var(--muted)}.scalar-row{display:grid;grid-template-columns:22px minmax(0,1fr) 48px;align-items:center;gap:8px;min-height:32px}.scalar-row label{font-family:Georgia,serif;font-size:17px;color:var(--muted)}input[type=range]{width:100%;min-width:0;height:33px;margin:0;accent-color:var(--accent)}output{font-size:13px;font-variant-numeric:tabular-nums;text-align:right}.toggle{display:flex;align-items:center;gap:8px;font-size:13px;min-height:34px;color:var(--text)}input[type=checkbox]{width:19px;height:19px;accent-color:var(--accent);margin:0}.plots{display:grid;gap:8px;margin-top:8px}figure{margin:0;min-width:0;border:1px solid var(--border);border-radius:14px;background:radial-gradient(ellipse at 50% 45%,#202a35 0,#171e27 76%);padding:7px 8px 4px}figcaption{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:0 3px;min-height:22px}.plot-title{font-family:Georgia,"Times New Roman",serif;font-size:17px}.plot-note{font-size:11px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}canvas{display:block;width:min(100%,var(--plot-size));aspect-ratio:1.14;margin:auto}#zPlot{touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}#zPlot.dragging{cursor:grabbing}footer{margin:7px 2px 0;text-align:center;color:var(--muted);font-size:11px;line-height:1.4}.swatch{display:inline-block;width:14px;height:2px;vertical-align:middle;background:var(--accent);margin-right:5px}.secondary{opacity:.35}[hidden]{display:none!important}
+@media(min-width:700px){:root{--plot-size:390px}main{max-width:840px}.plots{grid-template-columns:1fr 1fr}}@media(max-width:340px){main{padding-left:7px;padding-right:7px}h1{font-size:16px}}@media(max-height:700px) and (max-width:699px){:root{--plot-size:clamp(210px,calc((100svh - 160px)*.52),280px)}}
+</style></head><body><main>
+<header><h1>Gecko · Complex Mappings</h1><button id="reset" type="button">Reset</button></header>
+<section class="controls" aria-label="Mapping controls">
+<div class="map-row"><label class="label" for="mapping">Mapping</label><select id="mapping" aria-label="Complex mapping"></select></div>
+<div id="scalar" hidden><div class="scalar-row"><label for="rho">ρ</label><input id="rho" type="range" min="0" max="2" step="0.01" value="1" aria-label="Magnitude"><output id="rhoValue" for="rho">1.00</output></div><div class="scalar-row"><label for="phi">φ</label><input id="phi" type="range" min="-180" max="180" step="1" value="0" aria-label="Rotation angle"><output id="phiValue" for="phi">0°</output></div></div>
+<label class="toggle" id="multi" hidden><input id="all" type="checkbox">Show all values</label>
+</section>
+<section class="plots" aria-label="Source and image planes"><figure><figcaption><span class="plot-title"><i>z</i>-plane</span><span class="plot-note">Drag the gecko</span></figcaption><canvas id="zPlot" tabindex="0" aria-label="Source plane. Drag the gecko or use arrow keys to translate it."></canvas></figure>
+<figure><figcaption><span class="plot-title" id="wTitle">w = z²</span><span class="plot-note" id="wNote">Image</span></figcaption><canvas id="wPlot" role="img" aria-label="Mapped gecko in the w-plane"></canvas></figure></section>
+<footer id="legend"><span class="swatch"></span>Corresponding boundary and interior points</footer>
+</main><script>
+'use strict';
+// Original body contour recovered from the earlier gecko.svg (path4, first closed subpath).
+const geckoPath = "m 80.654428,9.5209686 c -0.51,-0.89 -1.616,-1.208 -2.62,-1.373 -4.921,-0.814 -10.147,0.394 -14.215,3.2930004 -2.226,1.589 -4.082,3.624 -6.205,5.34 -0.356,0.28 -0.737,0.56 -1.171,0.585 -0.481,0.025 -0.928,-0.242 -1.333,-0.509 l -7.579,-4.882 c 1.222,-0.801 2.493,-1.628 3.928,-1.92 1.438,-0.2920004 3.116,0.076 3.969,1.271 0.648,0.902 1.321,2.403 2.326,1.92 0.89,-0.433 0.381,-1.844 -0.433,-2.404 -0.813,-0.572 -1.907,-1.0040004 -2.097,-1.9710004 0.864,-0.648 2.046,0.026 3,0.509 0.966,0.483 2.543,0.47 2.683,-0.598 0.127,-1.056 -1.373,-1.475 -2.429,-1.271 -1.043,0.203 -2.378,0.508 -2.988,-0.369 0.229,-1.042 1.552,-1.309 2.595,-1.551 1.042,-0.242 2.25,-1.246 1.691,-2.162 -0.572,-0.903 -2.009,-0.28 -2.684,0.547 -0.687,0.826 -1.487,1.907 -2.53,1.665 -0.534,-0.915 0.306,-1.996 0.953,-2.848 0.648,-0.852 0.954,-2.37700003 -0.051,-2.73300003 -1.017,-0.369 -1.742,1.04200003 -1.729,2.12300003 0.013,1.08 0.103,2.441 -0.852,2.95 -0.776,-0.585 -0.7,-1.742 -0.839,-2.708 -0.141,-0.954 -1.082,-2.04700003 -1.896,-1.52600003 -0.572,0.35600003 -0.521,1.23400003 -0.19,1.81800003 0.33,0.585 0.863,1.056 1.118,1.678 0.636,1.564 -0.75,3.243 -2.25,4.005 -1.487,0.776 -3.254,1.145 -4.438,2.3520004 -0.152,0.153 -0.292,0.343 -0.318,0.56 -0.025,0.293 0.178,0.547 0.356,0.763 1.704,2.034 3.42,4.068 5.123,6.09 -8.416,1.564 -15.294,7.794 -20.139,14.863 -0.571,0.814 -1.207,1.717 -2.174,1.933 -0.661,0.14 -1.347,-0.064 -1.983,-0.267 -2.975,-0.954 -5.95,-1.907 -8.939,-2.861 -0.776,-0.254 -1.665,-0.483 -2.366,-0.064 -0.954,0.584 -1.449,1.92 -1.944,2.861 -0.801,1.551 -1.336,3.382 -2.3520004,4.807 -0.089,0.14 -0.167,0.292 -0.269,0.432 -1.092,1.717 -3.089,-2.009 -3.317,-2.834 -0.089,-0.356 -0.167,-0.725 -0.344,-1.056 -0.177,-0.318 -0.483,-0.598 -0.852,-0.648 -0.521,-0.051 -0.992,0.433 -1.068,0.954 -0.089,0.521 0.14,1.055 0.458,1.474 0.306,0.433 0.699,0.789 1.017,1.221 0.33,0.419 0.89,1.297 0.229,1.552 -0.622,0.241 -1.514,-0.484 -1.932,-0.866 -0.56,-0.521 -1.082,-1.131 -1.807,-1.359 -0.736,-0.23 -1.71600003,0.165 -1.76700002729,0.928 -0.0120000027,0.395 0.22999999729,0.776 0.54799999729,1.017 0.71100003,0.56 1.70400003,0.572 2.59200003,0.725 0.904,0.153 1.895,0.624 2.062,1.514 -0.586,0.076 -1.171,0.152 -1.756,0.229 -0.699,0.089 -1.411,0.178 -2.072,0.444 -0.343,0.141 -0.69900003,0.344 -0.91500003,0.649 -0.216,0.318 -0.281,0.763 -0.077,1.081 0.356,0.534 1.18300003,0.419 1.75600003,0.127 0.508,-0.268 0.966,-0.636 1.475,-0.916 0.508,-0.267 1.105,-0.458 1.665,-0.33 0.102,0.024 0.204,0.063 0.267,0.152 0.089,0.102 0.076,0.254 0.051,0.381 -0.306,1.589 -2.557,2.124 -3.001,3.687 -0.09,0.28 -0.102,0.598 0.026,0.865 0.254,0.521 0.992,0.674 1.526,0.42 0.521,-0.255 0.864,-0.789 1.068,-1.335 0.204,-0.548 0.306,-1.133 0.521,-1.667 0.216,-0.546 0.571,-1.067 1.118,-1.284 0.077,-0.025 0.154,-0.051 0.217,-0.025 0.088,0.038 0.139,0.127 0.178,0.216 0.497,1.398 -0.661,3.127 0.179,4.349 0.139,0.204 0.343,0.382 0.597,0.444 0.52,0.153 1.08,-0.267 1.246,-0.788 0.165,-0.521 0.038,-1.094 -0.153,-1.614 -0.19,-0.509 -0.445,-1.005 -0.546,-1.538 -0.063,-0.383 -0.039,-0.802 0.229,-1.094 0.204,-0.229 0.521,-0.318 0.801,-0.458 1.0430004,-0.546 1.2080004,-2.161 1.6150004,-3.153 0.546,-1.335 1.31,-2.582 2.264,-3.662 0.686,-0.776 1.423,-0.674 2.289,-0.242 2.313,1.17 4.627,2.339 6.942,3.497 0.407,0.216 0.827,0.432 1.092,0.801 0.636,0.891 0.089,2.111 -0.432,3.077 -5.365,10.032 -5.505,22.964 0.624,32.551 6.129,9.587 18.678,14.939 29.586,11.697 9.244,-2.746 16.097,-10.833 19.925,-19.683 0.838,-1.958 1.576,-4.107 1.131,-6.192 -1.564,4.272 -3.751,8.315 -6.483,11.938 -3.892,5.15 -9.143,9.613 -15.449,10.923 -4.094,0.853 -8.417,0.305 -12.282,-1.259 -9.128,-3.661 -15.537,-13.426 -14.901,-23.243 0.406,-6.28 3.776,-12.205 8.685,-16.084 1.412,-1.105 2.937,-2.046 4.577,-2.771 0.801,-0.355 1.616,-0.673 2.455,-0.915 0.559,-0.165 2.123,-0.827 2.58,-0.394 0.14,0.14 0.229,0.318 0.293,0.496 1.118,2.873 0.687,5.925 -0.636,8.646 -0.33,0.699 -0.737,1.412 -1.361,1.895 -0.61,0.483 -1.373,0.712 -2.045,1.106 -0.293,0.165 -0.572,0.382 -0.688,0.687 -0.177,0.508 0.242,1.093 0.764,1.221 0.534,0.127 1.08,-0.089 1.513,-0.433 0.42,-0.331 0.738,-0.775 1.093,-1.183 0.356,-0.407 0.763,-0.788 1.284,-0.953 0.09,-0.025 0.191,-0.038 0.28,0.012 0.089,0.053 0.114,0.153 0.14,0.255 0.254,1.641 -1.779,2.924 -1.641,4.578 0.026,0.279 0.115,0.571 0.318,0.774 0.407,0.407 1.145,0.306 1.564,-0.102 0.405,-0.406 0.546,-1.017 0.572,-1.589 0.013,-0.585 -0.077,-1.157 -0.064,-1.729 0.025,-0.585 0.191,-1.183 0.623,-1.577 0.064,-0.051 0.141,-0.102 0.216,-0.114 0.09,0 0.167,0.037 0.242,0.075 0.496,0.306 0.75,0.878 0.878,1.451 0.114,0.559 0.114,1.144 0.229,1.716 0.102,0.56 0.343,1.145 0.813,1.475 0.47,0.33 1.221,0.318 1.563,-0.152 0.166,-0.229 0.217,-0.534 0.191,-0.827 -0.153,-1.602 -2.263,-2.529 -2.315,-4.132 -0.012,-0.152 0.014,-0.305 0.116,-0.406 0.088,-0.102 0.24,-0.115 0.381,-0.115 1.59,0.025 2.466,2.137 4.056,2.365 0.28,0.051 0.586,0.025 0.839,-0.141 0.51,-0.317 0.547,-1.105 0.204,-1.614 -0.343,-0.495 -0.954,-0.75 -1.539,-0.864 -0.597,-0.102 -1.22,-0.114 -1.805,-0.254 -0.585,-0.141 -1.183,-0.459 -1.437,-1.005 0.495,-0.509 1.283,-0.585 2.009,-0.585 0.711,0.013 1.487,0.051 2.099,-0.306 0.622,-0.356 0.953,-1.31 0.432,-1.806 -0.191,-0.177 -0.458,-0.254 -0.725,-0.267 -0.776,-0.038 -1.463,0.497 -2.136,0.891 -2.607,1.538 -3.167,-1.449 -2.888,-3.409 0.331,-2.313 0.394,-4.679 0.166,-7.005 -0.052,-0.546 -0.153,-1.157 -0.585,-1.5 -0.382,-0.306 -0.915,-0.318 -1.412,-0.318 -1.474,0.025 -2.949,0.039 -4.436,0.051 1.778,-3.471 5.556,-5.798 9.445,-5.849 -1.424,3.51 -0.597,7.833 2.035,10.554 1.411,1.461 3.471,3 2.988,4.972 -0.268,1.093 -1.209,2.529 -0.229,3.102 0.864,0.51 1.754,-0.75 1.703,-1.742 -0.051,-1.004 -0.445,-2.109 0.114,-2.936 1.068,0.177 1.348,1.539 1.59,2.594 0.229,1.067 1.22,2.301 2.147,1.741 0.917,-0.56 0.306,-1.996 -0.521,-2.683 -0.825,-0.687 -1.907,-1.476 -1.689,-2.518 0.928,-0.56 2.021,0.292 2.873,0.94 0.864,0.662 2.415,0.967 2.759,-0.051 0.356,-1.017 -1.056,-1.729 -2.123,-1.716 -1.082,0 -2.441,0.076 -2.912,-0.89 0.369,-1.004 1.729,-1.056 2.784,-1.093 1.069,-0.038 2.441,-0.725 2.11,-1.742 -0.33,-1.03 -1.907,-0.75 -2.732,-0.063 -0.84,0.699 -1.767,1.666 -2.798,1.348 -0.152,-0.941 0.763,-1.679 1.437,-2.378 0.662,-0.687 1.029,-2.047 0.153,-2.454 -0.623,-0.293 -1.349,0.241 -1.641,0.864 -0.292,0.636 -0.317,1.348 -0.609,1.983 -0.472,0.992 -1.615,1.627 -2.709,1.475 -2.34,-1.602 -2.76,-5.047 -1.729,-7.692 0.457,-1.17 1.118,-2.225 1.907,-3.191 0.99,-1.233 2.174,-2.352 3.33,-3.446 0.802,-0.75 1.653,-1.538 2.722,-1.844 0.737,-0.216 1.512,-0.178 2.275,-0.191 7.096,-0.139 13.911,-4.679 16.758,-11.163 0.434,-0.979 0.764,-2.149 0.231,-3.0900004 z";
+const NS = "http://www.w3.org/2000/svg";
+
+function withTempSvgPath(d, f) {
+  const svg = document.createElementNS(NS, "svg");
+  const path = document.createElementNS(NS, "path");
+
+  path.setAttribute("d", d);
+  svg.append(path);
+
+  Object.assign(svg.style, {
+    position: "absolute",
+    left: "-10000px",
+    top: "-10000px",
+    width: "0px",
+    height: "0px",
+    overflow: "hidden"
+  });
+
+  document.body.append(svg);
+
+  try {
+    return f(path, svg);
+  } finally {
+    svg.remove();
+  }
+}
+
+
+function extractShapePathD(svgText) {
+  const doc = new DOMParser().parseFromString(
+    svgText,
+    "image/svg+xml"
+  );
+
+  const paths = [...doc.querySelectorAll("path")];
+
+  if (paths.length === 0) {
+    throw new Error(
+      "SVG must contain exactly one closed <path>; no paths were found."
+    );
+  }
+
+  if (paths.length > 1) {
+    throw new Error(
+      `SVG must contain exactly one <path>; found ${paths.length}.`
+    );
+  }
+
+  return paths[0].getAttribute("d");
+}
+
+
+function sampleAndNormalizePath(
+  d,
+  {
+    targetSize = 4.2,
+    n = 1500
+  } = {}
+) {
+  return withTempSvgPath(d, path => {
+    const bbox = path.getBBox();
+    const L = path.getTotalLength();
+
+    const cx = bbox.x + bbox.width / 2;
+    const cy = bbox.y + bbox.height / 2;
+
+    const scale =
+      targetSize /
+      Math.max(bbox.width, bbox.height);
+
+    const points = Array.from(
+      {length: n},
+      (_, i) => {
+        const p =
+          path.getPointAtLength(
+            (i / (n - 1)) * L
+          );
+
+        return {
+          x: (p.x - cx) * scale,
+          y: (cy - p.y) * scale
+        };
+      }
+    );
+
+    return {points};
+  });
+}
+
+
+function pointInPolygon(pt, poly) {
+  const {x, y} = pt;
+  let inside = false;
+
+  for (
+    let i = 0, j = poly.length - 1;
+    i < poly.length;
+    j = i++
+  ) {
+    const xi = poly[i].x;
+    const yi = poly[i].y;
+
+    const xj = poly[j].x;
+    const yj = poly[j].y;
+
+    const intersects =
+      ((yi > y) !== (yj > y)) &&
+      (
+        x <
+        (xj - xi) *
+          (y - yi) /
+          (yj - yi + 1e-12) +
+          xi
+      );
+
+    if (intersects) inside = !inside;
+  }
+
+  return inside;
+}
+
+
+function makeInteriorDots(
+  poly,
+  spacing = 0.18
+) {
+  const xs = poly.map(p => p.x);
+  const ys = poly.map(p => p.y);
+
+  const xmin = Math.min(...xs);
+  const xmax = Math.max(...xs);
+
+  const ymin = Math.min(...ys);
+  const ymax = Math.max(...ys);
+
+  const dots = [];
+
+  for (
+    let y = ymin;
+    y <= ymax;
+    y += spacing
+  ) {
+    for (
+      let x = xmin;
+      x <= xmax;
+      x += spacing
+    ) {
+      if (pointInPolygon({x, y}, poly)) {
+        dots.push({x, y});
+      }
+    }
+  }
+
+  return dots;
+}
+
+
+function translatePoints(
+  points,
+  tx,
+  ty
+) {
+  return points.map(p => ({
+    x: p.x + tx,
+    y: p.y + ty
+  }));
+}
+
+function conjugateMap({x, y}) {
+  return {
+    x,
+    y: -y
+  };
+}
+
+function squareMap({x, y}) {
+  return {
+    x: x*x - y*y,
+    y: 2*x*y
+  };
+}
+
+function cubeMap({x, y}) {
+  return {
+    x: x*x*x - 3*x*y*y,
+    y: 3*x*x*y - y*y*y
+  };
+}
+
+function expMap({x, y}) {
+  const r = Math.exp(x);
+
+  return {
+    x: r * Math.cos(y),
+    y: r * Math.sin(y)
+  };
+}
+
+function multiplyMap({x, y}, rho, phi) {
+  const a = rho * Math.cos(phi);
+  const b = rho * Math.sin(phi);
+
+  return {
+    x: a*x - b*y,
+    y: b*x + a*y
+  };
+}
+
+function inverseMap({x, y}) {
+  const d = x*x + y*y;
+
+  // Avoid division by zero.
+  if (d < 1e-8) {
+    return {
+      x: NaN,
+      y: NaN
+    };
+  }
+
+  return {
+    x:  x / d,
+    y: -y / d
+  };
+}
+
+
+function sqrtMap({x, y}) {
+  const r = Math.hypot(x, y);
+  const theta = Math.atan2(y, x);
+
+  const sr = Math.sqrt(r);
+  const a = theta / 2;
+
+  return {
+    x: sr * Math.cos(a),
+    y: sr * Math.sin(a)
+  };
+}
+
+
+function cubeRootMap({x, y}, k = 0) {
+  const r = Math.hypot(x, y);
+  const theta = Math.atan2(y, x);
+
+  const cr = Math.cbrt(r);
+
+  const a =
+    theta / 3 +
+    2 * Math.PI * k / 3;
+
+  return {
+    x: cr * Math.cos(a),
+    y: cr * Math.sin(a)
+  };
+}
+
+
+function logMap({x, y}) {
+  const r = Math.hypot(x, y);
+
+  if (r < 1e-8) {
+    return {
+      x: NaN,
+      y: NaN
+    };
+  }
+
+  return {
+    x: Math.log(r),
+    y: Math.atan2(y, x)
+  };
+}
+
+
+
+const mappings = {
+  conjugate: {
+    label: "conjugate",
+    title: "w = z̄",
+
+    map: p =>
+      conjugateMap(p),
+
+    world: {
+      xmin: -5,
+      xmax: 5,
+      ymin: -5,
+      ymax: 5
+    }
+  },
+
+  scalar: {
+    label: "az",
+    title: "w = az",
+
+    map: (p, state) =>
+      multiplyMap(
+        p,
+        state.rho,
+        state.phi
+      ),
+
+    world: {
+      xmin: -8,
+      xmax: 8,
+      ymin: -8,
+      ymax: 8
+    },
+
+    controls: "scalar"
+  },
+
+  square: {
+    label: "z²",
+    title: "w = z²",
+
+    map: p =>
+      squareMap(p),
+
+    world: {
+      xmin: -20,
+      xmax: 20,
+      ymin: -20,
+      ymax: 20
+    }
+  },
+
+  cube: {
+    label: "z³",
+    title: "w = z³",
+
+    map: p =>
+      cubeMap(p),
+
+    world: {
+      xmin: -50,
+      xmax: 50,
+      ymin: -50,
+      ymax: 50
+    }
+  },
+
+  inverse: {
+    label: "1/z",
+    title: "w = 1/z",
+
+    map: p =>
+      inverseMap(p),
+
+    world: {
+      xmin: -5,
+      xmax: 5,
+      ymin: -5,
+      ymax: 5
+    }
+  },
+
+  sqrt: {
+  label: "√z",
+  title: "w = √z",
+
+  map: p =>
+    sqrtMap(p),
+
+  world: {
+    xmin: -4,
+    xmax: 4,
+    ymin: -4,
+    ymax: 4
+  },
+
+  multivalued: "sqrt"
+},
+
+
+cuberoot: {
+  label: "∛z",
+  title: "w = ∛z",
+
+  map: p =>
+    cubeRootMap(p, 0),
+
+  world: {
+    xmin: -3,
+    xmax: 3,
+    ymin: -3,
+    ymax: 3
+  },
+
+  multivalued: "cuberoot"
+},
+
+
+log: {
+  label: "log z",
+  title: "w = log z",
+
+  map: p =>
+    logMap(p),
+
+  world: {
+    xmin: -7,
+    xmax: 7,
+    ymin: -7,
+    ymax: 7
+  },
+
+  multivalued: "log"
+},
+
+  exp: {
+    label: "eᶻ",
+    title: "w = eᶻ",
+
+    map: p =>
+      expMap(p),
+
+    world: {
+      xmin: -8,
+      xmax: 8,
+      ymin: -8,
+      ymax: 8
+    }
+  }
+};
+function finitePoint(p) {
+  return (
+    p &&
+    Number.isFinite(p.x) &&
+    Number.isFinite(p.y)
+  );
+}
+
+
+function crossesPrincipalArgCut(p, q) {
+  const theta1 =
+    Math.atan2(p.y, p.x);
+
+  const theta2 =
+    Math.atan2(q.y, q.x);
+
+  return (
+    Math.abs(theta2 - theta1) >
+    Math.PI
+  );
+}
+
+
+function mapClosedBoundary(
+  points,
+  mapFn,
+  {
+    breakSegment = null
+  } = {}
+) {
+  const n = points.length;
+
+  if (n === 0) return [];
+
+  // Find a natural place to start.
+  // If there is a branch-cut crossing,
+  // start immediately after it.
+  let start = 0;
+  let hasBreak = false;
+
+  if (true) {
+    for (let i = 0; i < n; ++i) {
+      const j = (i + 1) % n;
+
+      if (!finitePoint(mapFn(points[i])) || !finitePoint(mapFn(points[j])) || (breakSegment && breakSegment(points[i], points[j]))) {
+        start = j;
+        hasBreak = true;
+        break;
+      }
+    }
+  }
+
+
+  const segments = [];
+  let current = [];
+
+
+  for (let step = 0; step < n; ++step) {
+    const i =
+      (start + step) % n;
+
+    const previousIndex =
+      (i - 1 + n) % n;
+
+    const source =
+      points[i];
+
+    const mapped =
+      mapFn(source);
+
+
+    // Singular or otherwise invalid point:
+    // terminate the current segment.
+    if (!finitePoint(mapped)) {
+      if (current.length > 1) {
+        segments.push({
+          points: current,
+          closed: false
+        });
+      }
+
+      current = [];
+      hasBreak = true;
+      continue;
+    }
+
+
+    if (
+      current.length > 0 &&
+      breakSegment &&
+      breakSegment(
+        points[previousIndex],
+        source
+      )
+    ) {
+      if (current.length > 1) {
+        segments.push({
+          points: current,
+          closed: false
+        });
+      }
+
+      current = [];
+      hasBreak = true;
+    }
+
+
+    current.push(mapped);
+  }
+
+
+  if (current.length > 1) {
+    segments.push({
+      points: current,
+      closed:
+        !hasBreak &&
+        segments.length === 0
+    });
+  }
+
+
+  return segments;
+}
+
+function makeMappedImage(
+  boundary,
+  dots,
+  mapFn,
+  {
+    breakSegment = null,
+    opacity = 1
+  } = {}
+) {
+  return {
+    segments:
+      mapClosedBoundary(
+        boundary,
+        mapFn,
+        {breakSegment}
+      ),
+
+    dots:
+      dots
+        .map(mapFn)
+        .filter(finitePoint),
+
+    opacity
+  };
+}
+
+
+
+const $=id=>document.getElementById(id);
+const shapeBoundary=sampleAndNormalizePath(geckoPath,{targetSize:4.2,n:1500}).points;
+// Omit the duplicate final point; closed segments explicitly close the contour.
+shapeBoundary.pop();
+const shape={boundary:shapeBoundary,dots:makeInteriorDots(shapeBoundary,.18)};
+const Z_WORLD={xmin:-5,xmax:5,ymin:-5,ymax:5};
+const state={tx:0,ty:0,mapping:'square',rho:1,phi:0,showAllValues:false};
+const zPlot=$('zPlot'),wPlot=$('wPlot');
+const mapSelect=$('mapping');
+for(const [key,spec] of Object.entries(mappings)){
+  const o=document.createElement('option');o.value=key;o.textContent=spec.title;mapSelect.append(o);
+}
+mapSelect.value=state.mapping;
+function nearPole(p,q){
+  const dx=q.x-p.x,dy=q.y-p.y,l2=dx*dx+dy*dy;
+  if(l2===0)return false;
+  const t=-(p.x*dx+p.y*dy)/l2;
+  // Prevent a line across infinity if a sampled boundary segment passes through the pole.
+  return t>=0&&t<=1&&Math.hypot(p.x+t*dx,p.y+t*dy)<1e-5;
+}
+function imagesFor(b,d){
+  const spec=mappings[state.mapping];
+  const make=(fn,opacity=1,cut=null)=>makeMappedImage(b,d,fn,{opacity,breakSegment:cut});
+  const cut=crossesPrincipalArgCut;
+  if(!spec.multivalued)return [make(p=>spec.map(p,state),1,state.mapping==='inverse'?nearPole:null)];
+  if(spec.multivalued==='sqrt'){
+    const images=[make(sqrtMap,1,cut)];
+    if(state.showAllValues)images.push(make(p=>{const q=sqrtMap(p);return{x:-q.x,y:-q.y}},.3,cut));return images;
+  }
+  if(spec.multivalued==='cuberoot'){
+    const images=[make(p=>cubeRootMap(p,0),1,cut)];
+    if(state.showAllValues)for(let k=1;k<=2;k++)images.push(make(p=>cubeRootMap(p,k),.3,cut));return images;
+  }
+  const principal=make(logMap,1,cut),images=[principal];
+  if(state.showAllValues){
+    const ys=[...principal.dots,...principal.segments.flatMap(s=>s.points)].map(p=>p.y);
+    if(ys.length){
+      const min=Math.min(...ys),max=Math.max(...ys),T=2*Math.PI;
+      const kmin=Math.ceil((spec.world.ymin-max)/T),kmax=Math.floor((spec.world.ymax-min)/T);
+      for(let k=kmin;k<=kmax;k++)if(k!==0){
+        const shift=p=>({x:p.x,y:p.y+k*T});
+        // Retain closure when the original boundary does not cross the cut.
+        images.push({segments:principal.segments.map(s=>({points:s.points.map(shift),closed:s.closed})),dots:principal.dots.map(shift),opacity:.25});
+      }
+    }
+  }
+  return images;
+}
+function scaler(canvas,world){
+  const r=canvas.getBoundingClientRect(),w=r.width,h=r.height;
+  const padding=18,spanX=world.xmax-world.xmin,spanY=world.ymax-world.ymin;
+  const scale=Math.min((w-2*padding)/spanX,(h-2*padding)/spanY);
+  const cx=(world.xmin+world.xmax)/2,cy=(world.ymin+world.ymax)/2;
+  return {w,h,scale,sx:x=>w/2+(x-cx)*scale,sy:y=>h/2-(y-cy)*scale,invx:x=>cx+(x-w/2)/scale,invy:y=>cy-(y-h/2)/scale};
+}
+function drawPlot(canvas,world,images,branchCut=false){
+  const s=scaler(canvas,world),{w,h,sx,sy}=s;
+  if(w<=0||h<=0)return;
+  const dpr=Math.min(devicePixelRatio||1,3),pw=Math.round(w*dpr),ph=Math.round(h*dpr);
+  if(canvas.width!==pw||canvas.height!==ph){canvas.width=pw;canvas.height=ph;}
+  const ctx=canvas.getContext('2d');ctx.setTransform(pw/w,0,0,ph/h,0,0);ctx.clearRect(0,0,w,h);
+  const left=sx(world.xmin),right=sx(world.xmax),top=sy(world.ymax),bottom=sy(world.ymin);
+  ctx.strokeStyle='#394653';ctx.lineWidth=.75;ctx.strokeRect(left,top,right-left,bottom-top);
+  ctx.strokeStyle='#53616e';ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(left,sy(0));ctx.lineTo(right,sy(0));ctx.moveTo(sx(0),top);ctx.lineTo(sx(0),bottom);ctx.stroke();
+  const span=world.xmax-world.xmin;
+  const step=span<=10?1:span<=16?2:span<=40?5:10;
+  ctx.font='10px system-ui';ctx.fillStyle='#a6b6c2';ctx.strokeStyle='#53616e';ctx.lineWidth=.75;
+  const tick=(v)=>String(v).replace('-','−');
+  for(let x=Math.ceil(world.xmin/step)*step;x<=world.xmax;x+=step){if(!x)continue;const X=sx(x);ctx.beginPath();ctx.moveTo(X,sy(0)-2);ctx.lineTo(X,sy(0)+2);ctx.stroke();if(Math.abs(x)===step||Math.abs(x)>=world.xmax-1e-8){ctx.textAlign='center';ctx.textBaseline='top';ctx.fillText(tick(x),X,sy(0)+5);}}
+  for(let y=Math.ceil(world.ymin/step)*step;y<=world.ymax;y+=step){if(!y)continue;const Y=sy(y);ctx.beginPath();ctx.moveTo(sx(0)-2,Y);ctx.lineTo(sx(0)+2,Y);ctx.stroke();if(Math.abs(y)===step||Math.abs(y)>=world.ymax-1e-8){ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(tick(y),sx(0)+5,Y);}}
+  ctx.save();ctx.beginPath();ctx.rect(left,top,right-left,bottom-top);ctx.clip();
+  if(branchCut){ctx.setLineDash([4,4]);ctx.strokeStyle='#cf8c80';ctx.globalAlpha=.75;ctx.beginPath();ctx.moveTo(left,sy(0));ctx.lineTo(sx(0),sy(0));ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;}
+  for(let j=images.length-1;j>=0;j--){const image=images[j],op=image.opacity??1;
+    ctx.fillStyle='#f5d875';ctx.globalAlpha=.42*op;ctx.beginPath();
+    for(const p of image.dots){const x=sx(p.x),y=sy(p.y);if(x<left-2||x>right+2||y<top-2||y>bottom+2)continue;ctx.moveTo(x+1.3,y);ctx.arc(x,y,1.3,0,2*Math.PI);}ctx.fill();
+    ctx.globalAlpha=op;ctx.strokeStyle='#f5d875';ctx.lineWidth=1.65;ctx.lineJoin='round';ctx.lineCap='round';
+    for(const seg of image.segments){if(seg.points.length<2)continue;ctx.beginPath();seg.points.forEach((p,i)=>{const x=sx(p.x),y=sy(p.y);if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)});if(seg.closed)ctx.closePath();ctx.stroke();}
+  }
+  ctx.restore();ctx.globalAlpha=1;
+}
+let frame=0;
+function render(){
+  const spec=mappings[state.mapping];
+  $('scalar').hidden=spec.controls!=='scalar';$('multi').hidden=!spec.multivalued;
+  $('wTitle').textContent=spec.title;
+  $('wNote').textContent=spec.multivalued?(state.showAllValues?'Principal + other values':'Principal value'):'Image';
+  $('legend').innerHTML=spec.multivalued?'<span class="swatch"></span>Principal value'+(state.showAllValues?' · <span class="swatch secondary"></span>Other visible values':'')+' · dashed branch cut':'<span class="swatch"></span>Corresponding boundary and interior points';
+  const b=translatePoints(shape.boundary,state.tx,state.ty),d=translatePoints(shape.dots,state.tx,state.ty);
+  drawPlot(zPlot,Z_WORLD,[{segments:[{points:b,closed:true}],dots:d,opacity:1}],!!spec.multivalued);
+  drawPlot(wPlot,spec.world,imagesFor(b,d));
+}
+function schedule(){if(!frame)frame=requestAnimationFrame(()=>{frame=0;render()})}
+function controls(){mapSelect.value=state.mapping;$('rho').value=state.rho;$('phi').value=Math.round(state.phi*180/Math.PI);$('rhoValue').textContent=state.rho.toFixed(2);$('phiValue').textContent=$('phi').value+'°';$('all').checked=state.showAllValues;}
+mapSelect.addEventListener('change',()=>{state.mapping=mapSelect.value;render()});
+$('rho').addEventListener('input',()=>{state.rho=+$('rho').value;$('rhoValue').textContent=state.rho.toFixed(2);schedule()});
+$('phi').addEventListener('input',()=>{state.phi=+$('phi').value*Math.PI/180;$('phiValue').textContent=$('phi').value+'°';schedule()});
+$('all').addEventListener('change',()=>{state.showAllValues=$('all').checked;schedule()});
+$('reset').addEventListener('click',()=>{state.tx=state.ty=state.phi=0;state.rho=1;state.showAllValues=false;state.mapping='square';controls();render()});
+function mathPoint(event){const r=zPlot.getBoundingClientRect(),s=scaler(zPlot,Z_WORLD);return{x:s.invx(event.clientX-r.left),y:s.invy(event.clientY-r.top)}}
+function distanceToBoundary(p){let best=Infinity;const b=shape.boundary;for(let i=0;i<b.length;i++){const a=b[i],q=b[(i+1)%b.length],dx=q.x-a.x,dy=q.y-a.y;const t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/(dx*dx+dy*dy||1)));best=Math.min(best,Math.hypot(p.x-a.x-t*dx,p.y-a.y-t*dy));}return best}
+// Allow translation to each edge but keep some of the shape recoverable on screen.
+function translate(x,y){state.tx=Math.max(-4.5,Math.min(4.5,x));state.ty=Math.max(-4.5,Math.min(4.5,y));schedule()}
+let pointer=null,offsetX=0,offsetY=0;
+zPlot.addEventListener('pointerdown',e=>{if(pointer!==null||e.button!==0)return;const p=mathPoint(e),local={x:p.x-state.tx,y:p.y-state.ty};const tol=(e.pointerType==='touch'?12:5)/scaler(zPlot,Z_WORLD).scale;if(!pointInPolygon(local,shape.boundary)&&distanceToBoundary(local)>tol)return;e.preventDefault();pointer=e.pointerId;offsetX=local.x;offsetY=local.y;zPlot.setPointerCapture(pointer);zPlot.classList.add('dragging')});
+zPlot.addEventListener('pointermove',e=>{if(e.pointerId!==pointer)return;e.preventDefault();const p=mathPoint(e);translate(p.x-offsetX,p.y-offsetY)});
+function end(e){if(e.pointerId!==pointer)return;pointer=null;zPlot.classList.remove('dragging');if(zPlot.hasPointerCapture(e.pointerId))zPlot.releasePointerCapture(e.pointerId)}
+for(const name of ['pointerup','pointercancel','lostpointercapture'])zPlot.addEventListener(name,end);
+zPlot.addEventListener('keydown',e=>{const offsets={ArrowLeft:[-.15,0],ArrowRight:[.15,0],ArrowUp:[0,.15],ArrowDown:[0,-.15]};if(!offsets[e.key])return;e.preventDefault();translate(state.tx+offsets[e.key][0],state.ty+offsets[e.key][1])});
+new ResizeObserver(schedule).observe(zPlot);new ResizeObserver(schedule).observe(wPlot);
+controls();render();
+</script></body></html>
