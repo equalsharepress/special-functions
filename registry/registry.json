@@ -80,10 +80,10 @@
         {
           "id": "conformal-microscope-001",
           "description": "Add an options menu to the upper right with a toggle to show or hide extra controls---to show/hide the block of square size, stick length, density, and quasi-random controls. Set the default of these to be 0.5, 100%, 14x14, and checked (quasi-random) as default.",
-          "status": "pending",
+          "status": "ready-for-review",
           "created": "2026-12-15",
-          "resolution": "",
-          "pullRequest": ""
+          "resolution": "2026-12-15 — Added top-right ellipsis Options menu with Extra controls toggle (off by default); grouped square size, stick length, density and quasi-random controls. Defaults 0.50, 100%, 14×14, and checked. Tabled disposition unchanged. Browser/physical-phone review pending.",
+          "pullRequest": "https://github.com/equalsharepress/special-functions/pull/6"
         }
       ]
     },
@@ -388,8 +388,8 @@
           "description": "Move the Axes toggle and surface diagnostics to an settings/options menus in the top right corner (using a common glyph for used all explorations). Instead of using the phrase \"surface diagnostics\" in the menu---use something more descriptive related to the style (instead of diagnostics). Set axis on, domain lattice, muted sage, and deep charcoal as default. Remove drum charcoal, quiet slate, and deep charcoal (the colorings can remain in the javascript---but comment them out---in case we want to bring them back in the future).",
           "status": "ready-for-review",
           "created": "2026-12-15",
-          "resolution": "2026-12-15 — Moved axes and Surface appearance controls into top-right ellipsis menu. Defaults axes on, Domain lattice, Muted sage, Deep charcoal. Removed Drum charcoal and Quiet slate choices; shader code retained. Deep charcoal was named both as default and for removal; retained it as the default selectable option pending author confirmation. No surface math changed.",
-          "pullRequest": "https://github.com/equalsharepress/special-functions/pull/5"
+          "resolution": "2026-12-15 — Moved axes and Surface appearance controls into top-right ellipsis menu. Defaults axes on, Domain lattice, Muted sage, Deep charcoal. Removed Drum charcoal and Quiet slate choices; shader code retained. Deep charcoal was named both as default and for removal; retained it as the default selectable option pending author confirmation. No surface math changed.\n2026-12-15 — Author clarified Deep Charcoal is the intended default and Gamma Clouds should be removed. Retained Deep Charcoal as selected default; removed Gamma Clouds from menu and commented out original palette and mode mapping for possible restoration (previous implementation PR #5: https://github.com/equalsharepress/special-functions/pull/5). Browser/physical-phone review pending.",
+          "pullRequest": "https://github.com/equalsharepress/special-functions/pull/6"
         }
       ]
     },
@@ -437,10 +437,10 @@
         {
           "id": "gamma-landscape-002",
           "description": "* Move the \"Drag to look ... Double-tap to travel\" text down to replace \"Tap or click the surface to inspect Γ(z).\"\n* Increase the font size of the Euler Gamma and Hadamard H toggle button---remove \"Function:\" to allow for the larger font.",
-          "status": "pending",
+          "status": "ready-for-review",
           "created": "2026-12-15",
-          "resolution": "",
-          "pullRequest": ""
+          "resolution": "2026-12-15 — Moved mode-dependent navigation instructions from the surface overlay to the readout area; point inspection remains available beneath the instructions. Enlarged the function selector; labels Euler Gamma and Hadamard H. Browser/physical-phone review pending.",
+          "pullRequest": "https://github.com/equalsharepress/special-functions/pull/6"
         }
       ]
     },
@@ -984,10 +984,10 @@
         {
           "id": "musical-harmonics-and-frequency-ratios-001",
           "description": "Add a title and subtitle to the exploration. \nChange \"Tap whole notes to add or remove tones. Select up to three notes.\" to \"Select up to three notes.\"  Show the Clear button to the right of the text when notes are selected.",
-          "status": "pending",
+          "status": "ready-for-review",
           "created": "2026-12-15",
-          "resolution": "",
-          "pullRequest": ""
+          "resolution": "2026-12-15 — Added title and subtitle, simplified instruction to Select up to three notes, and placed Clear to its right; Clear appears only while a note is selected. Browser/physical-phone review pending.",
+          "pullRequest": "https://github.com/equalsharepress/special-functions/pull/6"
         }
       ]
     },
@@ -1103,10 +1103,10 @@
         {
           "id": "chladni-plate-001",
           "description": "Add a title and subtitle (similar format as bessel-drum.html).",
-          "status": "pending",
+          "status": "ready-for-review",
           "created": "2026-12-15",
-          "resolution": "",
-          "pullRequest": ""
+          "resolution": "2026-12-15 — Added Chladni Plate title and subtitle describing vibration modes and nodal patterns, in Bessel Drum heading style. Plate model unchanged. Browser/physical-phone review pending.",
+          "pullRequest": "https://github.com/equalsharepress/special-functions/pull/6"
         }
       ]
     },
@@ -1146,10 +1146,10 @@
         {
           "id": "spherical-harmonics-explorer-001",
           "description": "Add a title and subtitle (similar format as bessel-drum.html). \nMove the background choices to a option menu in the top right.",
-          "status": "pending",
+          "status": "ready-for-review",
           "created": "2026-12-15",
-          "resolution": "",
-          "pullRequest": ""
+          "resolution": "2026-12-15 — Added Spherical Harmonics title and subtitle in Bessel Drum heading style. Moved background choices into top-right ellipsis Options menu without changing default sky or mathematical controls. Browser/physical-phone review pending.",
+          "pullRequest": "https://github.com/equalsharepress/special-functions/pull/6"
         }
       ]
     },
@@ -1366,10 +1366,10 @@
         {
           "id": "gecko-001",
           "description": "Make the z-plane and w-plane axis larger to fill their respective plot areas. Overlay the text that currently appears in the plot areas (such as z-plane, Drag the gecko, etc.) to overlay the axis keeping their original relative positions in the upper right and left of the the plot area.",
-          "status": "pending",
+          "status": "ready-for-review",
           "created": "2026-12-15",
-          "resolution": "",
-          "pullRequest": ""
+          "resolution": "2026-12-15 — Expanded canvases to full available figure width, matched aspect ratio to equal-scale world bounds, reduced plotting margins, and overlaid existing figure captions at top left/right. Mapping, branch handling and dragging preserved. Browser/physical-phone review pending.",
+          "pullRequest": "https://github.com/equalsharepress/special-functions/pull/6"
         }
       ]
     },
@@ -1450,10 +1450,10 @@
         {
           "id": "zipf-law-001",
           "description": "Add a pinch to zoom gesture control to the plot window, maintaining equal scale per decade. Add a Reset button to appear in the upper right corner of the plot window when a reader zooms in---to return to original scale. \"Sherlock Holmes words\" and \"Moby-Dick words\" have different hyphenations---update to match grammar rules.",
-          "status": "pending",
+          "status": "ready-for-review",
           "created": "2026-12-15",
-          "resolution": "",
-          "pullRequest": ""
+          "resolution": "2026-12-15 — Added midpoint-anchored two-finger pinch zoom, one-finger panning while zoomed, keyboard zoom/reset, and contextual Reset button. Both axes share one pixels-per-decade scale and fixed viewport. Plot selection and fitting retained. Renamed datasets Words in Sherlock Holmes, Words in Moby-Dick, and Words in Flatland for consistent wording. Mocked-canvas pinch, equal-scale, stable viewport and reset checks passed. Browser/physical-phone review pending.",
+          "pullRequest": "https://github.com/equalsharepress/special-functions/pull/6"
         }
       ]
     },
