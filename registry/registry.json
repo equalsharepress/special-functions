@@ -32,7 +32,17 @@
       "releaseVersion": "",
       "releasePath": "",
       "publicationUrl": "",
-      "backlog": ""
+      "backlog": "",
+      "changeRequests": [
+        {
+          "id": "joukowsky-mapping-001",
+          "description": "* Remove the reset button. In its place, add a menu button with an options icon. Include the reset button in the option menu. It would be good to ensure that the options menu buttons are uniform across explorations. Perhaps we should create a record keeping change request note to allow for some common css in the workbench/registry. On the topic of common features in the workbench, it would be good to add a QR code alongside the preview to allow testers to also check the preview from their mobile phones.\n* Instead of slider bars for r_0 and c_0, use swipe and pinch finger control in the z-plane. Keep the same bounds on r_0 and c_0. We may want to reduce the sensitivity so that the swipe and pinch motions are not overly sensitive to the relatively small bounds for r_0 and c_0. Add a toggle in the options menu to allow the reader to switch between gestures (default) and sliders.\n* Remove the axis dimensions listed in the top left corner of the z-plane and w-plane.",
+          "status": "ready-for-review",
+          "created": "2026-12-15",
+          "resolution": "2026-12-15 — Added options ellipsis and Reset, default one-finger drag for complex offset and two-finger pinch for radius with restrained sensitivity and original range/step bounds; slider fallback and keyboard/wheel controls. Removed extent captions. Common menu/CSS idea transferred to common planning log; QR already implemented in workbench v0.4 (PR #4). Review on a physical phone, particularly gesture sensitivity.",
+          "pullRequest": "https://github.com/equalsharepress/special-functions/pull/5"
+        }
+      ]
     },
     {
       "id": "conformal-microscope",
@@ -361,7 +371,17 @@
       "releaseVersion": "",
       "releasePath": "",
       "publicationUrl": "",
-      "backlog": ""
+      "backlog": "",
+      "changeRequests": [
+        {
+          "id": "riemann-surfaces-001",
+          "description": "Move the Axes toggle and surface diagnostics to an settings/options menus in the top right corner (using a common glyph for used all explorations). Instead of using the phrase \"surface diagnostics\" in the menu---use something more descriptive related to the style (instead of diagnostics). Set axis on, domain lattice, muted sage, and deep charcoal as default. Remove drum charcoal, quiet slate, and deep charcoal (the colorings can remain in the javascript---but comment them out---in case we want to bring them back in the future).",
+          "status": "ready-for-review",
+          "created": "2026-12-15",
+          "resolution": "2026-12-15 — Moved axes and Surface appearance controls into top-right ellipsis menu. Defaults axes on, Domain lattice, Muted sage, Deep charcoal. Removed Drum charcoal and Quiet slate choices; shader code retained. Deep charcoal was named both as default and for removal; retained it as the default selectable option pending author confirmation. No surface math changed.",
+          "pullRequest": "https://github.com/equalsharepress/special-functions/pull/5"
+        }
+      ]
     },
     {
       "id": "gamma-landscape",
@@ -394,7 +414,17 @@
       "releaseVersion": "",
       "releasePath": "",
       "publicationUrl": "",
-      "backlog": ""
+      "backlog": "",
+      "changeRequests": [
+        {
+          "id": "gamma-landscape-001",
+          "description": "*Update the click-on-surface inspection ball to match the style in the zeta-analytic-landscape.html exploration. \n*Add a line break in the inspection read out:  e.g., \"z = -3.073 − 1.043i · Γ(z) ≈ -0.038 − 0.018i \" <line break>  \"|Γ(z)| = 0.042 · arg = -2.687 rad\"\n*Update the complex plane grid to matcth the style of the complex plane grid in the zeta-analytic-landscape.html exploration. \n*Add a settings/options menu (using a common glyph) to the upper right (to the right of the function toggle).\n*Add a toggle for camera diagnostics (default off) that show/hide the camera diagnostic information on the display. \n*Add an \"Additional information\" toggle to the options menu (default off) to show/hide the text that appears below the camera diagnostic section.",
+          "status": "ready-for-review",
+          "created": "2026-12-15",
+          "resolution": "2026-12-15 — Matched zeta inspection sphere geometry, Phong material, depth settings and hit position; copied five-unit grid tile styling and repeat spacing. Added two-line inspection readout and ellipsis options next to function toggle. Camera diagnostics and Additional information independently hidden by default; toggles preserve existing content and copy functionality. Review rendering and menus on phone.",
+          "pullRequest": "https://github.com/equalsharepress/special-functions/pull/5"
+        }
+      ]
     },
     {
       "id": "polygamma-gallery",
@@ -715,7 +745,7 @@
       "chapter": "Riemann zeta function",
       "objective": "Trace the complex partial sums of the Dirichlet series for the zeta function.",
       "stage": "prototype",
-      "disposition": "active",
+      "disposition": "archived",
       "design": "not-reviewed",
       "mobile": "not-reviewed",
       "mathematics": "not-reviewed",
@@ -723,7 +753,7 @@
       "publicationReady": false,
       "alias": "",
       "destination": "",
-      "notes": "Recovered during HTML consolidation; chapter assignment provisional. HTML source verified in GitHub; validation and publication remain pending.",
+      "notes": "Recovered during HTML consolidation; chapter assignment provisional. HTML source verified in GitHub; validation and publication remain pending. Superseded by sum-vs-product; archived at author's request on 2026-12-15. Source retained.",
       "implementations": [
         {
           "kind": "github",
@@ -740,7 +770,17 @@
       "releaseVersion": "",
       "releasePath": "",
       "publicationUrl": "",
-      "backlog": ""
+      "backlog": "",
+      "changeRequests": [
+        {
+          "id": "zeta-series-walk-001",
+          "description": "The zeta-series-walk prototype has been superseded by the sum-vs-product prototype. We can archive this exploration.",
+          "status": "ready-for-review",
+          "created": "2026-12-15",
+          "resolution": "2026-12-15 — Set disposition archived, recorded replacement Sum vs. Product, removed from working index. Original HTML and registry record remain for history and direct links.",
+          "pullRequest": "https://github.com/equalsharepress/special-functions/pull/5"
+        }
+      ]
     },
     {
       "id": "function-as-vector",
@@ -987,7 +1027,17 @@
       "releaseVersion": "",
       "releasePath": "",
       "publicationUrl": "",
-      "backlog": ""
+      "backlog": "",
+      "changeRequests": [
+        {
+          "id": "bessel-drum-001",
+          "description": "Add a title \"Bessel Drum\" with an appropriate subtitle to the top of the display.",
+          "status": "ready-for-review",
+          "created": "2026-12-15",
+          "resolution": "2026-12-15 — Added Bessel Drum heading and subtitle 'Standing-wave modes of a circular membrane' above visualization. Browser title updated; numerical code unchanged.",
+          "pullRequest": "https://github.com/equalsharepress/special-functions/pull/5"
+        }
+      ]
     },
     {
       "id": "chladni-plate",
@@ -1379,6 +1429,32 @@
       "releasePath": "",
       "publicationUrl": "",
       "backlog": ""
+    }
+  ],
+  "commonChangeRequests": [
+    {
+      "id": "collection-001",
+      "description": "Review options-menu conventions across explorations: consistent ellipsis glyph, top-right placement, reset and secondary controls. Consider common CSS and JavaScript only after examining repeated patterns.",
+      "status": "pending",
+      "created": "2026-12-15",
+      "resolution": "2026-12-15 — Planning log only; initial menu pattern used in Joukowsky, Gamma and Riemann Surfaces. No collection-wide refactor undertaken.",
+      "pullRequest": ""
+    },
+    {
+      "id": "collection-002",
+      "description": "Review common visual styling and reusable interaction features strategically; retain independent exploration HTML where practical.",
+      "status": "pending",
+      "created": "2026-12-15",
+      "resolution": "2026-12-15 — Capture future observations here before deciding whether shared runtime CSS or JavaScript is warranted.",
+      "pullRequest": ""
+    },
+    {
+      "id": "collection-003",
+      "description": "Display a QR code alongside each workbench preview for phone testing.",
+      "status": "ready-for-review",
+      "created": "2026-12-15",
+      "resolution": "2026-12-15 — Implemented in workbench v0.4 (PR #4), now present on main; scan on physical phone remains to be reviewed.",
+      "pullRequest": "https://github.com/equalsharepress/special-functions/pull/4"
     }
   ]
 }

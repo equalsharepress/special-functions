@@ -165,6 +165,8 @@ function createGammaExploration(root) {
         background:transparent;color:#cad9eb;padding:4px 8px;font:11px system-ui;cursor:pointer;
         flex-shrink:0;}
       .gl-camera-note {color:#92abc6;font-size:11px;margin-top:3px;}
+.esp-options{position:relative;margin:0;border:0;padding:0;color:inherit;z-index:5}.esp-options>summary{display:grid;place-items:center;list-style:none;cursor:pointer;box-sizing:border-box;width:38px;height:38px;border:1px solid #51616d;border-radius:8px;background:#263442;color:#eef3f7}.esp-options>summary::-webkit-details-marker{display:none}.esp-options>summary:focus-visible{outline:2px solid #a1c6e9;outline-offset:2px}.esp-options-panel{position:absolute;right:0;top:calc(100% + 5px);min-width:200px;width:max-content;max-width:min(280px,calc(100vw - 40px));padding:10px;display:grid;gap:10px;border:1px solid #51616d;border-radius:9px;background:#23313e;color:#edf3f7;box-shadow:0 6px 20px #0006;font:13px/1.4 system-ui,sans-serif}.esp-options:not([open])>.esp-options-panel{display:none}.esp-options-panel label{display:flex;align-items:center;gap:8px;white-space:normal;color:inherit}.esp-options-panel input{accent-color:#a1c6e9}.esp-options-panel button{width:100%}
+      .gl-header-actions{display:flex;align-items:center;gap:6px;margin-left:auto}.gl-readout{white-space:pre-line}.gl-camera-details[hidden],.gl-foot[hidden]{display:none!important}
       @media(max-width:600px) {
         .gl-stage {height:clamp(410px,115vw,610px);}
         .gl-head {padding:10px 11px;}
@@ -182,7 +184,7 @@ function createGammaExploration(root) {
     </style>
     <section class="gl-wrap" aria-label="Gamma function analytic landscape">
       <div class="gl-head"><div class="gl-title">The gamma landscape</div>
-        <button class="gl-function-toggle" type="button" aria-label="Toggle Euler and Hadamard gamma functions">Function: Euler Γ</button>
+        <div class="gl-header-actions"><button class="gl-function-toggle" type="button" aria-label="Toggle Euler and Hadamard gamma functions">Function: Euler Γ</button><details class="esp-options"><summary aria-label="Options" title="Options"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></summary><div class="esp-options-panel"><label><input class="gl-show-camera" type="checkbox"> Camera diagnostics</label><label><input class="gl-show-info" type="checkbox"> Additional information</label></div></details></div>
         <span class="gl-sub">height: |Γ(z)| &nbsp; · &nbsp; phase colors</span></div>
       <div class="gl-stage">
         <div class="gl-hint">Drag to orbit · Scroll / pinch to zoom</div>
@@ -200,15 +202,15 @@ function createGammaExploration(root) {
         <div class="gl-legend"><span>Phase</span><div class="gl-gradient" aria-label="Cyclic phase color scale"></div><span>−π to +π</span></div>
       </div>
       <div class="gl-readout" aria-live="polite">Tap or click the surface to inspect Γ(z).</div>
-      <details class="gl-camera-details" open>
-        <summary>Camera diagnostics · live coordinates and heading</summary>
+      <div class="gl-camera-details" hidden>
+        <div>Camera diagnostics · live coordinates and heading</div>
         <div class="gl-camera-inner">
           <pre class="gl-camera-values" aria-label="Current camera position and direction"></pre>
           <button type="button" class="gl-copy-camera" title="Copy these values for tuning the camera presets">Copy</button>
         </div>
         <div class="gl-camera-note">Coordinates: x = Re z, y = magnitude height, z = Im z. Direction is a unit vector.</div>
-      </details>
-      <div class="gl-foot"><span class="gl-function-note">The broad plane is a coordinate reference, not an extension of |Γ(z)|. Heights above 15 fade to transparent by 25 in pole tips.</span> Ground travel stays on the visible computed surface. In Overview: drag to orbit, wheel/pinch to zoom, right-drag/two-finger drag to pan. On surface: drag to look around, wheel/pinch to move forward or back, two-finger drag to move sideways. Camera height is kept above the surface. Double-tap a surface point to travel there in On surface mode. Height fades without flat caps. <span class="gl-stats"></span></div>
+      </div>
+      <div class="gl-foot" hidden><span class="gl-function-note">The broad plane is a coordinate reference, not an extension of |Γ(z)|. Heights above 15 fade to transparent by 25 in pole tips.</span> Ground travel stays on the visible computed surface. In Overview: drag to orbit, wheel/pinch to zoom, right-drag/two-finger drag to pan. On surface: drag to look around, wheel/pinch to move forward or back, two-finger drag to move sideways. Camera height is kept above the surface. Double-tap a surface point to travel there in On surface mode. Height fades without flat caps. <span class="gl-stats"></span></div>
     </section>`;
 
   const stage=root.querySelector('.gl-stage');
@@ -223,6 +225,9 @@ function createGammaExploration(root) {
   const hint=root.querySelector('.gl-hint');
   const cameraValues=root.querySelector('.gl-camera-values');
   const copyCameraButton=root.querySelector('.gl-copy-camera');
+  const cameraDetails=root.querySelector('.gl-camera-details'),info=root.querySelector('.gl-foot');
+  root.querySelector('.gl-show-camera').addEventListener('change',e=>{cameraDetails.hidden=!e.target.checked});
+  root.querySelector('.gl-show-info').addEventListener('change',e=>{info.hidden=!e.target.checked});
   const presetButtons={
     ground:root.querySelector('.gl-ground'),
     overview:root.querySelector('.gl-overview')
@@ -313,21 +318,20 @@ function createGammaExploration(root) {
   // The actual landscape (computed only on cfg's rectangle) is never changed.
   const referencePlaneLevel=-0.20;
   const planeCanvas=document.createElement('canvas');
-  planeCanvas.width=256;planeCanvas.height=256;
+  planeCanvas.width=320;planeCanvas.height=320;
   const planeCtx=planeCanvas.getContext('2d');
-  planeCtx.fillStyle='#293f52';
-  planeCtx.fillRect(0,0,256,256);
-  planeCtx.strokeStyle='#3a5366';
-  planeCtx.lineWidth=1.4;
-  planeCtx.beginPath();
-  planeCtx.moveTo(0.7,0);planeCtx.lineTo(0.7,256);
-  planeCtx.moveTo(0,0.7);planeCtx.lineTo(256,0.7);
-  planeCtx.stroke();
+  planeCtx.fillStyle='#293f52';planeCtx.fillRect(0,0,320,320);
+  for(let k=0;k<5;k++){
+    const pos=k*64+.5,major=k===0;
+    planeCtx.strokeStyle=major?'#587289':'#3b5568';planeCtx.lineWidth=major?2:1;
+    planeCtx.beginPath();planeCtx.moveTo(pos,0);planeCtx.lineTo(pos,320);
+    planeCtx.moveTo(0,pos);planeCtx.lineTo(320,pos);planeCtx.stroke();
+  }
   const planeTexture=new THREE.CanvasTexture(planeCanvas);
   planeTexture.colorSpace=THREE.SRGBColorSpace;
   planeTexture.wrapS=THREE.RepeatWrapping;
   planeTexture.wrapT=THREE.RepeatWrapping;
-  planeTexture.repeat.set(1200,1200); // one faint square per complex-plane unit
+  planeTexture.repeat.set(240,240); // five grid units per tile, matching zeta
   planeTexture.minFilter=THREE.LinearMipmapLinearFilter;
   planeTexture.magFilter=THREE.LinearFilter;
   planeTexture.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());
@@ -905,8 +909,8 @@ diffuseColor.rgb=continuousPhaseColor(vPhaseUnit);`);
   const changePhaseColors=()=>setPhaseColorMode(phaseColorCheck.checked);
   phaseColorCheck.addEventListener('change',changePhaseColors);
 
-  const selected=new THREE.Mesh(new THREE.SphereGeometry(0.055,12,10),
-    new THREE.MeshBasicMaterial({color:0xffffff,depthTest:false}));
+  const selected=new THREE.Mesh(new THREE.SphereGeometry(.065,40,28),
+    new THREE.MeshPhongMaterial({color:0xf8f9fa,specular:0xffffff,shininess:80,depthTest:false,depthWrite:false}));
   selected.visible=false;selected.renderOrder=10;scene.add(selected);
 
   // Derive contour segments on each triangle in the actual rendered meshes.
@@ -1102,9 +1106,9 @@ diffuseColor.rgb=continuousPhaseColor(vPhaseUnit);`);
     const gr=abs*Math.cos(ang),gi=abs*Math.sin(ang);
     const f=(v,n=3)=>(Math.abs(v)<5e-8?0:v).toFixed(n);
     readout.textContent=`z = ${f(re)} ${im>=0?'+':'−'} ${f(Math.abs(im))}i   ·   `+
-      `${activeFunction==='euler'?'Γ':'H'}(z) ≈ ${f(gr)} ${gi>=0?'+':'−'} ${f(Math.abs(gi))}i   ·   `+
+      `${activeFunction==='euler'?'Γ':'H'}(z) ≈ ${f(gr)} ${gi>=0?'+':'−'} ${f(Math.abs(gi))}i\n`+
       `|${activeFunction==='euler'?'Γ':'H'}(z)| = ${f(abs)}   ·   arg = ${f(ang)} rad`;
-    selected.position.copy(hit.point);selected.position.y+=0.095;
+    selected.position.copy(hit.point);
     selected.visible=true;render();
     if(doubleTap) travelTo(re,im);
   }
