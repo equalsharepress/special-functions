@@ -59,6 +59,22 @@ python -m playwright install chromium
 python tests/test_workbench.py
 ```
 
-If system Chromium is installed at `/usr/bin/chromium`, the harness uses it; set `CHROMIUM_PATH` to another executable if needed. The tests inject the actual HTML into Chromium and replace `fetch` with simulated responses. They cover save/revert/repeated SHA updates, conflict handling, target and token controls, multiple implementations, schema migration/import, malformed data, duplicate aliases/recovery export and a 390-pixel viewport. They do not exercise real HTTP/CORS, authentication, physical devices or branch protection. All eight passed during development; the seed also passed Draft 2020-12 schema validation. No live repository was changed.
+If system Chromium is installed at `/usr/bin/chromium`, the harness uses it; set `CHROMIUM_PATH` to another executable if needed. The tests inject the actual HTML into Chromium and replace `fetch` with simulated responses. They cover save/revert/repeated SHA updates, conflict handling, target and token controls, multiple implementations, schema migration/import, malformed data, duplicate aliases/recovery export and a 390-pixel viewport. They do not exercise real HTTP/CORS, authentication, physical devices or branch protection. The original eight tests passed during v0.2 development; v0.3 adds two focused tests. The original seed also passed Draft 2020-12 schema validation.
 
 After editing the JavaScript in the HTML, run `python tools/update_csp.py` to refresh its CSP SHA-256 hash. Otherwise browsers will block the modified script. Run tests after changes. The single HTML approach remains deliberate for portability; separate modules can be introduced when the application grows.
+
+## Workbench v0.3: change requests and phone preview
+
+The **Changes** tab records one request at a time, with a stable ID, creation date, status, resolution notes and an optional pull-request URL. Use Pending, In development, Ready for review, Accepted, or Tabled; completed and tabled requests remain in the record. The **Open changes only** checkbox filters the list to records with pending, in-development or ready-for-review requests. The existing free-text `backlog` is preserved. `changeRequests` is an optional schema-v2 field; no registry migration or rewrite is required. Additions are local drafts until you use the existing **Review & commit** workflow. The workbench does not automatically implement or commit exploration changes.
+
+The **Preview** tab has a sandboxed iframe with 360 × 800, 393 × 852 and 430 × 932 CSS-pixel presets, rotation, reload, an open-full-page link and quick change-request entry. It defaults to the deployed Equal Share Press GitHub Pages exploration and can instead load a local candidate at a fixed loopback origin. Select Local candidate and, from the root of a local working copy containing the proposed HTML and assets, run:
+
+```sh
+python -m http.server 8765 --bind 127.0.0.1
+```
+
+This is only a static file server; no new backend, build system or deployment is required. Refresh the preview after saving a local edit. To preview a proposed pull request, check out its branch in a clean local working copy (or copy the candidate HTML and its assets into a disposable working copy). The deployed Pages version does not automatically follow a pull request. A preview does not write to GitHub. Review the result, then commit local edits or merge the proposed PR as appropriate.
+
+Security: the iframe is restricted to scripts (no `allow-same-origin`, top navigation or popups), sends no referrer, and receives no workbench token. Its allowed frame origins are the publisher's GitHub Pages origin and `http://127.0.0.1:8765`. Preview URLs are built from constrained repository-relative HTML paths, not arbitrary implementation URLs. Open full page opens a new tab with no opener. Sandbox origin isolation can block local or remote asset requests that lack CORS support; use Open full page and optional Chrome DevTools device emulation for such explorations. A fixed-size iframe tests responsive layout, not mobile hardware, mobile user-agent, DPR or touch emulation. Use a trusted local workbench copy for token entry, and serve only a trusted working copy.
+
+The browser harness now uses a deterministic three-record fixture instead of the live registry, with additional tests for change requests and preview controls. It uses simulated GitHub responses and preview URLs; it is optional and does not test real mobile hardware, authentication, actual asset requests or GitHub Pages deployment.
