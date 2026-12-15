@@ -41,19 +41,22 @@
   .swatch { width: 18px; height: 2px; background: var(--accent); border-radius: 2px; }
   @media (max-width: 340px) { main { padding-left: 8px; padding-right: 8px; } .control { grid-template-columns: 56px minmax(0, 1fr) 48px; gap: 6px; } }
   @media (min-width: 700px) { :root { --plot-size: 360px; } main { max-width: 780px; } .plots { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.esp-options{position:relative;margin:0;border:0;padding:0;color:inherit;z-index:5}.esp-options>summary{display:grid;place-items:center;list-style:none;cursor:pointer;box-sizing:border-box;width:38px;height:38px;border:1px solid #51616d;border-radius:8px;background:#263442;color:#eef3f7}.esp-options>summary::-webkit-details-marker{display:none}.esp-options>summary:focus-visible{outline:2px solid #a1c6e9;outline-offset:2px}.esp-options-panel{position:absolute;right:0;top:calc(100% + 5px);min-width:200px;width:max-content;max-width:min(280px,calc(100vw - 40px));padding:10px;display:grid;gap:10px;border:1px solid #51616d;border-radius:9px;background:#23313e;color:#edf3f7;box-shadow:0 6px 20px #0006;font:13px/1.4 system-ui,sans-serif}.esp-options:not([open])>.esp-options-panel{display:none}.esp-options-panel label{display:flex;align-items:center;gap:8px;white-space:normal;color:inherit}.esp-options-panel input{accent-color:#a1c6e9}.esp-options-panel button{width:100%}
+  [hidden]{display:none!important}.gesture-hint{font-size:12px;color:var(--muted);text-align:center;margin:5px 0}.gesture-mode #zPlot{touch-action:none;cursor:grab}.gesture-mode #zPlot:active{cursor:grabbing}.gesture-mode{--plot-size:clamp(245px,calc((100svh - 148px)*.57),360px)}
 </style>
 </head>
 <body>
 <main>
-  <header><h1>Joukowsky Transformation</h1><button id="reset" type="button">Reset</button></header>
-  <section class="controls" aria-label="Transformation parameters">
+  <header><h1>Joukowsky Transformation</h1><details class="esp-options" id="options"><summary aria-label="Options" title="Options"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></summary><div class="esp-options-panel"><label><input id="gestureMode" type="checkbox" checked> Gesture controls</label><button id="reset" type="button">Reset</button></div></details></header>
+  <section class="controls" id="parameterControls" aria-label="Transformation parameters" hidden>
     <div class="control"><label for="r0" class="math"><i>r</i><sub>0</sub></label><input id="r0" type="range" min="0.8" max="1.5" step="0.005" value="1.125" aria-label="r zero"><output id="r0Value" for="r0">1.125</output></div>
     <div class="control"><label for="cRe" class="math">Re(<i>c</i><sub>0</sub>)</label><input id="cRe" type="range" min="-0.4" max="0.4" step="0.01" value="0.04" aria-label="Real part of c zero"><output id="cReValue" for="cRe">0.04</output></div>
     <div class="control"><label for="cIm" class="math">Im(<i>c</i><sub>0</sub>)</label><input id="cIm" type="range" min="-0.4" max="0.4" step="0.01" value="-0.25" aria-label="Imaginary part of c zero"><output id="cImValue" for="cIm">−0.25</output></div>
   </section>
+  <p id="gestureHint" class="gesture-hint">Drag to shift c₀ · Pinch to change r₀</p>
   <section class="plots" aria-label="Complex plane and its image">
-    <figure><figcaption><span class="plot-title"><i>z</i>-plane</span><span class="plot-note" id="scaleZ"></span></figcaption><canvas id="zPlot" role="img" aria-label="Original circular mesh in the z plane">Original circular mesh in the z plane.</canvas></figure>
-    <figure><figcaption><span class="plot-title"><i>w</i> = <i>z</i> + 1/<i>z</i></span><span class="plot-note" id="scaleW"></span></figcaption><canvas id="wPlot" role="img" aria-label="Image of the mesh under the Joukowsky transformation">Image of the mesh under the Joukowsky transformation.</canvas></figure>
+    <figure><figcaption><span class="plot-title"><i>z</i>-plane</span></figcaption><canvas id="zPlot" tabindex="0" aria-label="Original circular mesh in the z plane. Drag to shift c zero, pinch to change r zero; keyboard arrows and plus or minus also work.">Original circular mesh in the z plane.</canvas></figure>
+    <figure><figcaption><span class="plot-title"><i>w</i> = <i>z</i> + 1/<i>z</i></span></figcaption><canvas id="wPlot" role="img" aria-label="Image of the mesh under the Joukowsky transformation">Image of the mesh under the Joukowsky transformation.</canvas></figure>
   </section>
   <div class="legend"><span class="swatch" aria-hidden="true"></span> Inner boundary · same scale in both planes</div>
 </main>
@@ -155,10 +158,25 @@ function render(){
 function schedule(geometry=false){geometryDirty ||= geometry;if(!frame)frame=requestAnimationFrame(render);}
 function updateReadouts(){
   for(const [id,input] of Object.entries(controls))document.getElementById(id+'Value').value=fmt(Number(input.value),id==='r0'?3:2);
+  document.getElementById('gestureHint').textContent='Drag to shift c₀ · Pinch to change r₀ · r₀ = '+fmt(Number(controls.r0.value),3)+' · c₀ = '+fmt(Number(controls.cRe.value),2)+(Number(controls.cIm.value)<0?' − ':' + ')+fmt(Math.abs(Number(controls.cIm.value)),2)+'i';
 }
 for(const input of Object.values(controls))input.addEventListener('input',()=>{updateReadouts();schedule(true);});
 document.getElementById('reset').addEventListener('click',()=>{for(const [id,value] of Object.entries(defaults))controls[id].value=value;updateReadouts();schedule(true);});
-for(const id of ['scaleZ','scaleW'])document.getElementById(id).textContent='Re ±3.25 · Im ±2.9';
+const gestureMode=document.getElementById('gestureMode'),active=new Map();
+let raw={...defaults};
+function syncRaw(){for(const [id,input] of Object.entries(controls))raw[id]=Number(input.value)}
+function adjust(id,delta){const input=controls[id];raw[id]=Math.max(Number(input.min),Math.min(Number(input.max),raw[id]+delta));const step=Number(input.step),min=Number(input.min);input.value=String(min+Math.round((raw[id]-min)/step)*step);}
+function apply(){updateReadouts();schedule(true)}
+function mode(){active.clear();syncRaw();document.querySelector('main').classList.toggle('gesture-mode',gestureMode.checked);document.getElementById('parameterControls').hidden=gestureMode.checked;document.getElementById('gestureHint').hidden=!gestureMode.checked;schedule()}
+gestureMode.addEventListener('change',mode);
+document.getElementById('reset').addEventListener('click',()=>{active.clear();syncRaw();document.getElementById('options').open=false});
+for(const input of Object.values(controls))input.addEventListener('input',syncRaw);
+zPlot.addEventListener('pointerdown',e=>{if(!gestureMode.checked||e.button!==0||active.size>=2)return;if(!active.size)syncRaw();active.set(e.pointerId,{x:e.clientX,y:e.clientY});zPlot.setPointerCapture(e.pointerId);e.preventDefault()});
+zPlot.addEventListener('pointermove',e=>{if(!gestureMode.checked||!active.has(e.pointerId))return;const prev=active.get(e.pointerId),next={x:e.clientX,y:e.clientY};const rect=zPlot.getBoundingClientRect();if(active.size===1){adjust('cRe',-.8*(next.x-prev.x)/rect.width);adjust('cIm',.8*(next.y-prev.y)/rect.height)}else{const other=[...active.entries()].find(([id])=>id!==e.pointerId)[1];const d0=Math.hypot(prev.x-other.x,prev.y-other.y),d1=Math.hypot(next.x-other.x,next.y-other.y);adjust('r0',.7*(d1-d0)/rect.width)}active.set(e.pointerId,next);apply()});
+for(const event of ['pointerup','pointercancel','lostpointercapture'])zPlot.addEventListener(event,e=>active.delete(e.pointerId));
+zPlot.addEventListener('wheel',e=>{if(!gestureMode.checked)return;e.preventDefault();syncRaw();adjust('r0',-.0008*e.deltaY);apply()},{passive:false});
+zPlot.addEventListener('keydown',e=>{if(!gestureMode.checked)return;const moves={ArrowLeft:['cRe',.02],ArrowRight:['cRe',-.02],ArrowUp:['cIm',-.02],ArrowDown:['cIm',.02],'+':['r0',.025],'=':['r0',.025],'-':['r0',-.025]};if(!moves[e.key])return;e.preventDefault();syncRaw();adjust(...moves[e.key]);apply()});
+mode();
 if('ResizeObserver' in window){const ro=new ResizeObserver(()=>schedule());ro.observe(zPlot);ro.observe(wPlot);}
 window.addEventListener('resize',()=>schedule());
 updateReadouts();render();

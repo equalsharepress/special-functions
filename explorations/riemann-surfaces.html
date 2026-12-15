@@ -105,6 +105,7 @@ details {margin-top:5px;border-top:1px solid #344653;padding:6px 2px 0;color:#a9
 summary {cursor:pointer;user-select:none;width:fit-content;font-size:11px;}
 .lab {display:flex;gap:10px 14px;align-items:end;flex-wrap:wrap;padding:10px 2px 4px;}
 .control {display:grid;gap:4px;min-width:0;}.control label {font-size:11px;color:#adbfca;}
+.esp-options{position:relative;margin:0;border:0;padding:0;color:inherit;z-index:5}.esp-options>summary{display:grid;place-items:center;list-style:none;cursor:pointer;box-sizing:border-box;width:38px;height:38px;border:1px solid #51616d;border-radius:8px;background:#263442;color:#eef3f7}.esp-options>summary::-webkit-details-marker{display:none}.esp-options>summary:focus-visible{outline:2px solid #a1c6e9;outline-offset:2px}.esp-options-panel{position:absolute;right:0;top:calc(100% + 5px);min-width:200px;width:max-content;max-width:min(280px,calc(100vw - 40px));padding:10px;display:grid;gap:10px;border:1px solid #51616d;border-radius:9px;background:#23313e;color:#edf3f7;box-shadow:0 6px 20px #0006;font:13px/1.4 system-ui,sans-serif}.esp-options:not([open])>.esp-options-panel{display:none}.esp-options-panel label{display:flex;align-items:center;gap:8px;white-space:normal;color:inherit}.esp-options-panel input{accent-color:#a1c6e9}.esp-options-panel button{width:100%}.esp-options-panel .lab{display:grid;padding:0;gap:8px}.esp-options-panel .control select{max-width:none;width:100%}.esp-options-panel .control label{color:inherit}
 @container (min-width:760px) {.views {grid-template-columns:repeat(2,minmax(0,1fr));}.panel {aspect-ratio:1.25;}}
 @media(max-width:420px) {.wrap {padding:8px;}select,button {padding:6px 8px;min-height:34px;}.panel {aspect-ratio:1.18;}.bottom .description {display:none;}}
 </style>
@@ -118,34 +119,34 @@ summary {cursor:pointer;user-select:none;width:fit-content;font-size:11px;}
    <option value="arcsin">arcsin z</option>
   </select></div>
   <div class="actions"><button id="principal" aria-pressed="false" title="Toggle the principal branch (otherwise show the continued surface)" hidden>Principal</button>
-  <button id="axes" aria-pressed="true" title="Show or hide positive axes and domain disk">Axes</button></div>
+   <details class="esp-options" id="diagnostics"><summary aria-label="Options" title="Options"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></summary><div class="esp-options-panel"><strong>Surface appearance</strong><button id="axes" aria-pressed="true" title="Show or hide positive axes and domain disk">Axes: on</button>
+  <div class="lab">
+   <div class="control"><label for="finish">Surface finish</label><select id="finish">
+    <option value="matte">Soft matte</option><option value="satin">Satin highlight</option>
+    <option value="contours">Height contours</option><option value="grid" selected>Domain lattice</option>
+   </select></div>
+   <div class="control"><label for="palette">Color palette</label><select id="palette">
+    <option value="mineral">Mineral blue</option><option value="pearl">Warm pearl</option>
+    <option value="sage" selected>Muted sage</option>
+   </select></div>
+   <div class="control"><label for="sky">Background</label><select id="sky">
+    <!-- Drum charcoal and Quiet slate temporarily omitted; shader code retained. -->
+    <option value="clouds">Gamma clouds</option><option value="deepdrum" selected>Deep charcoal</option>
+    <option value="night">Midnight slate</option><option value="duskclouds">Dusk clouds</option>
+   </select></div>
+  </div>
+ </div></details></div>
  </div>
  <div class="views">
   <div class="panel" id="realPanel"><div class="panelTitle">Real · u(x, y)</div></div>
   <div class="panel" id="imagPanel"><div class="panelTitle">Imaginary · v(x, y)</div></div>
  </div>
  <div class="bottom"><span class="description" id="description"></span><span>Drag to orbit · scroll or pinch to zoom</span></div>
- <details id="diagnostics"><summary>Surface diagnostics</summary>
-  <div class="lab">
-   <div class="control"><label for="finish">Surface finish</label><select id="finish">
-    <option value="matte" selected>Soft matte</option><option value="satin">Satin highlight</option>
-    <option value="contours">Height contours</option><option value="grid">Domain lattice</option>
-   </select></div>
-   <div class="control"><label for="palette">Color palette</label><select id="palette">
-    <option value="mineral" selected>Mineral blue</option><option value="pearl">Warm pearl</option>
-    <option value="sage">Muted sage</option>
-   </select></div>
-   <div class="control"><label for="sky">Background</label><select id="sky">
-    <option value="drum">Drum charcoal</option><option value="quiet">Quiet slate</option>
-    <option value="clouds">Gamma clouds</option><option value="deepdrum" selected>Deep charcoal</option>
-    <option value="night">Midnight slate</option><option value="duskclouds">Dusk clouds</option>
-   </select></div>
-  </div>
- </details>
+
 </section>`;
   const $=id=>root.getElementById(id);
   const panels=[$('realPanel'),$('imagPanel')];
-  const state={function:'sqrt',principal:false,axes:true,finish:'matte',palette:'mineral',sky:'deepdrum',
+  const state={function:'sqrt',principal:false,axes:true,finish:'grid',palette:'sage',sky:'deepdrum',
     azimuth:-1.1,elevation:.49,zoom:1,disposed:false};
   const isMultivalued=key=>key==='sqrt'||key==='cbrt'||key==='log'||
     key==='sqrtOneMinus'||key==='arcsin';
@@ -602,7 +603,7 @@ summary {cursor:pointer;user-select:none;width:fit-content;font-size:11px;}
   $('axes').addEventListener('click',()=>{
     state.axes=!state.axes;
     for(const group of guideGroups)group.visible=state.axes;
-    $('axes').setAttribute('aria-pressed',String(state.axes));render();
+    $('axes').setAttribute('aria-pressed',String(state.axes));$('axes').textContent=state.axes?'Axes: on':'Axes: off';render();
   });
   $('finish').addEventListener('change',e=>{state.finish=e.target.value;updateMaterials();render();});
   $('palette').addEventListener('change',e=>{state.palette=e.target.value;updateMaterials();render();});
