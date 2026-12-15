@@ -43,7 +43,7 @@ const display = node => document.body.appendChild(node);
       .ht-root .ht-equation { color:#344c5c; font:17px/1.3 Georgia,"Times New Roman",serif; white-space:nowrap; }
       .ht-root .ht-equation math { font-size:17px; font-family:"Cambria Math","STIX Two Math","Latin Modern Math",serif; }
       .ht-root .ht-definition { text-align:center; margin:6px 0 0; font-size:11px; color:#95a0a5; min-height:16px; }
-      .ht-root .ht-note { margin:9px 1px 0; color:#81909b; font-size:12px; line-height:1.55; min-height:2.8em; }
+      .ht-root .ht-note { margin:9px 1px 0; color:#81909b; font-size:12px; line-height:1.55; min-height:1.4em; }
       @media (max-width:500px) {
         .ht-root .ht-head { padding-bottom:12px; }
         .ht-root .ht-function { padding:7px 12px; }
@@ -59,6 +59,12 @@ const display = node => document.body.appendChild(node);
         .ht-root .ht-conjugates { grid-template-columns:1fr; gap:5px; }
         .ht-root .ht-conjugate { min-height:60px; }      }
       @media (prefers-reduced-motion:reduce) { .ht-root .ht-function { transition:none; } }
+      .ht-root .ht-expr{font-style:normal}.ht-root .ht-expr math{font-size:18px;font-family:"Cambria Math","STIX Two Math","Latin Modern Math",serif}
+      .ht-root .ht-conjugates{margin:2px 0 9px}.ht-root .ht-conjugate{min-height:63px}
+      .ht-root .ht-bottom.ht-legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px;align-items:start}
+      .ht-root .ht-legend-column{display:flex;flex-direction:column;gap:4px;align-items:center;text-align:center;min-width:0}.ht-root .ht-legend-column .ht-label{justify-content:center;white-space:normal;line-height:1.25;gap:5px}.ht-root .ht-legend-column .ht-swatch{flex-shrink:0}
+      .ht-root .ht-value{font:500 13.5px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:-.035em;font-variant-numeric:tabular-nums}.ht-root .ht-value.ht-u{color:var(--copper)}.ht-root .ht-value.ht-v{color:var(--blue)}
+      @media(max-width:400px){.ht-root .ht-legend-column .ht-label{font-size:11px}.ht-root .ht-value{font-size:12.5px}.ht-root .ht-legend-column .ht-swatch{width:15px}.ht-root .ht-bottom.ht-legend{gap:6px}}
     </style>
     <div class="ht-head">
       <h2>Harmonic twins</h2>
@@ -75,18 +81,6 @@ const display = node => document.body.appendChild(node);
       <span class="ht-expr">f(z) = z²</span>
       <span class="ht-interpret">quadratic potential</span>
     </div>
-    <div class="ht-plane">
-      <canvas tabindex="0" role="img" aria-label="Complex plane showing orthogonal equipotentials and streamlines. Tap or drag to move the selected point; arrow keys also move it."></canvas>
-      <span class="ht-corner">z = x + iy</span>
-      <span class="ht-drag">Drag anywhere to explore</span>
-    </div>
-    <div class="ht-bottom">
-      <div class="ht-legend">
-        <span class="ht-label ht-u"><i class="ht-swatch"></i> Equipotential · u constant</span>
-        <span class="ht-label ht-v"><i class="ht-swatch"></i> Streamline · v constant</span>
-      </div>
-      <span class="ht-values" aria-live="off"><span class="ht-u">u = 0.00</span><span> &nbsp; </span><span class="ht-v">v = 0.00</span></span>
-    </div>
     <div class="ht-conjugates" aria-label="Harmonic conjugate functions">
       <div class="ht-conjugate">
         <div class="ht-conjugate-label"><i class="ht-swatch"></i>Equipotential function</div>
@@ -97,8 +91,18 @@ const display = node => document.body.appendChild(node);
         <div class="ht-equation ht-v-equation"></div>
       </div>
     </div>
-    <p class="ht-definition"></p>
+    <div class="ht-plane">
+      <canvas tabindex="0" role="img" aria-label="Complex plane showing orthogonal equipotentials and streamlines. Tap or drag to move the selected point; arrow keys also move it."></canvas>
+      <span class="ht-corner">z = x + iy</span>
+      <span class="ht-drag">Drag anywhere to explore</span>
+    </div>
+    <div class="ht-bottom ht-legend">
+      <div class="ht-legend-column"><span class="ht-label ht-u"><i class="ht-swatch"></i> Equipotential · u constant</span><span class="ht-value ht-u" aria-live="off">u(0.84, 0.62) = 0.32</span></div>
+      <div class="ht-legend-column"><span class="ht-label ht-v"><i class="ht-swatch"></i> Streamline · v constant</span><span class="ht-value ht-v" aria-live="off">v(0.84, 0.62) = 1.04</span></div>
+    </div>
+
     <p class="ht-note">Drag to trace one curve from each family.</p>
+    <p class="ht-definition"></p>
   `;
 
   const canvas = root.querySelector('canvas');
@@ -106,7 +110,7 @@ const display = node => document.body.appendChild(node);
   const buttons = [...root.querySelectorAll('[data-fn]')];
   const formula = root.querySelector('.ht-expr');
   const interpretation = root.querySelector('.ht-interpret');
-  const values = root.querySelector('.ht-values');
+  const uValue = root.querySelector('.ht-value.ht-u'), vValue = root.querySelector('.ht-value.ht-v');
   const note = root.querySelector('.ht-note');
   const hint = root.querySelector('.ht-drag');
   const uEquation=root.querySelector('.ht-u-equation');
@@ -116,6 +120,8 @@ const display = node => document.body.appendChild(node);
   const colors = {u:'#b97859', v:'#387c9f'};
   // Native MathML keeps the formulas crisp and scalable without an external library.
   const mi=x=>`<mi>${x}</mi>`;
+  const roman=x=>`<mi mathvariant="normal">${x}</mi>`;
+  const space='<mspace width="0.18em"/>';
   const mn=x=>`<mn>${x}</mn>`;
   const mo=x=>`<mo>${x}</mo>`;
   const row=(...xs)=>`<mrow>${xs.join('')}</mrow>`;
@@ -124,15 +130,17 @@ const display = node => document.body.appendChild(node);
   const apply=(name,arg)=>row(mi(name),mo('('),arg,mo(')'));
   const x=mi('x'), y=mi('y'), z=mi('z');
   const r2=row(sup(x,mn(2)),mo('+'),sup(y,mn(2)));
-  const eq=(name,rhs)=>`<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline">${row(apply(name,row(x,mo(','),y)),mo('='),rhs)}</math>`;
+  const eq=(name,rhs,args=row(x,mo(','),y))=>`<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline">${row(apply(name,args),mo('='),rhs)}</math>`;
   const maths={
     square:{u:eq('u',row(sup(x,mn(2)),mo('−'),sup(y,mn(2)))),v:eq('v',row(mn(2),x,y)),rad:''},
     inverse:{u:eq('u',frac(x,sup(mi('r'),mn(2)))),v:eq('v',row(mo('−'),frac(y,sup(mi('r'),mn(2))))),rad:'r² = x² + y²'},
-    log:{u:eq('u',row(mi('ln'),mo('⁡'),mi('r'))),v:eq('v',row(mi('arg'),mo('⁡'),z)),rad:'r = √(x² + y²)'},
+    log:{u:eq('u',row(roman('log'),space,mi('r'))),v:eq('v',row(roman('arg'),space,z)),rad:'r = √(x² + y²)'},
     flow:{u:eq('u',row(x,mo('('),mn(1),mo('+'),frac(mn(1),sup(mi('r'),mn(2))),mo(')'))),v:eq('v',row(y,mo('('),mn(1),mo('−'),frac(mn(1),sup(mi('r'),mn(2))),mo(')'))),rad:'r² = x² + y²'},
-    exp:{u:eq('u',row(sup(mi('e'),x),mi('cos'),mo('⁡'),y)),v:eq('v',row(sup(mi('e'),x),mi('sin'),mo('⁡'),y)),rad:''}
+    exp:{u:eq('u',row(sup(mi('e'),x),roman('cos'),space,y)),v:eq('v',row(sup(mi('e'),x),roman('sin'),space,y)),rad:''}
   };
+  const functionRHS={square:sup(z,mn(2)),inverse:frac(mn(1),z),log:row(roman('log'),space,z),flow:row(z,mo('+'),frac(mn(1),z)),exp:row(roman('exp'),space,z)};
   function showEquations(name){
+    formula.innerHTML=eq('f',functionRHS[name],z);
     uEquation.innerHTML=maths[name].u;
     vEquation.innerHTML=maths[name].v;
     definition.textContent=maths[name].rad;
@@ -490,7 +498,9 @@ const display = node => document.body.appendChild(node);
     const f=field(...marker);
     if(f){
       const fmt = n => (Math.abs(n)<.005?0:n).toFixed(2).replace('-', '−');
-      values.innerHTML=`<span class="ht-u">u = ${fmt(f.u)}</span><span> &nbsp; </span><span class="ht-v">v = ${fmt(f.v)}</span>`;
+      const xy=marker.map(fmt).join(',');
+      uValue.textContent=`u(${xy}) = ${fmt(f.u)}`;
+      vValue.textContent=`v(${xy}) = ${fmt(f.v)}`;
       note.textContent=models[active].note;
     }
   }
@@ -511,7 +521,6 @@ const display = node => document.body.appendChild(node);
     active=name;
     marker=models[name].start.slice();
     buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.fn===name)));
-    formula.textContent=models[name].expression;
     interpretation.textContent=models[name].interpretation;
     note.textContent=models[name].note;
     showEquations(name);
