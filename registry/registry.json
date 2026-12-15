@@ -23,7 +23,7 @@
           "htmlPath": "explorations/joukowsky-mapping.html",
           "version": "",
           "url": "https://github.com/equalsharepress/special-functions/blob/main/explorations/joukowsky-mapping.html",
-          "notes": "Standalone HTML recovered from GitHub; original filename retained for provenance. Canonical filename standardized; original URL retained as a compatibility redirect. Original HTML is present in the Equal Share Press GitHub repository. Runtime, Pages deployment, and publication validation are not established by this inventory."
+          "notes": "Standalone HTML recovered from GitHub; original filename retained for provenance. Canonical filename standardized; legacy filename removed at author request. Original HTML is present in the Equal Share Press GitHub repository. Runtime, Pages deployment, and publication validation are not established by this inventory."
         }
       ],
       "section": "",
@@ -48,7 +48,7 @@
       "publicationReady": false,
       "alias": "",
       "destination": "",
-      "notes": "Initial inventory; source and status require reconciliation. HTML source verified in GitHub; validation and publication remain pending.",
+      "notes": "Initial inventory; source and status require reconciliation. HTML source verified in GitHub; validation and publication remain pending. Explicitly tabled; rotation_glyph_scratchpad_z2.html was a related development scratchpad, not a separate reader exploration.",
       "implementations": [
         {
           "kind": "github",
@@ -123,6 +123,14 @@
           "version": "6",
           "url": "https://github.com/equalsharepress/special-functions/blob/main/explorations/singularities-gallery.html",
           "notes": "Original HTML is present in the Equal Share Press GitHub repository. Runtime, Pages deployment, and publication validation are not established by this inventory."
+        },
+        {
+          "kind": "local-html",
+          "filename": "singularity_compare_v2.html",
+          "htmlPath": "",
+          "version": "2",
+          "url": "",
+          "notes": "Earlier synchronized comparison prototype; retained as a related historical variant, not a second canonical exploration."
         }
       ],
       "section": "",
@@ -180,7 +188,7 @@
       "publicationReady": false,
       "alias": "",
       "destination": "",
-      "notes": "Initial inventory; source and status require reconciliation.",
+      "notes": "Standalone conversion of the Observable contour integral exploration is now in GitHub. Historical notebook retained in implementations; validation and publication remain pending.",
       "implementations": [
         {
           "kind": "observable",
@@ -188,7 +196,15 @@
           "htmlPath": "",
           "version": "",
           "url": "",
-          "notes": "Recovered Observable notebook document (not a standalone browser app); deferred per consolidation scope."
+          "notes": "Historical Observable notebook document; retained for provenance. Standalone conversion now exists in GitHub."
+        },
+        {
+          "kind": "github",
+          "filename": "contour-integral.html",
+          "htmlPath": "explorations/contour-integral.html",
+          "version": "",
+          "url": "https://github.com/equalsharepress/special-functions/blob/main/explorations/contour-integral.html",
+          "notes": "Repository source verified at the December 14, 2026 reconciliation; runtime, Pages deployment, and publication validation remain pending."
         }
       ],
       "section": "",
@@ -279,15 +295,31 @@
       "publicationReady": false,
       "alias": "",
       "destination": "",
-      "notes": "Recovered during HTML consolidation; chapter assignment provisional. HTML source verified in GitHub; validation and publication remain pending.",
+      "notes": "Updated standalone HTML verified in GitHub; texture filenames and paths reconciled. Earlier standalone prototype and Observable export retained for provenance. Validation and publication remain pending.",
       "implementations": [
         {
           "kind": "github",
-          "filename": "riemann_sphere_prototype.html",
+          "filename": "riemann-sphere.html",
           "htmlPath": "explorations/riemann-sphere.html",
           "version": "",
           "url": "https://github.com/equalsharepress/special-functions/blob/main/explorations/riemann-sphere.html",
-          "notes": "Original HTML is present in the Equal Share Press GitHub repository. Runtime, Pages deployment, and publication validation are not established by this inventory. Standalone stereographic projection; later Observable-only iterations not migrated. Dependencies: External CDN dependency (internet required)."
+          "notes": "Repository source verified at the December 14, 2026 reconciliation; runtime, Pages deployment, and publication validation remain pending. Updated standalone conversion of the later Observable version. Requires Three.js and OrbitControls from esm.sh, WebGL, and the four PNG textures under assets/riemann-sphere/. Previous prototype retained as historical implementation. Verified repository asset paths: explorations/assets/riemann-sphere/earth.png, explorations/assets/riemann-sphere/cartesian.png, explorations/assets/riemann-sphere/polar.png, explorations/assets/riemann-sphere/keyhole.png. These files were checked for presence, not contents or runtime loading."
+        },
+        {
+          "kind": "local-html",
+          "filename": "riemann_sphere_prototype.html",
+          "htmlPath": "",
+          "version": "",
+          "url": "",
+          "notes": "Earlier standalone prototype, superseded by the updated Observable conversion; original Git blob da24bbb887e458a7f1e479758eee688662ab7576."
+        },
+        {
+          "kind": "observable",
+          "filename": "63a6fd0f35be9c55.js",
+          "htmlPath": "",
+          "version": "",
+          "url": "",
+          "notes": "Observable JavaScript export used for the latest standalone conversion."
         }
       ],
       "section": "",
@@ -420,6 +452,22 @@
           "version": "3",
           "url": "https://github.com/equalsharepress/special-functions/blob/main/explorations/hurwitz-zeta-function-explorer.html",
           "notes": "Original HTML is present in the Equal Share Press GitHub repository. Runtime, Pages deployment, and publication validation are not established by this inventory. Unified s-plane and argument-plane exploration supersedes separate gallery and s-plane prototypes."
+        },
+        {
+          "kind": "local-html",
+          "filename": "hurwitz_zeta_gallery_v10.html",
+          "htmlPath": "",
+          "version": "10",
+          "url": "",
+          "notes": "Earlier argument-plane gallery; consolidated into the unified Hurwitz explorer."
+        },
+        {
+          "kind": "local-html",
+          "filename": "hurwitz_splane_v5.html",
+          "htmlPath": "",
+          "version": "5",
+          "url": "",
+          "notes": "Earlier order-plane prototype; consolidated into the unified Hurwitz explorer."
         }
       ],
       "section": "",
@@ -510,7 +558,7 @@
       "publicationReady": false,
       "alias": "",
       "destination": "",
-      "notes": "Initial inventory; source and status require reconciliation. HTML source verified in GitHub; validation and publication remain pending.",
+      "notes": "Initial inventory; source and status require reconciliation. HTML source verified in GitHub; validation and publication remain pending. Earlier static Python/PDF/SVG zero-contour figures belong to the same exploration lineage.",
       "implementations": [
         {
           "kind": "github",
@@ -750,6 +798,22 @@
           "version": "3",
           "url": "https://github.com/equalsharepress/special-functions/blob/main/explorations/orthogonality-explorer.html",
           "notes": "Original HTML is present in the Equal Share Press GitHub repository. Runtime, Pages deployment, and publication validation are not established by this inventory. Unified inner-product, family and Legendre stages. Internal title still says v2."
+        },
+        {
+          "kind": "local-html",
+          "filename": "sturm_orthogonal_family_v3.html",
+          "htmlPath": "",
+          "version": "3",
+          "url": "",
+          "notes": "Earlier orthogonal-family prototype; related to the unified orthogonality implementation."
+        },
+        {
+          "kind": "local-html",
+          "filename": "sturm_orthogonality_v1.html",
+          "htmlPath": "",
+          "version": "1",
+          "url": "",
+          "notes": "Earlier inner-product prototype; related to the unified orthogonality implementation."
         }
       ],
       "section": "",
@@ -848,7 +912,7 @@
           "htmlPath": "explorations/musical-harmonics-and-frequency-ratios.html",
           "version": "",
           "url": "https://github.com/equalsharepress/special-functions/blob/main/explorations/musical-harmonics-and-frequency-ratios.html",
-          "notes": "Original HTML is present in the Equal Share Press GitHub repository. Runtime, Pages deployment, and publication validation are not established by this inventory. Requires musical_symbols.svg beside the HTML; use HTTP(S) hosting. Dependencies: musical_symbols.svg (included)."
+          "notes": "Original HTML is present in the Equal Share Press GitHub repository. Runtime, Pages deployment, and publication validation are not established by this inventory. Requires musical_symbols.svg beside the HTML; use HTTP(S) hosting. Dependencies: musical_symbols.svg (included). Verified repository asset paths: explorations/musical_symbols.svg. These files were checked for presence, not contents or runtime loading."
         }
       ],
       "section": "",
@@ -881,7 +945,7 @@
           "htmlPath": "explorations/plucked-string.html",
           "version": "",
           "url": "https://github.com/equalsharepress/special-functions/blob/main/explorations/plucked-string.html",
-          "notes": "Standalone HTML recovered from GitHub; original filename retained for provenance. Canonical filename standardized; original URL retained as a compatibility redirect. Original HTML is present in the Equal Share Press GitHub repository. Runtime, Pages deployment, and publication validation are not established by this inventory."
+          "notes": "Standalone HTML recovered from GitHub; original filename retained for provenance. Canonical filename standardized; legacy filename removed at author request. Original HTML is present in the Equal Share Press GitHub repository. Runtime, Pages deployment, and publication validation are not established by this inventory."
         }
       ],
       "section": "",
@@ -906,7 +970,7 @@
       "publicationReady": false,
       "alias": "",
       "destination": "",
-      "notes": "Initial inventory; source and status require reconciliation. Standalone HTML identified in GitHub; validation and publication remain pending.",
+      "notes": "Initial inventory; source and status require reconciliation. Standalone HTML identified in GitHub; validation and publication remain pending. observable_intro_drum_eigenperiods.txt is an earlier related Observable iteration.",
       "implementations": [
         {
           "kind": "github",
@@ -914,7 +978,7 @@
           "htmlPath": "explorations/bessel-drum.html",
           "version": "",
           "url": "https://github.com/equalsharepress/special-functions/blob/main/explorations/bessel-drum.html",
-          "notes": "Standalone HTML recovered from GitHub; original filename retained for provenance. Canonical filename standardized; original URL retained as a compatibility redirect. Original HTML is present in the Equal Share Press GitHub repository. Runtime, Pages deployment, and publication validation are not established by this inventory."
+          "notes": "Standalone HTML recovered from GitHub; original filename retained for provenance. Canonical filename standardized; legacy filename removed at author request. Original HTML is present in the Equal Share Press GitHub repository. Runtime, Pages deployment, and publication validation are not established by this inventory."
         }
       ],
       "section": "",
@@ -1215,7 +1279,7 @@
       "publicationReady": false,
       "alias": "",
       "destination": "",
-      "notes": "Added during GitHub reconciliation. Chapter assignment is provisional; validation and publication remain pending.",
+      "notes": "Added during GitHub reconciliation. Chapter assignment is provisional; validation and publication remain pending. harmonic-blocks-benchmark.html is a development-only stability benchmark, excluded from the reader index.",
       "implementations": [
         {
           "kind": "github",
@@ -1224,6 +1288,88 @@
           "version": "",
           "url": "https://github.com/equalsharepress/special-functions/blob/main/explorations/harmonic-blocks.html",
           "notes": "Original HTML is present in the Equal Share Press GitHub repository. Runtime, Pages deployment, and publication validation are not established by this inventory."
+        }
+      ],
+      "section": "",
+      "designSystemVersion": "",
+      "offline": "not-reviewed",
+      "releaseVersion": "",
+      "releasePath": "",
+      "publicationUrl": "",
+      "backlog": ""
+    },
+    {
+      "id": "zipf-law",
+      "title": "Zipf’s Law",
+      "chapter": "Riemann zeta function",
+      "objective": "Compare ranked word frequencies and U.S. city populations on log–log plots and estimate power-law exponents.",
+      "stage": "prototype",
+      "disposition": "active",
+      "design": "not-reviewed",
+      "mobile": "not-reviewed",
+      "mathematics": "not-reviewed",
+      "desktop": "not-reviewed",
+      "publicationReady": false,
+      "alias": "",
+      "destination": "",
+      "notes": "Chapter assignment provisional; rank-frequency power laws connect naturally to zeta distributions. Standalone conversion uploaded; validation and publication remain pending.",
+      "implementations": [
+        {
+          "kind": "github",
+          "filename": "zipf-law.html",
+          "htmlPath": "explorations/zipf-law.html",
+          "version": "",
+          "url": "https://github.com/equalsharepress/special-functions/blob/main/explorations/zipf-law.html",
+          "notes": "Repository source verified at the December 14, 2026 reconciliation; runtime, Pages deployment, and publication validation remain pending. Loads four TSV datasets from assets/zipf-law/ over HTTP. Verified repository asset paths: explorations/assets/zipf-law/sherlock.tsv, explorations/assets/zipf-law/mobydick.tsv, explorations/assets/zipf-law/flatland.tsv, explorations/assets/zipf-law/us-cities.tsv. These files were checked for presence, not contents or runtime loading."
+        },
+        {
+          "kind": "observable",
+          "filename": "6617f20d42127fdb.js",
+          "htmlPath": "",
+          "version": "",
+          "url": "",
+          "notes": "Historical Observable JavaScript export used for standalone conversion."
+        }
+      ],
+      "section": "",
+      "designSystemVersion": "",
+      "offline": "not-reviewed",
+      "releaseVersion": "",
+      "releasePath": "",
+      "publicationUrl": "",
+      "backlog": ""
+    },
+    {
+      "id": "singularity-exact-contours",
+      "title": "Singularities — Exact Contours",
+      "chapter": "Complex analysis",
+      "objective": "Explore exact phase and zero-level contours near poles and essential singularities.",
+      "stage": "prototype",
+      "disposition": "tabled",
+      "design": "not-reviewed",
+      "mobile": "not-reviewed",
+      "mathematics": "not-reviewed",
+      "desktop": "not-reviewed",
+      "publicationReady": false,
+      "alias": "",
+      "destination": "",
+      "notes": "Historical standalone prototype recovered in the file inventory. Provisionally tabled for author review, not a confirmed decision to discontinue. Distinct contour-based approach from the current domain-colored Singularities Gallery; no current repository HTML path. Retained so the experiment is not lost.",
+      "implementations": [
+        {
+          "kind": "local-html",
+          "filename": "singularity_contours_v1.html",
+          "htmlPath": "",
+          "version": "1",
+          "url": "",
+          "notes": "Historical standalone HTML; not currently uploaded."
+        },
+        {
+          "kind": "observable",
+          "filename": "singularity_contours_v1_observable.txt",
+          "htmlPath": "",
+          "version": "1",
+          "url": "",
+          "notes": "Historical Observable cell source; not currently uploaded."
         }
       ],
       "section": "",
