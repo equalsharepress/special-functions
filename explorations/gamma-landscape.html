@@ -181,13 +181,13 @@ function createGammaExploration(root) {
         .gl-camera-details {padding:8px 11px 10px;}
         .gl-camera-values {font-size:10px;}
       }
+      .gl-head .gl-function-toggle{font-size:15px;white-space:nowrap}.gl-readout .gl-hint{position:static;background:none;padding:0;color:#bdcadc;pointer-events:auto;font:12px/1.5 system-ui,sans-serif}.gl-inspection:not([hidden]){margin-top:5px}
     </style>
     <section class="gl-wrap" aria-label="Gamma function analytic landscape">
       <div class="gl-head"><div class="gl-title">The gamma landscape</div>
-        <div class="gl-header-actions"><button class="gl-function-toggle" type="button" aria-label="Toggle Euler and Hadamard gamma functions">Function: Euler Γ</button><details class="esp-options"><summary aria-label="Options" title="Options"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></summary><div class="esp-options-panel"><label><input class="gl-show-camera" type="checkbox"> Camera diagnostics</label><label><input class="gl-show-info" type="checkbox"> Additional information</label></div></details></div>
+        <div class="gl-header-actions"><button class="gl-function-toggle" type="button" aria-label="Toggle Euler and Hadamard gamma functions">Euler Gamma</button><details class="esp-options"><summary aria-label="Options" title="Options"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></summary><div class="esp-options-panel"><label><input class="gl-show-camera" type="checkbox"> Camera diagnostics</label><label><input class="gl-show-info" type="checkbox"> Additional information</label></div></details></div>
         <span class="gl-sub">height: |Γ(z)| &nbsp; · &nbsp; phase colors</span></div>
       <div class="gl-stage">
-        <div class="gl-hint">Drag to orbit · Scroll / pinch to zoom</div>
         <div class="gl-presets" aria-label="Camera position">
           <button class="gl-ground" type="button" aria-pressed="true">On surface</button>
           <button class="gl-overview" type="button" aria-pressed="false">Overview</button>
@@ -201,7 +201,7 @@ function createGammaExploration(root) {
         </div>
         <div class="gl-legend"><span>Phase</span><div class="gl-gradient" aria-label="Cyclic phase color scale"></div><span>−π to +π</span></div>
       </div>
-      <div class="gl-readout" aria-live="polite">Tap or click the surface to inspect Γ(z).</div>
+      <div class="gl-readout"><div class="gl-hint">Drag to look · Pinch to move · Double-tap to travel</div><div class="gl-inspection" aria-live="polite" hidden></div></div>
       <div class="gl-camera-details" hidden>
         <div>Camera diagnostics · live coordinates and heading</div>
         <div class="gl-camera-inner">
@@ -221,7 +221,7 @@ function createGammaExploration(root) {
   const subtitle=root.querySelector('.gl-sub');
   const magCheck=root.querySelector('.gl-mag');
   const phaseCheck=root.querySelector('.gl-phase');
-  const readout=root.querySelector('.gl-readout');
+  const readout=root.querySelector('.gl-inspection');
   const hint=root.querySelector('.gl-hint');
   const cameraValues=root.querySelector('.gl-camera-values');
   const copyCameraButton=root.querySelector('.gl-copy-camera');
@@ -1019,14 +1019,14 @@ diffuseColor.rgb=continuousPhaseColor(vPhaseUnit);`);
     activeFunction=activeFunction==='euler'?'hadamard':'euler';
     functionGroups.euler.visible=activeFunction==='euler';
     functionGroups.hadamard.visible=activeFunction==='hadamard';
-    functionButton.textContent=activeFunction==='euler'?'Function: Euler Γ':'Function: Hadamard H';
+    functionButton.textContent=activeFunction==='euler'?'Euler Gamma':'Hadamard H';
     functionButton.setAttribute('aria-pressed',String(activeFunction==='hadamard'));
     if(activeFunction==='hadamard') {
       functionNote.textContent='Hadamard H(z) is entire. Its rapidly growing high regions fade from height 15 to 25 for display only; they are not poles. The broad plane remains a coordinate reference.';
     } else {
       functionNote.textContent='The broad plane is a coordinate reference, not an extension of |Γ(z)|. Euler’s pole tips fade from height 15 to 25.';
     }
-    readout.textContent=`Tap or click the surface to inspect ${activeFunction==='euler'?'Γ':'H'}(z).`;
+    readout.textContent='';readout.hidden=true;
     selected.visible=false;
     previousTap=null;
     // Preserve x,z and the look direction. Ground mode tracks the newly
@@ -1105,6 +1105,7 @@ diffuseColor.rgb=continuousPhaseColor(vPhaseUnit);`);
     const ang=wrap(raw),abs=Math.exp(logAbs);
     const gr=abs*Math.cos(ang),gi=abs*Math.sin(ang);
     const f=(v,n=3)=>(Math.abs(v)<5e-8?0:v).toFixed(n);
+    readout.hidden=false;
     readout.textContent=`z = ${f(re)} ${im>=0?'+':'−'} ${f(Math.abs(im))}i   ·   `+
       `${activeFunction==='euler'?'Γ':'H'}(z) ≈ ${f(gr)} ${gi>=0?'+':'−'} ${f(Math.abs(gi))}i\n`+
       `|${activeFunction==='euler'?'Γ':'H'}(z)| = ${f(abs)}   ·   arg = ${f(ang)} rad`;

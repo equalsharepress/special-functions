@@ -131,7 +131,8 @@ summary {cursor:pointer;user-select:none;width:fit-content;font-size:11px;}
    </select></div>
    <div class="control"><label for="sky">Background</label><select id="sky">
     <!-- Drum charcoal and Quiet slate temporarily omitted; shader code retained. -->
-    <option value="clouds">Gamma clouds</option><option value="deepdrum" selected>Deep charcoal</option>
+    <!-- <option value="clouds">Gamma Clouds</option> -->
+    <option value="deepdrum" selected>Deep Charcoal</option>
     <option value="night">Midnight slate</option><option value="duskclouds">Dusk clouds</option>
    </select></div>
   </div>
@@ -293,8 +294,10 @@ summary {cursor:pointer;user-select:none;width:fit-content;font-size:11px;}
         col=mix(vec3(.097,.145,.18),vec3(.165,.215,.245),.4+.19*dir.z+.1*n);
         col+=(n-.5)*.018;col-=d*.035;
       } else if(uMode<2.5){
-        float n=fbm(dir*4.6+vec3(2.,.3,-.8));float clouds=smoothstep(.42,.76,n);
-        col=vec3(.105,.14,.17)+clouds*vec3(.09,.10,.105)+.03*dir.z;col-=d*.028;
+        // Inactive Gamma Clouds palette, retained for possible restoration:
+        /* float n=fbm(dir*4.6+vec3(2.,.3,-.8));float clouds=smoothstep(.42,.76,n);
+        col=vec3(.105,.14,.17)+clouds*vec3(.09,.10,.105)+.03*dir.z;col-=d*.028; */
+        col=mix(vec3(.028,.034,.042),vec3(.105,.117,.130),1.0-smoothstep(0.02,.72,d));
       } else if(uMode<3.5){
         // Dark alternative to drum: deep charcoal at edge, muted central glow.
         col=mix(vec3(.028,.034,.042),vec3(.105,.117,.130),1.0-smoothstep(0.02,.72,d));
@@ -554,7 +557,7 @@ summary {cursor:pointer;user-select:none;width:fit-content;font-size:11px;}
     }
   }
   function updateSky(){
-    const skyModes={drum:0,quiet:1,clouds:2,deepdrum:3,night:4,duskclouds:5};
+    const skyModes={drum:0,quiet:1,/* clouds:2, */deepdrum:3,night:4,duskclouds:5};
     const mode=skyModes[state.sky]??0;
     for(const s of scenes)s.sky.material.uniforms.uMode.value=mode;
     render();

@@ -80,7 +80,17 @@ function sphericalHarmonicsExplorer(THREE) {
         .caption {padding:0 11px 12px;}
       }
       @media(max-width:340px) {.segmented button {font-size:10px;}.mode-grid {gap:6px;}}
+      .esp-options{position:relative;margin:0;border:0;padding:0;color:inherit;z-index:5}.esp-options>summary{display:grid;place-items:center;list-style:none;cursor:pointer;box-sizing:border-box;width:38px;height:38px;border:1px solid #51616d;border-radius:8px;background:#263442;color:#eef3f7}.esp-options>summary::-webkit-details-marker{display:none}.esp-options>summary:focus-visible{outline:2px solid #a1c6e9;outline-offset:2px}.esp-options-panel{position:absolute;right:0;top:calc(100% + 5px);min-width:200px;width:max-content;max-width:min(280px,calc(100vw - 40px));padding:10px;display:grid;gap:10px;border:1px solid #51616d;border-radius:9px;background:#23313e;color:#edf3f7;box-shadow:0 6px 20px #0006;font:13px/1.4 system-ui,sans-serif}.esp-options:not([open])>.esp-options-panel{display:none}.esp-options-panel label{display:flex;align-items:center;gap:8px;white-space:normal;color:inherit}.esp-options-panel input{accent-color:#a1c6e9}.esp-options-panel button{width:100%}
+      .sh-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin:0 2px 10px;font:14px/1.45 system-ui,sans-serif}.sh-head h1{font-size:18px;letter-spacing:-.025em;line-height:1.25;margin:0;font-weight:620}.sh-head p{font-size:12px;color:#adb7c3;margin:3px 0 0}.esp-options-panel .background-row{padding:0;border:0}.esp-options-panel .segmented{display:grid;gap:4px}.esp-options-panel .segmented button{width:100%}
     </style>
+    <header class="sh-head"><div><h1>Spherical Harmonics</h1><p>Explore real and complex angular modes on the sphere</p></div><details class="esp-options"><summary aria-label="Options" title="Options"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></summary><div class="esp-options-panel">        <div class="background-row">
+          <div class="group-label">Background</div>
+          <div class="segmented" role="group" aria-label="Sky background">
+            <button type="button" data-background="drum" aria-pressed="true">Drum sky</button>
+            <button type="button" data-background="gamma" aria-pressed="false">Gamma clouds</button>
+            <button type="button" data-background="slate" aria-pressed="false">Quiet slate</button>
+          </div>
+        </div></div></details></header>
     <section class="explorer" aria-label="Interactive spherical harmonics explorer">
       <div class="stage" data-background="drum">
         <div class="stage-info">
@@ -118,14 +128,7 @@ function sphericalHarmonicsExplorer(THREE) {
             </div>
           </div>
         </div>
-        <div class="background-row">
-          <div class="group-label">Background <span style="font-weight:400;color:#8396a8">· diagnostic choices</span></div>
-          <div class="segmented" role="group" aria-label="Sky background">
-            <button type="button" data-background="drum" aria-pressed="true">Drum sky</button>
-            <button type="button" data-background="gamma" aria-pressed="false">Gamma clouds</button>
-            <button type="button" data-background="slate" aria-pressed="false">Quiet slate</button>
-          </div>
-        </div>
+
       </div>
       <div class="caption" id="caption" aria-live="polite"></div>
     </section>

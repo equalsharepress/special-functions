@@ -434,9 +434,11 @@ const harmonicsV2 = await (async () => {
           font-size: 0.9rem;
         }
       }
+      .hv2-head{margin:0 2px 10px;text-align:left}.hv2-head h1{font-size:18px;letter-spacing:-.025em;line-height:1.25;margin:0;font-weight:620}.hv2-head p{font-size:12px;color:#666;margin:3px 0 0}.hv2-instruction{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;min-height:38px}.hv2-clear[hidden]{display:none!important}
     </style>
 
     <div class="hv2">
+      <header class="hv2-head"><h1>Musical Harmonics and Frequency Ratios</h1><p>Explore pitch, tuning, and the superposition of musical tones</p></header>
       <div class="hv2-controls">
         <div class="hv2-control-row">
           <div class="hv2-control-label">Pitch set</div>
@@ -456,9 +458,7 @@ const harmonicsV2 = await (async () => {
         </div>
       </div>
 
-      <div class="hv2-instruction">
-        Tap whole notes to add or remove tones. Select up to three notes.
-      </div>
+      <div class="hv2-instruction"><span>Select up to three notes.</span><button type="button" class="hv2-clear" hidden>Clear</button></div>
 
       <div class="hv2-staff-wrap">
         <svg class="hv2-staff" aria-label="Interactive musical staff"></svg>
@@ -479,9 +479,6 @@ const harmonicsV2 = await (async () => {
         <svg class="hv2-waves" aria-label="Waveforms of selected notes"></svg>
       </div>
 
-      <div class="hv2-bottom-controls">
-        <button type="button" class="hv2-clear">Clear</button>
-      </div>
     </div>
   `;
 
@@ -1571,6 +1568,7 @@ const harmonicsV2 = await (async () => {
   }
 
   function renderAll() {
+    clearButton.hidden=state.selected.size===0;
     renderControls();
     renderStaff();
     renderModeNote();

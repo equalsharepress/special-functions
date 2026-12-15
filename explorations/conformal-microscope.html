@@ -44,8 +44,10 @@ const display = node => document.body.appendChild(node);
     .cm5 .cm5-note{margin:8px 2px 0;color:#8b98a1;font-size:11px}
     .cm5 button:focus-visible,.cm5 input:focus-visible,.cm5 canvas:focus-visible{outline:2px solid #578fab;outline-offset:3px}
     @media(max-width:680px){.cm5 .cm5-views{grid-template-columns:1fr;gap:16px}.cm5 .cm5-view{aspect-ratio:1.33/1}.cm5 .cm5-bar{margin:13px 0 12px;gap:13px}.cm5 .cm5-f{padding:7px 15px}.cm5 .cm5-size{flex:1 1 200px;max-width:none}.cm5 .cm5-footer{font-size:11.5px}}
+    .esp-options{position:relative;margin:0;border:0;padding:0;color:inherit;z-index:5}.esp-options>summary{display:grid;place-items:center;list-style:none;cursor:pointer;box-sizing:border-box;width:38px;height:38px;border:1px solid #51616d;border-radius:8px;background:#263442;color:#eef3f7}.esp-options>summary::-webkit-details-marker{display:none}.esp-options>summary:focus-visible{outline:2px solid #a1c6e9;outline-offset:2px}.esp-options-panel{position:absolute;right:0;top:calc(100% + 5px);min-width:200px;width:max-content;max-width:min(280px,calc(100vw - 40px));padding:10px;display:grid;gap:10px;border:1px solid #51616d;border-radius:9px;background:#23313e;color:#edf3f7;box-shadow:0 6px 20px #0006;font:13px/1.4 system-ui,sans-serif}.esp-options:not([open])>.esp-options-panel{display:none}.esp-options-panel label{display:flex;align-items:center;gap:8px;white-space:normal;color:inherit}.esp-options-panel input{accent-color:#a1c6e9}.esp-options-panel button{width:100%}
+    .cm5-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.cm5 .cm5-diagnostics[hidden]{display:none!important}.cm5 .esp-options>summary{color:#415b6a;background:#f7f9fa;border-color:#d9e2e7}.cm5 .esp-options-panel{background:#fff;color:#415b6a;border-color:#d9e2e7}
   </style>
-  <div class="cm5-heading"><h2>Conformal microscope</h2><p class="cm5-sub">Move a square through a mapping. Compare its exact image with what the derivative predicts.</p></div>
+  <div class="cm5-heading"><div><h2>Conformal microscope</h2><p class="cm5-sub">Move a square through a mapping. Compare its exact image with what the derivative predicts.</p></div><details class="esp-options"><summary aria-label="Options" title="Options"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></summary><div class="esp-options-panel"><label><input class="cm5-extra" type="checkbox"> Extra controls</label></div></details></div>
   <div class="cm5-bar">
     <div class="cm5-options" role="group" aria-label="Choose complex mapping">
       <button type="button" class="cm5-f" data-f="square" aria-pressed="true">z²</button>
@@ -53,12 +55,13 @@ const display = node => document.body.appendChild(node);
       <button type="button" class="cm5-f" data-f="exp" aria-pressed="false">eᶻ</button>
       <button type="button" class="cm5-f" data-f="sin" aria-pressed="false">sin z</button>
     </div>
-    <label class="cm5-size"><span>Square size</span><input type="range" min="0.07" max="0.82" step="0.01" value="0.35" aria-label="Square half-width"/><span class="cm5-size-label" style="min-width:3.2em;text-align:right;font-variant-numeric:tabular-nums">0.35</span></label>
+
   </div>
-  <div class="cm5-diagnostics" role="group" aria-label="Diagnostic derivative field settings">
-    <label class="cm5-dial"><span>Stick length</span><input class="cm5-length" type="range" min="0.1" max="1" step="0.05" value="0.55" aria-label="Stick length as fraction of |f′(z)| times reference stick"/><output class="cm5-length-value">55%</output></label>
-    <label class="cm5-dial"><span>Density</span><input class="cm5-density" type="range" min="5" max="17" step="1" value="9" aria-label="Number of sample points per axis"/><output class="cm5-density-value">9×9</output></label>
-    <label class="cm5-random"><input class="cm5-random-input" type="checkbox"/>Quasi-random</label>
+  <div class="cm5-diagnostics" role="group" aria-label="Diagnostic derivative field settings" hidden>
+    <label class="cm5-size"><span>Square size</span><input type="range" min="0.07" max="0.82" step="0.01" value="0.5" aria-label="Square half-width"/><span class="cm5-size-label" style="min-width:3.2em;text-align:right;font-variant-numeric:tabular-nums">0.50</span></label>
+    <label class="cm5-dial"><span>Stick length</span><input class="cm5-length" type="range" min="0.1" max="1" step="0.05" value="1" aria-label="Stick length as fraction of |f′(z)| times reference stick"/><output class="cm5-length-value">100%</output></label>
+    <label class="cm5-dial"><span>Density</span><input class="cm5-density" type="range" min="5" max="17" step="1" value="14" aria-label="Number of sample points per axis"/><output class="cm5-density-value">14×14</output></label>
+    <label class="cm5-random"><input class="cm5-random-input" type="checkbox" checked/>Quasi-random</label>
   </div>
   <div class="cm5-views">
     <div class="cm5-panel"><div class="cm5-panel-head"><span class="cm5-panel-title">Original square</span><span class="cm5-math">z-plane</span></div>
@@ -75,10 +78,11 @@ const display = node => document.body.appendChild(node);
   const sizeLabel=root.querySelector('.cm5-size-label'), formula=root.querySelector('.cm5-formula');
   const lengthSlider=root.querySelector('.cm5-length'), densitySlider=root.querySelector('.cm5-density');
   const lengthValue=root.querySelector('.cm5-length-value'), densityValue=root.querySelector('.cm5-density-value');
+  root.querySelector('.cm5-extra').addEventListener('change',e=>{root.querySelector('.cm5-diagnostics').hidden=!e.target.checked;requestDraw()});
   const randomToggle=root.querySelector('.cm5-random-input');
   const defaults={square:[.93,.49],inverse:[1.15,.53],exp:[.34,.47],sin:[.71,.46]};
   const views={square:{cx:0,cy:0,half:4.7},inverse:{cx:0,cy:0,half:2.45},exp:{cx:.6,cy:0,half:3.5},sin:{cx:0,cy:0,half:3.5}};
-  const state={fn:'square',z:[...defaults.square],half:.35,glyphLength:.55,density:9,quasiRandom:false};
+  const state={fn:'square',z:[...defaults.square],half:.5,glyphLength:1,density:14,quasiRandom:true};
   const fns={
     square:{f:([x,y])=>[x*x-y*y,2*x*y],d:([x,y])=>[2*x,2*y]},
     inverse:{f:([x,y])=>{const q=x*x+y*y;return q<1e-12?null:[x/q,-y/q]},d:([x,y])=>{const q=(x*x+y*y)**2;return q<1e-12?null:[(y*y-x*x)/q,2*x*y/q]}},
