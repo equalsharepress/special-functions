@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>Zipf's Law</title>
+<style>
+:root{color-scheme:dark;--bg:#141a21;--panel:#1b232d;--border:#303b48;--text:#e7eaf0;--muted:#a6b6c2;--accent:#f5d875;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-synthesis:none}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text)}main{max-width:660px;margin:auto;padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}header{margin:0 2px 8px}h1{margin:0;font-size:18px;font-weight:620;letter-spacing:-.025em}.controls{display:grid;gap:4px;background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:7px 10px}.dataset-row{display:flex;align-items:center;gap:10px}.dataset-row label{color:var(--muted);font-size:13px}.dataset-row select{flex:1;min-width:0;font:inherit;font-size:16px;color:var(--text);background:#26313e;border:1px solid #3b4856;border-radius:9px;min-height:42px;padding:0 8px;cursor:pointer}.trend-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;min-height:36px}.toggle{display:flex;align-items:center;gap:7px;min-height:36px;font-size:13px;cursor:pointer;white-space:nowrap}input[type=checkbox]{width:19px;height:19px;accent-color:var(--accent);margin:0}#fitText{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;text-align:right;flex:1;min-width:125px}figure{margin:8px 0 0;padding:8px 5px 5px;background:radial-gradient(ellipse at 50% 45%,#202a35 0,#171e27 76%);border:1px solid var(--border);border-radius:14px;min-width:0}figcaption{display:flex;justify-content:space-between;gap:8px;align-items:baseline;padding:0 7px;font-size:12px;color:var(--muted)}#datasetCount{font-variant-numeric:tabular-nums;text-align:right}canvas{width:100%;display:block;touch-action:pan-y pinch-zoom;cursor:crosshair;user-select:none;-webkit-user-select:none}#readout{margin:8px 0 0;border:1px solid var(--border);border-radius:12px;background:var(--panel);min-height:78px;padding:10px 12px;line-height:1.4;font-size:13px;color:var(--muted);overflow-wrap:anywhere}#readout strong{display:block;color:var(--accent);font-size:19px;font-weight:620;margin-bottom:3px}#readout .detail{color:var(--text);font-variant-numeric:tabular-nums}#status{padding:20px 12px;color:var(--muted);font-size:14px;overflow-wrap:anywhere;line-height:1.5}button{font:inherit;font-size:13px;color:var(--text);background:#26313e;border:1px solid #3b4856;border-radius:8px;padding:8px 14px;min-height:40px;cursor:pointer}:focus-visible{outline:2px solid var(--accent);outline-offset:2px}[hidden]{display:none!important}footer{text-align:center;font-size:11px;color:var(--muted);margin:8px 2px 0;line-height:1.4}@media(max-width:340px){main{padding-left:7px;padding-right:7px}#fitText{font-size:11px}.controls{padding-left:8px;padding-right:8px}}
+</style>
+</head>
+<body><main>
+<header><h1>Zipf’s Law</h1></header>
+<section class="controls" aria-label="Plot controls">
+<div class="dataset-row"><label for="dataset">Dataset</label><select id="dataset"><option value="sherlock">Sherlock Holmes words</option><option value="mobydick">Moby-Dick words</option><option value="flatland">Flatland words</option><option value="cities">U.S. cities</option></select></div>
+<div class="trend-row"><label class="toggle"><input id="trend" type="checkbox" checked>Trend line</label><span id="fitText"></span></div>
+</section>
+<figure><figcaption><span>Log–log plot</span><span id="datasetCount"></span></figcaption><div id="status" role="status">Loading data…</div><canvas id="plot" hidden tabindex="0" aria-label="Rank-size log–log plot. Tap a point to identify an item, or use left and right arrow keys to select adjacent ranks."></canvas></figure>
+<div id="readout" aria-live="polite" hidden></div>
+<footer id="note" hidden>Equal scale per decade on both axes · Tap near the data to explore.</footer>
+</main>
+<script>
+'use strict';
+// Original rank preparation, logarithmic-bin median regression, and fit settings.
+
+function median(values) {
+  if (!values.length) return NaN;
+
+  const x = [...values].sort((a, b) => a - b);
+  const m = Math.floor(x.length / 2);
+
+  return x.length % 2
+    ? x[m]
+    : 0.5 * (x[m - 1] + x[m]);
+}
+
+
+function prepareRankedData(rows) {
+  const sorted = rows
+    .filter(d =>
+      d.label != null &&
+      String(d.label).trim() !== "" &&
+      Number.isFinite(Number(d.value)) &&
+      Number(d.value) > 0
+    )
+    .map(d => ({
+      ...d,
+      label: String(d.label).trim(),
+      value: Number(d.value)
+    }))
+    .sort((a, b) =>
+      b.value - a.value ||
+      a.label.localeCompare(b.label)
+    );
+
+  const result = [];
+
+  let i = 0;
+
+  while (i < sorted.length) {
+    let j = i + 1;
+
+    while (
+      j < sorted.length &&
+      sorted[j].value === sorted[i].value
+    ) {
+      ++j;
+    }
+
+    const tieStart = i + 1;
+    const tieEnd = j;
+    const tieCount = j - i;
+
+    for (let k = i; k < j; ++k) {
+      result.push({
+        ...sorted[k],
+
+        // The individual rank is deterministic but arbitrary
+        // within a tie because alphabetical order breaks ties.
+        rank: k + 1,
+
+        tieStart,
+        tieEnd,
+        tieCount,
+
+        // More meaningful for calculations involving tied ranks.
+        midRank: 0.5 * (tieStart + tieEnd)
+      });
+    }
+
+    i = j;
+  }
+
+  return result;
+}
+
+
+function fitRankPowerLaw(
+  data,
+  {
+    minRank,
+    maxRank,
+    bins = 24
+  }
+) {
+  const subset = data.filter(
+    d =>
+      d.rank >= minRank &&
+      d.rank <= maxRank &&
+      d.value > 0
+  );
+
+  if (subset.length < 2) return null;
+
+  const lo = Math.log10(minRank);
+  const hi = Math.log10(maxRank);
+
+  const groups = Array.from(
+    {length: bins},
+    () => []
+  );
+
+  for (const d of subset) {
+    const x = Math.log10(d.rank);
+    const y = Math.log10(d.value);
+
+    let b = Math.floor(
+      bins * (x - lo) / (hi - lo)
+    );
+
+    b = Math.max(0, Math.min(bins - 1, b));
+
+    groups[b].push({x, y});
+  }
+
+  // Each logarithmic rank interval contributes one median point.
+  const points = groups
+    .filter(group => group.length)
+    .map(group => ({
+      x: median(group.map(d => d.x)),
+      y: median(group.map(d => d.y))
+    }));
+
+  if (points.length < 2) return null;
+
+  const xbar =
+    points.reduce((s, d) => s + d.x, 0) /
+    points.length;
+
+  const ybar =
+    points.reduce((s, d) => s + d.y, 0) /
+    points.length;
+
+  let numerator = 0;
+  let denominator = 0;
+
+  for (const d of points) {
+    numerator +=
+      (d.x - xbar) *
+      (d.y - ybar);
+
+    denominator +=
+      (d.x - xbar) ** 2;
+  }
+
+  if (denominator === 0) return null;
+
+  const slope = numerator / denominator;
+  const intercept = ybar - slope * xbar;
+
+  const ssTotal = points.reduce(
+    (s, d) =>
+      s + (d.y - ybar) ** 2,
+    0
+  );
+
+  const ssResidual = points.reduce(
+    (s, d) => {
+      const fitted =
+        intercept + slope * d.x;
+
+      return s + (d.y - fitted) ** 2;
+    },
+    0
+  );
+
+  const r2 =
+    ssTotal > 0
+      ? 1 - ssResidual / ssTotal
+      : NaN;
+
+  return {
+    slope,
+    intercept,
+
+    // value ≈ C rank^(-alpha)
+    alpha: -slope,
+    C: 10 ** intercept,
+
+    r2,
+    minRank,
+    maxRank,
+    bins,
+    points
+  };
+}
+
+
+function powersOfTen(minValue, maxValue) {
+  const minPower =
+    Math.ceil(Math.log10(minValue));
+
+  const maxPower =
+    Math.floor(Math.log10(maxValue));
+
+  const ticks = [];
+
+  for (
+    let p = minPower;
+    p <= maxPower;
+    ++p
+  ) {
+    ticks.push(10 ** p);
+  }
+
+  return ticks;
+}
+
+
+const sherlockConfig = {
+  title: "Sherlock Holmes words",
+
+  xLabel: "Rank",
+  yLabel: "Word count",
+
+  itemSingular: "word",
+  itemPlural: "words",
+
+  fit: {
+    minRank: 10,
+    maxRank: 2000,
+    bins: 24
+  },
+
+  tapRadius: 30,
+  candidatePoolSize: 12,
+
+  formatValue: d =>
+    `${d.value.toLocaleString()} ${
+      d.value === 1
+        ? "occurrence"
+        : "occurrences"
+    }`
+};
+
+
+
+const mobydickConfig = {
+  title: "Moby-Dick words",
+
+  xLabel: "Rank",
+  yLabel: "Word count",
+
+  itemSingular: "word",
+  itemPlural: "words",
+
+  fit: {
+    minRank: 20,
+    maxRank: 1500,
+    bins: 24
+  },
+
+  tapRadius: 30,
+  candidatePoolSize: 12,
+
+  formatValue: d =>
+    `${d.value.toLocaleString()} ${
+      d.value === 1
+        ? "occurrence"
+        : "occurrences"
+    }`
+};
+
+
+
+const flatlandConfig = {
+  title: "Flatland words",
+
+  xLabel: "Rank",
+  yLabel: "Word count",
+
+  itemSingular: "word",
+  itemPlural: "words",
+
+  fit: {
+    minRank: 20,
+    maxRank: 1500,
+    bins: 24
+  },
+
+  tapRadius: 30,
+  candidatePoolSize: 12,
+
+  formatValue: d =>
+    `${d.value.toLocaleString()} ${
+      d.value === 1
+        ? "occurrence"
+        : "occurrences"
+    }`
+};
+
+
+const citiesConfig = {
+  title: "U.S. cities",
+
+  xLabel: "Rank",
+  yLabel: "Population",
+
+  itemSingular: "city",
+  itemPlural: "cities",
+
+  fit: {
+  minRank: 5,
+  maxRank: 3000,
+  bins: 16
+},
+
+  tapRadius: 30,
+  candidatePoolSize: 12,
+
+  formatValue: d =>
+    `${d.value.toLocaleString()} people`
+};
+
+// Relative to the HTML file, so this also works on GitHub Pages project sites.
+const ASSET_DIR = './assets/zipf-law/';
+const datasets = {
+  sherlock:{file:'sherlock.tsv',threshold:4,config:sherlockConfig},
+  mobydick:{file:'mobydick.tsv',threshold:0,config:mobydickConfig},
+  flatland:{file:'flatland.tsv',threshold:0,config:flatlandConfig},
+  cities:{file:'us-cities.tsv',threshold:2000,config:citiesConfig}
+};
+// TSV parser: headerless as in Observable's tsv({array:true}); supports quoted
+// tabs/newlines, escaped quotes, CRLF, and BOM. Non-numeric rows are discarded.
+function parseTSV(text){
+  text=text.replace(/^\uFEFF/,'');
+  const rows=[]; let row=[],field='',quoted=false;
+  for(let i=0;i<text.length;i++){
+    const c=text[i];
+    if(quoted){if(c==='"'){if(text[i+1]==='"'){field+='"';i++;}else quoted=false;}else field+=c;}
+    else if(c==='"'&&field==='')quoted=true;
+    else if(c==='\t'){row.push(field);field='';}
+    else if(c==='\r'||c==='\n'){if(c==='\r'&&text[i+1]==='\n')i++;row.push(field);rows.push(row);row=[];field='';}
+    else field+=c;
+  }
+  if(row.length||field!==''){row.push(field);rows.push(row);}
+  return rows;
+}
+const $=id=>document.getElementById(id);
+const canvas=$('plot'), ctx=canvas.getContext('2d'), selector=$('dataset'),trend=$('trend');
+const cache=new Map();
+let state=null,selected=null,screenPoints=[],layout=null,requestID=0,frame=0;
+const format=n=>n.toLocaleString('en-US');
+async function getData(key){
+  if(cache.has(key))return cache.get(key);
+  const spec=datasets[key],path=ASSET_DIR+spec.file;
+  const response=await fetch(path);
+  if(!response.ok)throw new Error(`HTTP ${response.status}: ${path}`);
+  const rows=parseTSV(await response.text());
+  const data=prepareRankedData(rows.map(([label,value])=>({label,value:Number(value)})).filter(d=>d.value>spec.threshold));
+  if(!data.length)throw new Error(`No valid data rows in ${path}. Expected label and numeric value separated by a tab.`);
+  const result={data,config:spec.config,fit:fitRankPowerLaw(data,spec.config.fit)};
+  cache.set(key,result);return result;
+}
+function updateFit(){
+  const f=state?.fit;
+  $('fitText').textContent=trend.checked?(f?`α = ${f.alpha.toFixed(3)} · fit ranks ${format(f.minRank)}–${format(f.maxRank)}`:'Fit unavailable'):'';
+}
+function updateReadout(){
+  const out=$('readout');out.replaceChildren();
+  if(!state)return;
+  if(!selected){out.textContent=`Tap near the data to identify a ${state.config.itemSingular}.`;return;}
+  const d=selected,title=document.createElement('strong'),detail=document.createElement('div');
+  title.textContent=d.label;detail.className='detail';
+  const rank=d.tieCount===1?`rank ${format(d.rank)}`:`ranks ${format(d.tieStart)}–${format(d.tieEnd)}`;
+  detail.textContent=`${state.config.formatValue(d)} · ${rank}`;out.append(title,detail);
+}
+function setStatus(message,retry=false){
+  const el=$('status');el.replaceChildren(document.createTextNode(message));el.hidden=false;
+  if(retry){const line=document.createElement('div'),button=document.createElement('button');line.style.marginTop='12px';button.textContent='Retry';button.onclick=loadDataset;line.append(button);el.append(line);}
+}
+async function loadDataset(){
+  const key=selector.value,id=++requestID;
+  state=null;selected=null;screenPoints=[];layout=null;trend.checked=true;trend.disabled=true;
+  $('fitText').textContent='';$('datasetCount').textContent='';canvas.hidden=true;$('readout').hidden=true;$('note').hidden=true;
+  setStatus('Loading data…');
+  try{
+    const result=await getData(key);if(id!==requestID)return;
+    state=result;trend.disabled=false;$('status').hidden=true;canvas.hidden=false;$('readout').hidden=false;$('note').hidden=false;
+    $('datasetCount').textContent=`${format(state.data.length)} ${state.config.itemPlural}`;
+    updateFit();updateReadout();draw();
+  }catch(error){if(id!==requestID)return;const local=location.protocol==='file:'?' Open this page through a local HTTP server or GitHub Pages.':'';
+    setStatus(`Could not load ${ASSET_DIR}${datasets[key].file}. Check that the TSV exists at this location.${local} (${error.message})`,true);}
+}
+function paddedLog(lo,hi){return hi>lo?[lo,hi]:[lo-.5,hi+.5];}
+function tickLabel(v){return v>=1e6?`${v/1e6}M`:v>=1e3?`${v/1e3}k`:String(+v.toPrecision(8));}
+function draw(){
+  if(!state||canvas.hidden)return;
+  const W=canvas.clientWidth;if(W<10)return;
+  const {data,config,fit}=state;
+  const [lx0,lx1]=paddedLog(0,Math.log10(data.length));
+  const [ly0,ly1]=paddedLog(Math.log10(data[data.length-1].value),Math.log10(data[0].value));
+  const margin={l:W<350?55:61,r:17,t:15,b:47};
+  // Exact same CSS pixels per log10 unit on both axes; no stretching.
+  const innerW=W-margin.l-margin.r;
+  const k=innerW/(lx1-lx0),innerH=k*(ly1-ly0);
+  const H=Math.ceil(margin.t+innerH+margin.b);
+  canvas.style.height=H+'px';
+  const dpr=Math.min(window.devicePixelRatio||1,2.5);
+  canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);
+  ctx.setTransform(canvas.width/W,0,0,canvas.height/H,0,0);
+  ctx.clearRect(0,0,W,H);
+  const Xlog=x=>margin.l+k*(x-lx0),Ylog=y=>margin.t+k*(ly1-y);
+  const X=x=>Xlog(Math.log10(x)),Y=y=>Ylog(Math.log10(y));
+  const L=margin.l,R=L+innerW,T=margin.t,B=T+innerH;
+  layout={L,R,T,B,W,H};
+  ctx.font='12px system-ui,sans-serif';ctx.lineWidth=1;ctx.strokeStyle='#34414e';ctx.fillStyle='#a6b6c2';
+  ctx.textAlign='center';ctx.textBaseline='top';
+  for(const v of powersOfTen(10**lx0*(1-1e-12),10**lx1*(1+1e-12))){const x=X(v);ctx.beginPath();ctx.moveTo(x,T);ctx.lineTo(x,B);ctx.stroke();ctx.fillText(tickLabel(v),x,B+7);}
+  ctx.textAlign='right';ctx.textBaseline='middle';
+  for(const v of powersOfTen(10**ly0*(1-1e-12),10**ly1*(1+1e-12))){const y=Y(v);ctx.beginPath();ctx.moveTo(L,y);ctx.lineTo(R,y);ctx.stroke();ctx.fillText(tickLabel(v),L-7,y);}
+  ctx.strokeStyle='#526171';ctx.strokeRect(L,T,innerW,innerH);
+  ctx.fillStyle='#d6dfe6';ctx.font='13px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(config.xLabel,(L+R)/2,H-11);
+  ctx.save();ctx.translate(12,(T+B)/2);ctx.rotate(-Math.PI/2);ctx.fillText(config.yLabel,0,0);ctx.restore();
+  ctx.save();ctx.beginPath();ctx.rect(L-3,T-3,innerW+6,innerH+6);ctx.clip();
+  if(trend.checked&&fit){ctx.strokeStyle='#f5d875';ctx.lineWidth=1.7;ctx.setLineDash([6,4]);ctx.beginPath();ctx.moveTo(Xlog(lx0),Ylog(fit.intercept+fit.slope*lx0));ctx.lineTo(Xlog(lx1),Ylog(fit.intercept+fit.slope*lx1));ctx.stroke();ctx.setLineDash([]);}
+  screenPoints=data.map(d=>({d,x:X(d.rank),y:Y(d.value)}));
+  ctx.fillStyle='rgba(190,211,227,.38)';
+  for(const p of screenPoints){ctx.beginPath();ctx.arc(p.x,p.y,2.25,0,2*Math.PI);ctx.fill();}
+  ctx.restore();
+  if(selected){ctx.strokeStyle='#f5d875';ctx.lineWidth=2.2;ctx.beginPath();ctx.arc(X(selected.rank),Y(selected.value),6,0,2*Math.PI);ctx.stroke();}
+}
+function scheduleDraw(){if(!frame)frame=requestAnimationFrame(()=>{frame=0;draw();});}
+function selectNear(x,y){
+  if(!state)return;
+  const radius=state.config.tapRadius??30;
+  const pool=screenPoints.map(p=>({...p,distance2:(p.x-x)**2+(p.y-y)**2})).filter(p=>p.distance2<=radius**2).sort((a,b)=>a.distance2-b.distance2).slice(0,state.config.candidatePoolSize??12);
+  if(!pool.length)return;
+  const choices=pool.length>1&&selected?pool.filter(p=>p.d!==selected):pool;
+  selected=choices[Math.floor(Math.random()*choices.length)].d;updateReadout();draw();
+}
+let start=null;
+canvas.addEventListener('pointerdown',e=>{if(e.isPrimary&&e.button===0)start={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false};else start=null;});
+canvas.addEventListener('pointermove',e=>{if(start&&e.pointerId===start.id&&Math.hypot(e.clientX-start.x,e.clientY-start.y)>8)start.moved=true;});
+canvas.addEventListener('pointercancel',()=>{start=null;});
+canvas.addEventListener('pointerleave',()=>{start=null;});
+canvas.addEventListener('pointerup',e=>{if(!start||e.pointerId!==start.id)return;const tap=!start.moved&&Math.hypot(e.clientX-start.x,e.clientY-start.y)<=8;start=null;if(!tap)return;const r=canvas.getBoundingClientRect();selectNear(e.clientX-r.left,e.clientY-r.top);});
+canvas.addEventListener('keydown',e=>{if(!state||!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();const n=state.data.length;let i=selected?selected.rank-1:0;if(e.key==='Home')i=0;else if(e.key==='End')i=n-1;else if(selected)i=Math.max(0,Math.min(n-1,i+(e.key==='ArrowRight'?1:-1)));selected=state.data[i];updateReadout();draw();});
+selector.addEventListener('change',loadDataset);trend.addEventListener('change',()=>{updateFit();draw();});
+let observedWidth=0;new ResizeObserver(entries=>{const w=entries[0].contentRect.width;if(Math.abs(w-observedWidth)>.2){observedWidth=w;scheduleDraw();}}).observe(canvas.parentElement);
+loadDataset();
+</script>
+</body></html>
