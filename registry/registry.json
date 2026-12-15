@@ -82,16 +82,16 @@
           "description": "Add an options menu to the upper right with a toggle to show or hide extra controls---to show/hide the block of square size, stick length, density, and quasi-random controls. Set the default of these to be 0.5, 100%, 14x14, and checked (quasi-random) as default.",
           "status": "accepted",
           "created": "2026-12-15",
-          "resolution": "",
-          "pullRequest": ""
+          "resolution": "2026-12-15 — Added top-right ellipsis Options menu with Extra controls toggle (off by default); grouped square size, stick length, density and quasi-random controls. Defaults 0.50, 100%, 14×14, and checked. Tabled disposition unchanged. Browser/physical-phone review pending.",
+          "pullRequest": "https://github.com/equalsharepress/special-functions/pull/6"
         },
         {
           "id": "conformal-microscope-002",
           "description": "Remove the text \"Drag anywhere in the left plane to move z₀.\"  The glyph associated with \"Orientation cue\" in the legend is not quite right. The current glyph shows a dot and a line segment (but neither are aligned). The glyph (to match the plot) should be a line segment aligned with a circle (with a dot in the center of the circle).\nLet's remove the paragraph at the bottom which says \"Ball-and-stick markers remain fixed....\". Instead, I think we should include an overlay description of the exploration that can be obtained by clicking a button in the options menu.---similar to the overlay that appears in spectral-fingerprint.html that explains the exploration to the reader---something about the first-order approximation to the image f(z_0 + \\Delta z)  \\approx f(z_0) + \\Delta z f('z_0) and taking a square centered at z_0 with corners at z_0 + \\Delta z is mapped to a square at f(z_0) with corners at \\Delta z f'(z_0). The derivative stretches and rotates the square. The exact image is not square---although closer to a square as \\Delta z is smaller. Also, mention that the right angles of the preimage square are maintained under the conformal map.\nLet's move the slider for square size and keep it permanently displayed (instead of tucked under extra controls)---square size is a primary feature of the exploration.",
-          "status": "pending",
+          "status": "ready-for-review",
           "created": "2026-12-15",
-          "resolution": "",
-          "pullRequest": ""
+          "resolution": "2026-12-15 — Moved Square size back to the primary controls and left Stick length, Density, and Quasi-random behind Extra controls; retained accepted defaults. Removed drag instruction and bottom paragraph; replaced the Orientation cue with an aligned red line, dark-outlined circle and central dot matching the plot. Added About this exploration to Options, opening a dismissible native dialog with first-order Taylor formula, stretch/rotation, and convergence of the image shape as the square shrinks. Corrected the approximate image corners to f(z₀) + Δz f′(z₀); qualified right-angle preservation to holomorphic points with nonzero derivative, not critical points or poles. Preserved concise field-scale guidance in the dialog. Tabled disposition unchanged. Structural checks passed; review dialog layout and dismissal on phone.",
+          "pullRequest": "https://github.com/equalsharepress/special-functions/pull/7"
         }
       ]
     },
@@ -131,10 +131,10 @@
         {
           "id": "harmonic-twins-001",
           "description": "Use Roman instead of italicized text for log and exp in f(z) = log z and f(z) = exp z\nMove the explicit mathematical definitions for the Equipotential function and the Stream function above the plot and below the mathematical definition of the function f(z). \nIn the Equipotential function for log z, use log r instead of ln r. Include a space  after log, arg, cos, sin.\nIncrease the font size of the numerical readouts for u and v slightly and center each under their respective legend terms (Equipotential u constant and Streamline v constant). Include the x and y values with each (to two decimals to match the readouts): e.g., u(0.34,-1.23) = 0.38\nKeep the definitions for r (when they appear): e.g., r^2 = x^2 + y^2 at the very bottom of the page.",
-          "status": "pending",
+          "status": "ready-for-review",
           "created": "2026-12-15",
-          "resolution": "",
-          "pullRequest": ""
+          "resolution": "2026-12-15 — Replaced the function expression with native MathML; log, exp, arg, cos and sin render upright with explicit spacing. Uses log r rather than ln r. Moved equipotential/stream equations below f(z) and above the plot, with radius definitions last. Each enlarged two-decimal u(x,y), v(x,y) readout is centered under its matching legend entry and updates with marker location. Verified formula generation, spacing, coordinate formatting and content order in focused programmatic tests; mobile layout review pending.",
+          "pullRequest": "https://github.com/equalsharepress/special-functions/pull/7"
         }
       ]
     },
@@ -256,10 +256,10 @@
         {
           "id": "complex-contour-integral-explorer-001",
           "description": "Move the Background selection to an options/settings menu in the top right corner. Set the default background to both.",
-          "status": "pending",
+          "status": "ready-for-review",
           "created": "2026-12-15",
-          "resolution": "",
-          "pullRequest": ""
+          "resolution": "2026-12-15 — Moved the existing Background select into the upper-right ellipsis Options menu next to the title and set Both as the default. Function selection and Closed path remain visible. Preserved the existing background event wiring and integration code; source checks passed. Review actual combined-background rendering and startup responsiveness on phone.",
+          "pullRequest": "https://github.com/equalsharepress/special-functions/pull/7"
         }
       ]
     },
@@ -416,16 +416,16 @@
           "description": "Move the Axes toggle and surface diagnostics to an settings/options menus in the top right corner (using a common glyph for used all explorations). Instead of using the phrase \"surface diagnostics\" in the menu---use something more descriptive related to the style (instead of diagnostics). Set axis on, domain lattice, muted sage, and deep charcoal as default. Remove drum charcoal, quiet slate, and deep charcoal (the colorings can remain in the javascript---but comment them out---in case we want to bring them back in the future).",
           "status": "accepted",
           "created": "2026-12-15",
-          "resolution": "2026-12-15 — Moved axes and Surface appearance controls into top-right ellipsis menu. Defaults axes on, Domain lattice, Muted sage, Deep charcoal. Removed Drum charcoal and Quiet slate choices; shader code retained. Deep charcoal was named both as default and for removal; retained it as the default selectable option pending author confirmation. No surface math changed.",
-          "pullRequest": "https://github.com/equalsharepress/special-functions/pull/5"
+          "resolution": "2026-12-15 — Moved axes and Surface appearance controls into top-right ellipsis menu. Defaults axes on, Domain lattice, Muted sage, Deep charcoal. Removed Drum charcoal and Quiet slate choices; shader code retained. Deep charcoal was named both as default and for removal; retained it as the default selectable option pending author confirmation. No surface math changed.\n2026-12-15 — Author clarified Deep Charcoal is the intended default and Gamma Clouds should be removed. Retained Deep Charcoal as selected default; removed Gamma Clouds from menu and commented out original palette and mode mapping for possible restoration (previous implementation PR #5: https://github.com/equalsharepress/special-functions/pull/5). Browser/physical-phone review pending.",
+          "pullRequest": "https://github.com/equalsharepress/special-functions/pull/6"
         },
         {
           "id": "riemann-surfaces-002",
           "description": "Add a title to the Exploration (and move the options menu up to align with the new title).",
-          "status": "pending",
+          "status": "ready-for-review",
           "created": "2026-12-15",
-          "resolution": "",
-          "pullRequest": ""
+          "resolution": "2026-12-15 — Added the visible title Riemann Surfaces in the compact heading style, moved the ellipsis Options control alongside it above the plot card, and retained function/principal branch controls below. Placing the menu outside the plot card also avoids clipping by its overflow rule. Deep Charcoal remains selected; previous surface and shader math unchanged. Browser/phone layout review pending.",
+          "pullRequest": "https://github.com/equalsharepress/special-functions/pull/7"
         }
       ]
     },
@@ -475,16 +475,16 @@
           "description": "* Move the \"Drag to look ... Double-tap to travel\" text down to replace \"Tap or click the surface to inspect Γ(z).\"\n* Increase the font size of the Euler Gamma and Hadamard H toggle button---remove \"Function:\" to allow for the larger font.",
           "status": "accepted",
           "created": "2026-12-15",
-          "resolution": "",
-          "pullRequest": ""
+          "resolution": "2026-12-15 — Moved mode-dependent navigation instructions from the surface overlay to the readout area; point inspection remains available beneath the instructions. Enlarged the function selector; labels Euler Gamma and Hadamard H. Browser/physical-phone review pending.",
+          "pullRequest": "https://github.com/equalsharepress/special-functions/pull/6"
         },
         {
           "id": "gamma-landscape-003",
           "description": "Use \"Euler \\Gamma\" instead of \"Euler Gamma\"",
-          "status": "pending",
+          "status": "ready-for-review",
           "created": "2026-12-15",
-          "resolution": "",
-          "pullRequest": ""
+          "resolution": "2026-12-15 — Changed both initial and switched Euler selector labels to Euler Γ. Hadamard H, selector styling and numerical behavior unchanged. Syntax check passed.",
+          "pullRequest": "https://github.com/equalsharepress/special-functions/pull/7"
         }
       ]
     },
@@ -1030,8 +1030,8 @@
           "description": "Add a title and subtitle to the exploration. \nChange \"Tap whole notes to add or remove tones. Select up to three notes.\" to \"Select up to three notes.\"  Show the Clear button to the right of the text when notes are selected.",
           "status": "accepted",
           "created": "2026-12-15",
-          "resolution": "",
-          "pullRequest": ""
+          "resolution": "2026-12-15 — Added title and subtitle, simplified instruction to Select up to three notes, and placed Clear to its right; Clear appears only while a note is selected. Browser/physical-phone review pending.",
+          "pullRequest": "https://github.com/equalsharepress/special-functions/pull/6"
         }
       ]
     },
@@ -1149,8 +1149,8 @@
           "description": "Add a title and subtitle (similar format as bessel-drum.html).",
           "status": "accepted",
           "created": "2026-12-15",
-          "resolution": "",
-          "pullRequest": ""
+          "resolution": "2026-12-15 — Added Chladni Plate title and subtitle describing vibration modes and nodal patterns, in Bessel Drum heading style. Plate model unchanged. Browser/physical-phone review pending.",
+          "pullRequest": "https://github.com/equalsharepress/special-functions/pull/6"
         }
       ]
     },
@@ -1190,10 +1190,10 @@
         {
           "id": "spherical-harmonics-explorer-001",
           "description": "Add a title and subtitle (similar format as bessel-drum.html). \nMove the background choices to a option menu in the top right.",
-          "status": "pending",
+          "status": "ready-for-review",
           "created": "2026-12-15",
-          "resolution": "",
-          "pullRequest": ""
+          "resolution": "2026-12-15 — Added Spherical Harmonics title and subtitle in Bessel Drum heading style. Moved background choices into top-right ellipsis Options menu without changing default sky or mathematical controls. Browser/physical-phone review pending.\n2026-12-15 — Re-reviewed reopened request: merged PR #6 already implements the requested title, subtitle and top-right background menu. On the deployed GitHub Pages exploration, verified the heading/subtitle and menu visually, selected Quiet slate and observed the sky change, then restored Drum sky. No duplicate source edit required. Original implementation retained in PR #6; resolution history restored and review documented in PR #7. Physical-phone review remains pending.",
+          "pullRequest": "https://github.com/equalsharepress/special-functions/pull/6"
         }
       ]
     },
@@ -1376,7 +1376,7 @@
     },
     {
       "id": "gecko",
-      "title": "Gecko — Complex Mappings",
+      "title": "Complex Mappings",
       "chapter": "Complex analysis",
       "objective": "Drag a gecko in the complex plane and explore its deformation under complex mappings, including multivalued maps.",
       "stage": "prototype",
@@ -1412,16 +1412,16 @@
           "description": "Make the z-plane and w-plane axis larger to fill their respective plot areas. Overlay the text that currently appears in the plot areas (such as z-plane, Drag the gecko, etc.) to overlay the axis keeping their original relative positions in the upper right and left of the the plot area.",
           "status": "accepted",
           "created": "2026-12-15",
-          "resolution": "",
-          "pullRequest": ""
+          "resolution": "2026-12-15 — Expanded canvases to full available figure width, matched aspect ratio to equal-scale world bounds, reduced plotting margins, and overlaid existing figure captions at top left/right. Mapping, branch handling and dragging preserved. Browser/physical-phone review pending.",
+          "pullRequest": "https://github.com/equalsharepress/special-functions/pull/6"
         },
         {
           "id": "gecko-002",
           "description": "Change the title to \"Complex Mappings\"\nMove the overlay text on the axis (e.g. z-plane, Drag the gecko, etc.) slightly down and slightly inward to avoid the plot outline.",
-          "status": "pending",
+          "status": "ready-for-review",
           "created": "2026-12-15",
-          "resolution": "",
-          "pullRequest": ""
+          "resolution": "2026-12-15 — Renamed visible heading, browser title, registry display title and exploration-index entry to Complex Mappings; permanent ID gecko and filename gecko.html unchanged. Moved overlaid captions inward and down (21 px from figure edges) to clear the plot outline; unchanged mapping and equal axis scaling. Review spacing particularly on narrow phones.",
+          "pullRequest": "https://github.com/equalsharepress/special-functions/pull/7"
         }
       ]
     },
@@ -1504,8 +1504,8 @@
           "description": "Add a pinch to zoom gesture control to the plot window, maintaining equal scale per decade. Add a Reset button to appear in the upper right corner of the plot window when a reader zooms in---to return to original scale. \"Sherlock Holmes words\" and \"Moby-Dick words\" have different hyphenations---update to match grammar rules.",
           "status": "accepted",
           "created": "2026-12-15",
-          "resolution": "",
-          "pullRequest": ""
+          "resolution": "2026-12-15 — Added midpoint-anchored two-finger pinch zoom, one-finger panning while zoomed, keyboard zoom/reset, and contextual Reset button. Both axes share one pixels-per-decade scale and fixed viewport. Plot selection and fitting retained. Renamed datasets Words in Sherlock Holmes, Words in Moby-Dick, and Words in Flatland for consistent wording. Mocked-canvas pinch, equal-scale, stable viewport and reset checks passed. Browser/physical-phone review pending.",
+          "pullRequest": "https://github.com/equalsharepress/special-functions/pull/6"
         }
       ]
     },
