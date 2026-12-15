@@ -40,7 +40,7 @@
           "status": "ready-for-review",
           "created": "2026-12-15",
           "resolution": "2026-12-15 — Added options ellipsis and Reset, default one-finger drag for complex offset and two-finger pinch for radius with restrained sensitivity and original range/step bounds; slider fallback and keyboard/wheel controls. Removed extent captions. Common menu/CSS idea transferred to common planning log; QR already implemented in workbench v0.4 (PR #4). Review on a physical phone, particularly gesture sensitivity.",
-          "pullRequest": ""
+          "pullRequest": "https://github.com/equalsharepress/special-functions/pull/5"
         }
       ]
     },
@@ -379,7 +379,7 @@
           "status": "ready-for-review",
           "created": "2026-12-15",
           "resolution": "2026-12-15 — Moved axes and Surface appearance controls into top-right ellipsis menu. Defaults axes on, Domain lattice, Muted sage, Deep charcoal. Removed Drum charcoal and Quiet slate choices; shader code retained. Deep charcoal was named both as default and for removal; retained it as the default selectable option pending author confirmation. No surface math changed.",
-          "pullRequest": ""
+          "pullRequest": "https://github.com/equalsharepress/special-functions/pull/5"
         }
       ]
     },
@@ -422,7 +422,7 @@
           "status": "ready-for-review",
           "created": "2026-12-15",
           "resolution": "2026-12-15 — Matched zeta inspection sphere geometry, Phong material, depth settings and hit position; copied five-unit grid tile styling and repeat spacing. Added two-line inspection readout and ellipsis options next to function toggle. Camera diagnostics and Additional information independently hidden by default; toggles preserve existing content and copy functionality. Review rendering and menus on phone.",
-          "pullRequest": ""
+          "pullRequest": "https://github.com/equalsharepress/special-functions/pull/5"
         }
       ]
     },
@@ -778,7 +778,7 @@
           "status": "ready-for-review",
           "created": "2026-12-15",
           "resolution": "2026-12-15 — Set disposition archived, recorded replacement Sum vs. Product, removed from working index. Original HTML and registry record remain for history and direct links.",
-          "pullRequest": ""
+          "pullRequest": "https://github.com/equalsharepress/special-functions/pull/5"
         }
       ]
     },
@@ -1035,7 +1035,7 @@
           "status": "ready-for-review",
           "created": "2026-12-15",
           "resolution": "2026-12-15 — Added Bessel Drum heading and subtitle 'Standing-wave modes of a circular membrane' above visualization. Browser title updated; numerical code unchanged.",
-          "pullRequest": ""
+          "pullRequest": "https://github.com/equalsharepress/special-functions/pull/5"
         }
       ]
     },
