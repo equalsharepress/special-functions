@@ -37,7 +37,7 @@
         {
           "id": "joukowsky-mapping-001",
           "description": "* Remove the reset button. In its place, add a menu button with an options icon. Include the reset button in the option menu. It would be good to ensure that the options menu buttons are uniform across explorations. Perhaps we should create a record keeping change request note to allow for some common css in the workbench/registry. On the topic of common features in the workbench, it would be good to add a QR code alongside the preview to allow testers to also check the preview from their mobile phones.\n* Instead of slider bars for r_0 and c_0, use swipe and pinch finger control in the z-plane. Keep the same bounds on r_0 and c_0. We may want to reduce the sensitivity so that the swipe and pinch motions are not overly sensitive to the relatively small bounds for r_0 and c_0. Add a toggle in the options menu to allow the reader to switch between gestures (default) and sliders.\n* Remove the axis dimensions listed in the top left corner of the z-plane and w-plane.",
-          "status": "ready-for-review",
+          "status": "accepted",
           "created": "2026-12-15",
           "resolution": "2026-12-15 — Added options ellipsis and Reset, default one-finger drag for complex offset and two-finger pinch for radius with restrained sensitivity and original range/step bounds; slider fallback and keyboard/wheel controls. Removed extent captions. Common menu/CSS idea transferred to common planning log; QR already implemented in workbench v0.4 (PR #4). Review on a physical phone, particularly gesture sensitivity.",
           "pullRequest": "https://github.com/equalsharepress/special-functions/pull/5"
@@ -75,7 +75,17 @@
       "releaseVersion": "",
       "releasePath": "",
       "publicationUrl": "",
-      "backlog": ""
+      "backlog": "",
+      "changeRequests": [
+        {
+          "id": "conformal-microscope-001",
+          "description": "Add an options menu to the upper right with a toggle to show or hide extra controls---to show/hide the block of square size, stick length, density, and quasi-random controls. Set the default of these to be 0.5, 100%, 14x14, and checked (quasi-random) as default.",
+          "status": "pending",
+          "created": "2026-12-15",
+          "resolution": "",
+          "pullRequest": ""
+        }
+      ]
     },
     {
       "id": "harmonic-twins",
@@ -419,10 +429,18 @@
         {
           "id": "gamma-landscape-001",
           "description": "*Update the click-on-surface inspection ball to match the style in the zeta-analytic-landscape.html exploration. \n*Add a line break in the inspection read out:  e.g., \"z = -3.073 − 1.043i · Γ(z) ≈ -0.038 − 0.018i \" <line break>  \"|Γ(z)| = 0.042 · arg = -2.687 rad\"\n*Update the complex plane grid to matcth the style of the complex plane grid in the zeta-analytic-landscape.html exploration. \n*Add a settings/options menu (using a common glyph) to the upper right (to the right of the function toggle).\n*Add a toggle for camera diagnostics (default off) that show/hide the camera diagnostic information on the display. \n*Add an \"Additional information\" toggle to the options menu (default off) to show/hide the text that appears below the camera diagnostic section.",
-          "status": "ready-for-review",
+          "status": "accepted",
           "created": "2026-12-15",
           "resolution": "2026-12-15 — Matched zeta inspection sphere geometry, Phong material, depth settings and hit position; copied five-unit grid tile styling and repeat spacing. Added two-line inspection readout and ellipsis options next to function toggle. Camera diagnostics and Additional information independently hidden by default; toggles preserve existing content and copy functionality. Review rendering and menus on phone.",
           "pullRequest": "https://github.com/equalsharepress/special-functions/pull/5"
+        },
+        {
+          "id": "gamma-landscape-002",
+          "description": "* Move the \"Drag to look ... Double-tap to travel\" text down to replace \"Tap or click the surface to inspect Γ(z).\"\n* Increase the font size of the Euler Gamma and Hadamard H toggle button---remove \"Function:\" to allow for the larger font.",
+          "status": "pending",
+          "created": "2026-12-15",
+          "resolution": "",
+          "pullRequest": ""
         }
       ]
     },
@@ -775,7 +793,7 @@
         {
           "id": "zeta-series-walk-001",
           "description": "The zeta-series-walk prototype has been superseded by the sum-vs-product prototype. We can archive this exploration.",
-          "status": "ready-for-review",
+          "status": "accepted",
           "created": "2026-12-15",
           "resolution": "2026-12-15 — Set disposition archived, recorded replacement Sum vs. Product, removed from working index. Original HTML and registry record remain for history and direct links.",
           "pullRequest": "https://github.com/equalsharepress/special-functions/pull/5"
@@ -961,7 +979,17 @@
       "releaseVersion": "",
       "releasePath": "",
       "publicationUrl": "",
-      "backlog": ""
+      "backlog": "",
+      "changeRequests": [
+        {
+          "id": "musical-harmonics-and-frequency-ratios-001",
+          "description": "Add a title and subtitle to the exploration. \nChange \"Tap whole notes to add or remove tones. Select up to three notes.\" to \"Select up to three notes.\"  Show the Clear button to the right of the text when notes are selected.",
+          "status": "pending",
+          "created": "2026-12-15",
+          "resolution": "",
+          "pullRequest": ""
+        }
+      ]
     },
     {
       "id": "plucked-string",
@@ -1032,7 +1060,7 @@
         {
           "id": "bessel-drum-001",
           "description": "Add a title \"Bessel Drum\" with an appropriate subtitle to the top of the display.",
-          "status": "ready-for-review",
+          "status": "accepted",
           "created": "2026-12-15",
           "resolution": "2026-12-15 — Added Bessel Drum heading and subtitle 'Standing-wave modes of a circular membrane' above visualization. Browser title updated; numerical code unchanged.",
           "pullRequest": "https://github.com/equalsharepress/special-functions/pull/5"
@@ -1070,7 +1098,17 @@
       "releaseVersion": "",
       "releasePath": "",
       "publicationUrl": "",
-      "backlog": ""
+      "backlog": "",
+      "changeRequests": [
+        {
+          "id": "chladni-plate-001",
+          "description": "Add a title and subtitle (similar format as bessel-drum.html).",
+          "status": "pending",
+          "created": "2026-12-15",
+          "resolution": "",
+          "pullRequest": ""
+        }
+      ]
     },
     {
       "id": "spherical-harmonics-explorer",
@@ -1103,7 +1141,17 @@
       "releaseVersion": "",
       "releasePath": "",
       "publicationUrl": "",
-      "backlog": ""
+      "backlog": "",
+      "changeRequests": [
+        {
+          "id": "spherical-harmonics-explorer-001",
+          "description": "Add a title and subtitle (similar format as bessel-drum.html). \nMove the background choices to a option menu in the top right.",
+          "status": "pending",
+          "created": "2026-12-15",
+          "resolution": "",
+          "pullRequest": ""
+        }
+      ]
     },
     {
       "id": "when-indicial-roots-collide",
@@ -1313,7 +1361,17 @@
       "releaseVersion": "",
       "releasePath": "",
       "publicationUrl": "",
-      "backlog": ""
+      "backlog": "",
+      "changeRequests": [
+        {
+          "id": "gecko-001",
+          "description": "Make the z-plane and w-plane axis larger to fill their respective plot areas. Overlay the text that currently appears in the plot areas (such as z-plane, Drag the gecko, etc.) to overlay the axis keeping their original relative positions in the upper right and left of the the plot area.",
+          "status": "pending",
+          "created": "2026-12-15",
+          "resolution": "",
+          "pullRequest": ""
+        }
+      ]
     },
     {
       "id": "harmonic-blocks",
@@ -1387,7 +1445,17 @@
       "releaseVersion": "",
       "releasePath": "",
       "publicationUrl": "",
-      "backlog": ""
+      "backlog": "",
+      "changeRequests": [
+        {
+          "id": "zipf-law-001",
+          "description": "Add a pinch to zoom gesture control to the plot window, maintaining equal scale per decade. Add a Reset button to appear in the upper right corner of the plot window when a reader zooms in---to return to original scale. \"Sherlock Holmes words\" and \"Moby-Dick words\" have different hyphenations---update to match grammar rules.",
+          "status": "pending",
+          "created": "2026-12-15",
+          "resolution": "",
+          "pullRequest": ""
+        }
+      ]
     },
     {
       "id": "singularity-exact-contours",
