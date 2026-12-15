@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#141a21">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Explore the standing-wave modes of a circular drum membrane using Bessel functions.">
+  <title>Vibrating Drum — Special Functions</title>
+  <style>
+    :root { color-scheme: dark; }
+    html { background: #141a21; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #141a21;
+      color: #e7eaf0;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    #app {
+      box-sizing: border-box;
+      width: 100%;
+      max-width: 560px;
+      margin: 0 auto;
+      padding: max(12px, env(safe-area-inset-top)) 12px max(16px, env(safe-area-inset-bottom));
+    }
+    .load-status {
+      margin: 12px auto;
+      padding: 20px;
+      background: #202936;
+      border: 1px solid #38414d;
+      border-radius: 14px;
+      line-height: 1.5;
+      color: #d0d8e3;
+    }
+    .load-status.error { border-color: #9b625f; }
+  </style>
+</head>
+<body>
+  <main id="app"><div class="load-status" role="status">Loading drum visualization…</div></main>
+  <script type="module">
+    // Standalone conversion of the latest Observable drum exploration.
+    // Three.js is loaded from a CDN; the rest of the exploration is in this file.
+    const host = document.getElementById('app');
+    const display = element => host.replaceChildren(element);
+    const invalidation = new Promise(resolve =>
+      window.addEventListener('beforeunload', resolve, {once:true}));
+    try {
+      let THREE;
+      let lastImportError;
+      for (const url of [
+        'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js',
+        'https://unpkg.com/three@0.180.0/build/three.module.js'
+      ]) {
+        try {
+          THREE = await import(url);
+          break;
+        } catch (err) {
+          lastImportError = err;
+        }
+      }
+      if (!THREE) {
+        throw new Error('Could not load Three.js. Check your internet connection and reload the page.', {cause:lastImportError});
+      }
+// Observable Notebooks 2.0 — paste this entire file into one JavaScript cell.
+// Only one external dependency: three.js core. No OrbitControls addon.
+// Introductory vibrating drum: m = angular order, n = zero-based radial index.
+// Revision: sculptural shading, painted-in nodal lines, compact controls.
+// Mode-dependent slow-motion oscillation: f_mn = 0.1 Hz * j_(m,n+1) / j_(0,1).
+
+
+{
+  const STYLE = `
+    .drum-demo{width:100%;max-width:520px;margin:0 auto;color:#e7eaf0;font:14px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;}
+    .drum-demo *{box-sizing:border-box}
+    .drum-scene{position:relative;width:100%;height:clamp(320px,96vw,505px);overflow:hidden;
+      border:1px solid #3a414d;border-radius:18px;background:radial-gradient(ellipse at 46% 25%,#323941 0%,#1b222b 62%,#141a21 100%);}
+    .drum-canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+    .drum-scene:active .drum-canvas{cursor:grabbing}
+    .drum-hint{position:absolute;bottom:11px;left:0;right:0;text-align:center;color:#b1b9c5;
+      font-size:11px;pointer-events:none;text-shadow:0 1px 4px #121720;}
+    .drum-control{border:1px solid #38414d;background:#202936;border-radius:15px;padding:13px 14px;margin-top:11px}
+    .drum-title{font-size:13px;color:#b9c4d2;margin:0 0 10px;font-weight:650;letter-spacing:.015em}
+    .drum-modes{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+    .drum-step-label{color:#b9c4d2;font-size:12px;margin-bottom:5px}
+    .drum-step{display:flex;align-items:center;justify-content:space-between;border:1px solid #485361;
+       border-radius:11px;min-height:43px;overflow:hidden;background:#1b2431}
+    .drum-step button{font:inherit;font-size:23px;width:43px;height:43px;color:#eff2f5;border:0;background:transparent;cursor:pointer}
+    .drum-step button:disabled{opacity:.25;cursor:default}
+    .drum-step output{font-size:18px;font-variant-numeric:tabular-nums;font-weight:600}
+    .drum-actions{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:12px}
+    .drum-btn{border:1px solid #586577;background:#273445;color:#eef3fb;border-radius:10px;min-height:43px;
+      padding:6px 8px;font:inherit;font-size:12px;cursor:pointer}
+    .drum-btn[aria-pressed=true]{border-color:#b19f83;background:#454035}
+    .drum-description{font-size:12px;color:#adb7c3;padding:9px 3px 0;min-height:44px;white-space:pre-line}
+    .drum-demo button:focus-visible,.drum-demo input:focus-visible{outline:2px solid #ebc48c;outline-offset:2px}
+    @media(max-width:350px){.drum-control{padding:11px}.drum-actions{gap:5px}.drum-btn{font-size:11px}}
+  `;
+  const root = document.createElement("section");
+  root.className = "drum-demo";
+  root.innerHTML = `
+    <style>${STYLE}</style>
+    <div class="drum-scene"><canvas class="drum-canvas" aria-label="Interactive three-dimensional vibrating drum"></canvas><div class="drum-hint">Drag to rotate · Pinch to zoom</div></div>
+    <div class="drum-control">
+      <p class="drum-title">Vibration mode</p>
+      <div class="drum-modes">
+        <div><div class="drum-step-label">Angular order <i>m</i></div><div class="drum-step"><button data-step="m:-1" aria-label="Decrease m">−</button><output data-value="m">2</output><button data-step="m:1" aria-label="Increase m">+</button></div></div>
+        <div><div class="drum-step-label">Radial index <i>n</i></div><div class="drum-step"><button data-step="n:-1" aria-label="Decrease n">−</button><output data-value="n">0</output><button data-step="n:1" aria-label="Increase n">+</button></div></div>
+      </div>
+      <div class="drum-actions">
+        <button class="drum-btn" data-action="play" aria-pressed="false">▶ Play</button>
+        <button class="drum-btn" data-action="top" aria-pressed="false">Top view</button>
+        <button class="drum-btn" data-action="nodes" aria-pressed="false">Nodal lines</button>
+      </div>
+    </div>
+    <div class="drum-description" role="status" aria-live="polite"></div>
+  `;
+  display(root);
+
+  const $ = sel => root.querySelector(sel);
+  const canvas = $("canvas");
+  const stage = $(".drum-scene");
+  const desc = $(".drum-description");
+  const state = {m:2,n:0,playing:false,nodes:false,phase:0};
+  const MAX_M=8, MAX_N=6;
+  const FUNDAMENTAL_HZ=0.1; // Slow-motion display: (m,n)=(0,0) takes 10 seconds per cycle.
+
+  // Integer-order J_m. The power series is essential near zero at high m:
+  // direct quadrature there suffers cancellation and invents false roots.
+  // For larger x use the integral representation, which is well behaved.
+  const Q=192, sinT=new Float64Array(Q+1), cosMT=[];
+  for(let i=0;i<=Q;i++) sinT[i]=Math.sin(Math.PI*i/Q);
+  for(let m=0;m<=MAX_M;m++) {
+    const a=new Float64Array(Q+1);
+    for(let i=0;i<=Q;i++) a[i]=m*Math.PI*i/Q;
+    cosMT.push(a);
+  }
+  function bessel(m,x){
+    if(x<=6){
+      const half=x/2;
+      let term=1;
+      for(let j=1;j<=m;j++) term*=half/j;
+      let sum=term;
+      for(let k=1;k<=64;k++){
+        term*=-(half*half)/(k*(k+m));
+        sum+=term;
+        if(Math.abs(term)<1e-16*Math.max(1,Math.abs(sum))) break;
+      }
+      return sum;
+    }
+    let sum=0;
+    const angles=cosMT[m];
+    for(let i=0;i<=Q;i++) sum+=(i===0||i===Q?0.5:1)*Math.cos(angles[i]-x*sinT[i]);
+    return sum/Q;
+  }
+  const zeros=[];
+  for(let m=0;m<=MAX_M;m++){
+    const arr=[];
+    let a=0.001, fa=bessel(m,a);
+    while(arr.length<=MAX_N){
+      const b=a+0.23, fb=bessel(m,b);
+      if(fa*fb<0){
+        let lo=a,hi=b,flo=fa;
+        for(let k=0;k<39;k++){
+          const mid=(lo+hi)/2, fm=bessel(m,mid);
+          if(flo*fm<=0) hi=mid;
+          else {lo=mid;flo=fm;}
+        }
+        arr.push((lo+hi)/2);
+      }
+      a=b;fa=fb;
+      if(a>85) throw new Error("Bessel zero search exceeded range");
+    }
+    zeros.push(arr);
+  }
+
+  const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:"low-power"});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.6));
+  renderer.outputColorSpace=THREE.SRGBColorSpace;
+  renderer.toneMapping=THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure=1.0;
+  const scene=new THREE.Scene();
+  const camera=new THREE.PerspectiveCamera(34,1,0.05,25);
+  const initialCamera=new THREE.Vector3(2.05,2.25,2.65);
+  camera.position.copy(initialCamera);
+  // Built-in pointer orbit controls: no three.js addon or second import.
+  // One finger / mouse drag rotates; two fingers / mouse wheel zooms.
+  const initialRadius=initialCamera.length();
+  const initialAzimuth=Math.atan2(initialCamera.x,initialCamera.z);
+  const initialPolar=Math.acos(initialCamera.y/initialRadius);
+  let radius=initialRadius, azimuth=initialAzimuth, polar=initialPolar;
+  const pointers=new Map();
+  const events=new AbortController();
+  function positionCamera(){
+    camera.position.set(
+      radius*Math.sin(polar)*Math.sin(azimuth),
+      radius*Math.cos(polar),
+      radius*Math.sin(polar)*Math.cos(azimuth)
+    );
+    camera.lookAt(0,0,0);
+    requestDraw();
+  }
+  function zoom(factor){
+    radius=THREE.MathUtils.clamp(radius*factor,2.5,7);
+    positionCamera();
+  }
+  function distanceBetweenPointers(){
+    const [a,b]=[...pointers.values()];
+    return Math.hypot(a.x-b.x,a.y-b.y);
+  }
+  canvas.addEventListener("pointerdown",e=>{
+    if(e.pointerType==="mouse"&&e.button!==0)return;
+    canvas.setPointerCapture(e.pointerId);
+    pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  },{signal:events.signal});
+  canvas.addEventListener("pointermove",e=>{
+    const old=pointers.get(e.pointerId);
+    if(!old)return;
+    const oldDistance=pointers.size===2?distanceBetweenPointers():0;
+    pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(pointers.size===1){
+      const dx=e.clientX-old.x,dy=e.clientY-old.y;
+      azimuth-=dx*2*Math.PI/Math.max(canvas.clientWidth,1)*.7;
+      polar=THREE.MathUtils.clamp(
+        polar+dy*Math.PI/Math.max(canvas.clientHeight,1)*.85,
+        .015,Math.PI/2-.045
+      );
+      positionCamera();
+      $("[data-action=top]").setAttribute("aria-pressed","false");
+    }else if(pointers.size===2){
+      const newDistance=distanceBetweenPointers();
+      if(oldDistance>2&&newDistance>2)zoom(oldDistance/newDistance);
+    }
+  },{signal:events.signal});
+  function releasePointer(e){pointers.delete(e.pointerId);}
+  canvas.addEventListener("pointerup",releasePointer,{signal:events.signal});
+  canvas.addEventListener("pointercancel",releasePointer,{signal:events.signal});
+  canvas.addEventListener("wheel",e=>{
+    e.preventDefault();
+    zoom(Math.exp(e.deltaY*.001));
+  },{passive:false,signal:events.signal});
+  camera.lookAt(0,0,0);
+
+  // A darker, softly lit satin membrane. Asymmetric lighting is intentional:
+  // its gradients make peaks and troughs distinguishable without false colors.
+  scene.add(new THREE.HemisphereLight(0xc1d3df,0x171c25,.55));
+  const key=new THREE.DirectionalLight(0xffe8d4,2.7);
+  key.position.set(-3.3,4.2,2.0);
+  scene.add(key);
+  const fill=new THREE.DirectionalLight(0x9db7d5,.32);
+  fill.position.set(3.6,1.2,-2.6);
+  scene.add(fill);
+  const edge=new THREE.DirectionalLight(0xbac9d7,.35);
+  edge.position.set(-1,2,-4);
+  scene.add(edge);
+
+  // Higher curvature and mesh density without making the disk look rigid.
+  // H is *display* exaggeration; the eigenmodes are normalized below.
+  const NR=72, NT=152, V=(NR+1)*(NT+1), H=.39;
+  const positions=new Float32Array(V*3);
+  const uv=new Float32Array(V*2);
+  const amplitudes=new Float32Array(V);
+  const angles=new Float32Array(V);
+  const index=[];
+  for(let ir=0;ir<=NR;ir++)for(let it=0;it<=NT;it++){
+    const q=ir*(NT+1)+it, r=ir/NR, t=it*2*Math.PI/NT;
+    const x=r*Math.cos(t), z=r*Math.sin(t);
+    angles[q]=t;
+    positions[3*q]=x;
+    positions[3*q+2]=z;
+    // Planar UVs make the node markings part of the moving membrane's skin.
+    uv[2*q]=.5+.5*x;
+    uv[2*q+1]=.5+.5*z;
+    if(ir<NR&&it<NT){
+      const a=q,b=q+NT+1;
+      index.push(a,b,a+1,b,b+1,a+1);
+    }
+  }
+  const geom=new THREE.BufferGeometry();
+  geom.setIndex(index);
+  geom.setAttribute("position",new THREE.BufferAttribute(positions,3).setUsage(THREE.DynamicDrawUsage));
+  geom.setAttribute("uv",new THREE.BufferAttribute(uv,2));
+
+  // Draw zero-displacement curves INTO a texture, not into a floating line
+  // overlay. Texture follows the mesh, undergoes normal lighting, and can be
+  // hidden by foreground folds exactly as the membrane itself is hidden.
+  const TEX=1024;
+  const paint=document.createElement("canvas");
+  paint.width=paint.height=TEX;
+  const ctx=paint.getContext("2d");
+  if(!ctx) throw new Error("Canvas 2D painting unavailable");
+  const skinTexture=new THREE.CanvasTexture(paint);
+  skinTexture.colorSpace=THREE.SRGBColorSpace;
+  skinTexture.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());
+  const mat=new THREE.MeshStandardMaterial({
+    color:0xffffff,map:skinTexture,roughness:.70,metalness:0,
+    side:THREE.DoubleSide
+  });
+  const membrane=new THREE.Mesh(geom,mat);
+  membrane.frustumCulled=false;
+  scene.add(membrane);
+
+  function paintMembrane(){
+    ctx.fillStyle="#a6b6c2";
+    ctx.fillRect(0,0,TEX,TEX);
+    if(state.nodes){
+      const lambda=zeros[state.m][state.n];
+      const center=TEX/2, scale=TEX/2;
+      // Subtle dark under-stroke keeps the warm nodal ink legible in highlights.
+      function nodalStroke(draw){
+        ctx.beginPath();
+        draw();
+        ctx.strokeStyle="rgba(52, 67, 76, 0.35)";
+        ctx.lineWidth=5.3;
+        ctx.stroke();
+        ctx.strokeStyle="#e8bf85";
+        ctx.lineWidth=2.7;
+        ctx.stroke();
+      }
+      for(let k=0;k<state.n;k++){
+        const r=zeros[state.m][k]/lambda;
+        nodalStroke(()=>ctx.arc(center,center,scale*r,0,2*Math.PI));
+      }
+      for(let j=0;j<state.m;j++){
+        const theta=(j+.5)*Math.PI/state.m;
+        const dx=scale*Math.cos(theta),dy=scale*Math.sin(theta);
+        nodalStroke(()=>{ctx.moveTo(center-dx,center-dy);ctx.lineTo(center+dx,center+dy);});
+      }
+    }
+    skinTexture.needsUpdate=true;
+  }
+
+  function updateShape(){
+    const f=Math.cos(state.phase);
+    for(let q=0;q<V;q++) positions[q*3+1]=H*amplitudes[q]*f;
+    geom.attributes.position.needsUpdate=true;
+    geom.computeVertexNormals();
+  }
+  function rebuildMode(){
+    const m=state.m,n=state.n,lambda=zeros[m][n];
+    const profile=new Float64Array(NR+1);
+    let norm=0;
+    for(let ir=0;ir<=NR;ir++){
+      const v=bessel(m,lambda*ir/NR);
+      profile[ir]=v;
+      norm=Math.max(norm,Math.abs(v));
+    }
+    // Consistent displayed height for every eigenmode.
+    for(let ir=0;ir<=NR;ir++)for(let it=0;it<=NT;it++){
+      const q=ir*(NT+1)+it;
+      amplitudes[q]=profile[ir]/norm*Math.cos(m*angles[q]);
+    }
+    state.phase=0;
+    paintMembrane();
+    updateShape();
+    syncUI();
+    requestDraw();
+  }
+  function syncUI(){
+    for(const name of ["m","n"]){
+      root.querySelector(`[data-value="${name}"]`).textContent=state[name];
+      root.querySelector(`[data-step="${name}:-1"]`).disabled=state[name]===0;
+      root.querySelector(`[data-step="${name}:1"]`).disabled=state[name]===(name==="m"?MAX_M:MAX_N);
+    }
+    $("[data-action=play]").textContent=state.playing?"Ⅱ Pause":"▶ Play";
+    $("[data-action=play]").setAttribute("aria-pressed",String(state.playing));
+    $("[data-action=nodes]").setAttribute("aria-pressed",String(state.nodes));
+    const frequencyRatio=zeros[state.m][state.n]/zeros[0][0];
+    const period=1/(FUNDAMENTAL_HZ*frequencyRatio);
+    desc.textContent=`${state.m} nodal diameter${state.m===1?"":"s"} · ${state.n} interior nodal ring${state.n===1?"":"s"}\nDisplay period: ${period.toFixed(period<1?3:2)} s · Frequency: ${frequencyRatio.toFixed(2)}× fundamental`;
+  }
+  root.querySelectorAll("[data-step]").forEach(button=>button.addEventListener("click",()=>{
+    const [name,delta]=button.dataset.step.split(":");
+    state[name]=THREE.MathUtils.clamp(state[name]+Number(delta),0,name==="m"?MAX_M:MAX_N);
+    rebuildMode();
+  }));
+  $("[data-action=play]").addEventListener("click",()=>{
+    state.playing=!state.playing;
+    syncUI();
+    requestDraw();
+  });
+  $("[data-action=nodes]").addEventListener("click",()=>{
+    state.nodes=!state.nodes;
+    paintMembrane();
+    syncUI();
+    requestDraw();
+  });
+  function setTop(top){
+    radius=initialRadius;
+    azimuth=initialAzimuth;
+    polar=top ? 0.015 : initialPolar;
+    positionCamera();
+    $("[data-action=top]").setAttribute("aria-pressed",String(top));
+  }
+  $("[data-action=top]").addEventListener("click",()=>setTop($("[data-action=top]").getAttribute("aria-pressed")!=="true"));
+
+  let active=true,visible=true,needsDraw=true,raf=0,last=0;
+  function requestDraw(){needsDraw=true;}
+  function resize(){
+    const w=stage.clientWidth,h=stage.clientHeight;
+    if(w<=0||h<=0)return;
+    renderer.setSize(w,h,false);
+    camera.aspect=w/h;
+    camera.updateProjectionMatrix();
+    requestDraw();
+  }
+  const ro=new ResizeObserver(resize);
+  ro.observe(stage);
+  resize();
+  const io=new IntersectionObserver(entries=>{
+    visible=entries[0]?.isIntersecting??true;
+    last=0;requestDraw();
+  },{threshold:0.02});
+  io.observe(stage);
+  function frame(now){
+    if(!active)return;
+    raf=requestAnimationFrame(frame);
+    const dt=last?Math.min((now-last)/1000,.07):0;
+    last=now;
+    if(!visible||document.hidden)return;
+    if(state.playing){
+      // The animation is slow-motion, but eigenfrequency ratios are exact:
+      // omega_mn / omega_00 = j_(m,n+1) / j_(0,1).
+      const modeFrequency=FUNDAMENTAL_HZ*zeros[state.m][state.n]/zeros[0][0];
+      state.phase=(state.phase+dt*2*Math.PI*modeFrequency)%(2*Math.PI);
+      updateShape();
+      needsDraw=true;
+    }
+    if(needsDraw){renderer.render(scene,camera);needsDraw=false;}
+  }
+  rebuildMode();
+  raf=requestAnimationFrame(frame);
+  invalidation.then(()=>{
+    active=false;
+    cancelAnimationFrame(raf);
+    ro.disconnect();io.disconnect();events.abort();
+    geom.dispose();mat.dispose();skinTexture.dispose();
+    renderer.dispose();
+  });
+}
+
+    } catch (err) {
+      console.error('Drum visualization failed:', err);
+      const notice = document.createElement('div');
+      notice.className = 'load-status error';
+      notice.setAttribute('role', 'alert');
+      notice.textContent = 'Unable to start the drum visualization: ' + (err?.message || String(err));
+      host.replaceChildren(notice);
+    }
+  </script>
+</body>
+</html>
