@@ -15,8 +15,17 @@
       "publicationReady": false,
       "alias": "",
       "destination": "",
-      "notes": "Initial inventory; source and status require reconciliation. No standalone HTML recovered in this consolidation; retain record for subsequent source reconciliation.",
-      "implementations": [],
+      "notes": "Initial inventory; source and status require reconciliation. Standalone HTML identified in GitHub; validation and publication remain pending.",
+      "implementations": [
+        {
+          "kind": "github",
+          "filename": "joukowsky.html",
+          "htmlPath": "explorations/joukowsky-mapping.html",
+          "version": "",
+          "url": "https://github.com/equalsharepress/special-functions/blob/main/explorations/joukowsky-mapping.html",
+          "notes": "Standalone HTML recovered from GitHub; original filename retained for provenance. Canonical filename standardized; original URL retained as a compatibility redirect. Original HTML is present in the Equal Share Press GitHub repository. Runtime, Pages deployment, and publication validation are not established by this inventory."
+        }
+      ],
       "section": "",
       "designSystemVersion": "",
       "offline": "not-reviewed",
@@ -39,15 +48,15 @@
       "publicationReady": false,
       "alias": "",
       "destination": "",
-      "notes": "Initial inventory; source and status require reconciliation. HTML source recovered and packaged; validation and publication remain pending.",
+      "notes": "Initial inventory; source and status require reconciliation. HTML source verified in GitHub; validation and publication remain pending.",
       "implementations": [
         {
-          "kind": "local-html",
+          "kind": "github",
           "filename": "conformal_microscope_v5.html",
           "htmlPath": "explorations/conformal-microscope.html",
           "version": "5",
-          "url": "",
-          "notes": "Recovered original HTML, staged for upload to equalsharepress/special-functions; GitHub deployment not verified. Tabled; retained for future review."
+          "url": "https://github.com/equalsharepress/special-functions/blob/main/explorations/conformal-microscope.html",
+          "notes": "Original HTML is present in the Equal Share Press GitHub repository. Runtime, Pages deployment, and publication validation are not established by this inventory. Tabled; retained for future review."
         }
       ],
       "section": "",
@@ -72,15 +81,15 @@
       "publicationReady": false,
       "alias": "",
       "destination": "",
-      "notes": "Initial inventory; source and status require reconciliation. HTML source recovered and packaged; validation and publication remain pending.",
+      "notes": "Initial inventory; source and status require reconciliation. HTML source verified in GitHub; validation and publication remain pending.",
       "implementations": [
         {
-          "kind": "local-html",
+          "kind": "github",
           "filename": "harmonic_twins_v2.html",
           "htmlPath": "explorations/harmonic-twins.html",
           "version": "2",
-          "url": "",
-          "notes": "Recovered original HTML, staged for upload to equalsharepress/special-functions; GitHub deployment not verified."
+          "url": "https://github.com/equalsharepress/special-functions/blob/main/explorations/harmonic-twins.html",
+          "notes": "Original HTML is present in the Equal Share Press GitHub repository. Runtime, Pages deployment, and publication validation are not established by this inventory."
         }
       ],
       "section": "",
@@ -105,15 +114,15 @@
       "publicationReady": false,
       "alias": "",
       "destination": "",
-      "notes": "Initial inventory; source and status require reconciliation. HTML source recovered and packaged; validation and publication remain pending.",
+      "notes": "Initial inventory; source and status require reconciliation. HTML source verified in GitHub; validation and publication remain pending.",
       "implementations": [
         {
-          "kind": "local-html",
+          "kind": "github",
           "filename": "singularity_gallery_v6.html",
           "htmlPath": "explorations/singularities-gallery.html",
           "version": "6",
-          "url": "",
-          "notes": "Recovered original HTML, staged for upload to equalsharepress/special-functions; GitHub deployment not verified."
+          "url": "https://github.com/equalsharepress/special-functions/blob/main/explorations/singularities-gallery.html",
+          "notes": "Original HTML is present in the Equal Share Press GitHub repository. Runtime, Pages deployment, and publication validation are not established by this inventory."
         }
       ],
       "section": "",
@@ -138,15 +147,15 @@
       "publicationReady": false,
       "alias": "",
       "destination": "",
-      "notes": "Initial inventory; source and status require reconciliation. HTML source recovered and packaged; validation and publication remain pending.",
+      "notes": "Initial inventory; source and status require reconciliation. HTML source verified in GitHub; validation and publication remain pending.",
       "implementations": [
         {
-          "kind": "local-html",
+          "kind": "github",
           "filename": "integral_transform_exploration_v3.html",
           "htmlPath": "explorations/integral-transforms.html",
           "version": "3",
-          "url": "",
-          "notes": "Recovered original HTML, staged for upload to equalsharepress/special-functions; GitHub deployment not verified."
+          "url": "https://github.com/equalsharepress/special-functions/blob/main/explorations/integral-transforms.html",
+          "notes": "Original HTML is present in the Equal Share Press GitHub repository. Runtime, Pages deployment, and publication validation are not established by this inventory."
         }
       ],
       "section": "",
@@ -204,15 +213,15 @@
       "publicationReady": false,
       "alias": "",
       "destination": "",
-      "notes": "Recovered during HTML consolidation; chapter assignment provisional. HTML source recovered and packaged; validation and publication remain pending.",
+      "notes": "Recovered during HTML consolidation; chapter assignment provisional. HTML source verified in GitHub; validation and publication remain pending.",
       "implementations": [
         {
-          "kind": "local-html",
+          "kind": "github",
           "filename": "complex_multiplication_two_points_v2.html",
           "htmlPath": "explorations/complex-multiplication.html",
           "version": "2",
-          "url": "",
-          "notes": "Recovered original HTML, staged for upload to equalsharepress/special-functions; GitHub deployment not verified."
+          "url": "https://github.com/equalsharepress/special-functions/blob/main/explorations/complex-multiplication.html",
+          "notes": "Original HTML is present in the Equal Share Press GitHub repository. Runtime, Pages deployment, and publication validation are not established by this inventory."
         }
       ],
       "section": "",
@@ -237,15 +246,15 @@
       "publicationReady": false,
       "alias": "",
       "destination": "",
-      "notes": "Recovered during HTML consolidation; chapter assignment provisional. HTML source recovered and packaged; validation and publication remain pending.",
+      "notes": "Recovered during HTML consolidation; chapter assignment provisional. HTML source verified in GitHub; validation and publication remain pending.",
       "implementations": [
         {
-          "kind": "local-html",
+          "kind": "github",
           "filename": "conformal_grids_v2.html",
           "htmlPath": "explorations/conformal-grids.html",
           "version": "2",
-          "url": "",
-          "notes": "Recovered original HTML, staged for upload to equalsharepress/special-functions; GitHub deployment not verified."
+          "url": "https://github.com/equalsharepress/special-functions/blob/main/explorations/conformal-grids.html",
+          "notes": "Original HTML is present in the Equal Share Press GitHub repository. Runtime, Pages deployment, and publication validation are not established by this inventory."
         }
       ],
       "section": "",
@@ -270,15 +279,15 @@
       "publicationReady": false,
       "alias": "",
       "destination": "",
-      "notes": "Recovered during HTML consolidation; chapter assignment provisional. HTML source recovered and packaged; validation and publication remain pending.",
+      "notes": "Recovered during HTML consolidation; chapter assignment provisional. HTML source verified in GitHub; validation and publication remain pending.",
       "implementations": [
         {
-          "kind": "local-html",
+          "kind": "github",
           "filename": "riemann_sphere_prototype.html",
           "htmlPath": "explorations/riemann-sphere.html",
           "version": "",
-          "url": "",
-          "notes": "Recovered original HTML, staged for upload to equalsharepress/special-functions; GitHub deployment not verified. Standalone stereographic projection; later Observable-only iterations not migrated. Dependencies: External CDN dependency (internet required)."
+          "url": "https://github.com/equalsharepress/special-functions/blob/main/explorations/riemann-sphere.html",
+          "notes": "Original HTML is present in the Equal Share Press GitHub repository. Runtime, Pages deployment, and publication validation are not established by this inventory. Standalone stereographic projection; later Observable-only iterations not migrated. Dependencies: External CDN dependency (internet required)."
         }
       ],
       "section": "",
@@ -303,15 +312,15 @@
       "publicationReady": false,
       "alias": "",
       "destination": "",
-      "notes": "Recovered during HTML consolidation; chapter assignment provisional. HTML source recovered and packaged; validation and publication remain pending.",
+      "notes": "Recovered during HTML consolidation; chapter assignment provisional. HTML source verified in GitHub; validation and publication remain pending.",
       "implementations": [
         {
-          "kind": "local-html",
+          "kind": "github",
           "filename": "riemann_surfaces_v1_6_1_standalone.html",
           "htmlPath": "explorations/riemann-surfaces.html",
           "version": "1.6.1",
-          "url": "",
-          "notes": "Recovered original HTML, staged for upload to equalsharepress/special-functions; GitHub deployment not verified. Dependencies: External CDN dependency (internet required)."
+          "url": "https://github.com/equalsharepress/special-functions/blob/main/explorations/riemann-surfaces.html",
+          "notes": "Original HTML is present in the Equal Share Press GitHub repository. Runtime, Pages deployment, and publication validation are not established by this inventory. Dependencies: External CDN dependency (internet required)."
         }
       ],
       "section": "",
@@ -336,15 +345,15 @@
       "publicationReady": false,
       "alias": "",
       "destination": "",
-      "notes": "Initial inventory; source and status require reconciliation. HTML source recovered and packaged; validation and publication remain pending.",
+      "notes": "Initial inventory; source and status require reconciliation. HTML source verified in GitHub; validation and publication remain pending.",
       "implementations": [
         {
-          "kind": "local-html",
+          "kind": "github",
           "filename": "gamma_landscape_v30.html",
           "htmlPath": "explorations/gamma-landscape.html",
           "version": "3.0",
-          "url": "",
-          "notes": "Recovered original HTML, staged for upload to equalsharepress/special-functions; GitHub deployment not verified. Filename uses v30; internal title identifies version 3.0. Dependencies: External CDN dependency (internet required)."
+          "url": "https://github.com/equalsharepress/special-functions/blob/main/explorations/gamma-landscape.html",
+          "notes": "Original HTML is present in the Equal Share Press GitHub repository. Runtime, Pages deployment, and publication validation are not established by this inventory. Filename uses v30; internal title identifies version 3.0. Dependencies: External CDN dependency (internet required)."
         }
       ],
       "section": "",
@@ -369,15 +378,15 @@
       "publicationReady": false,
       "alias": "",
       "destination": "",
-      "notes": "Initial inventory; source and status require reconciliation. HTML source recovered and packaged; validation and publication remain pending.",
+      "notes": "Initial inventory; source and status require reconciliation. HTML source verified in GitHub; validation and publication remain pending.",
       "implementations": [
         {
-          "kind": "local-html",
+          "kind": "github",
           "filename": "polygamma_gallery_v2.html",
           "htmlPath": "explorations/polygamma-gallery.html",
           "version": "2",
-          "url": "",
-          "notes": "Recovered original HTML, staged for upload to equalsharepress/special-functions; GitHub deployment not verified."
+          "url": "https://github.com/equalsharepress/special-functions/blob/main/explorations/polygamma-gallery.html",
+          "notes": "Original HTML is present in the Equal Share Press GitHub repository. Runtime, Pages deployment, and publication validation are not established by this inventory."
         }
       ],
       "section": "",
@@ -402,15 +411,15 @@
       "publicationReady": false,
       "alias": "",
       "destination": "",
-      "notes": "Initial inventory; source and status require reconciliation. HTML source recovered and packaged; validation and publication remain pending.",
+      "notes": "Initial inventory; source and status require reconciliation. HTML source verified in GitHub; validation and publication remain pending.",
       "implementations": [
         {
-          "kind": "local-html",
+          "kind": "github",
           "filename": "hurwitz_unified_v3.html",
           "htmlPath": "explorations/hurwitz-zeta-function-explorer.html",
           "version": "3",
-          "url": "",
-          "notes": "Recovered original HTML, staged for upload to equalsharepress/special-functions; GitHub deployment not verified. Unified s-plane and argument-plane exploration supersedes separate gallery and s-plane prototypes."
+          "url": "https://github.com/equalsharepress/special-functions/blob/main/explorations/hurwitz-zeta-function-explorer.html",
+          "notes": "Original HTML is present in the Equal Share Press GitHub repository. Runtime, Pages deployment, and publication validation are not established by this inventory. Unified s-plane and argument-plane exploration supersedes separate gallery and s-plane prototypes."
         }
       ],
       "section": "",
@@ -435,15 +444,15 @@
       "publicationReady": false,
       "alias": "",
       "destination": "",
-      "notes": "Recovered during HTML consolidation; chapter assignment provisional. HTML source recovered and packaged; validation and publication remain pending.",
+      "notes": "Recovered during HTML consolidation; chapter assignment provisional. HTML source verified in GitHub; validation and publication remain pending.",
       "implementations": [
         {
-          "kind": "local-html",
+          "kind": "github",
           "filename": "euler_mascheroni_exploration_minimal_v5.html",
           "htmlPath": "explorations/euler-mascheroni-constant.html",
           "version": "5",
-          "url": "",
-          "notes": "Recovered original HTML, staged for upload to equalsharepress/special-functions; GitHub deployment not verified. Dependencies: External CDN dependency (internet required)."
+          "url": "https://github.com/equalsharepress/special-functions/blob/main/explorations/euler-mascheroni-constant.html",
+          "notes": "Original HTML is present in the Equal Share Press GitHub repository. Runtime, Pages deployment, and publication validation are not established by this inventory. Dependencies: External CDN dependency (internet required)."
         }
       ],
       "section": "",
@@ -468,15 +477,15 @@
       "publicationReady": false,
       "alias": "",
       "destination": "",
-      "notes": "Recovered during HTML consolidation; chapter assignment provisional. HTML source recovered and packaged; validation and publication remain pending.",
+      "notes": "Recovered during HTML consolidation; chapter assignment provisional. HTML source verified in GitHub; validation and publication remain pending.",
       "implementations": [
         {
-          "kind": "local-html",
+          "kind": "github",
           "filename": "fractional_derivatives_v3.html",
           "htmlPath": "explorations/fractional-derivatives.html",
           "version": "3",
-          "url": "",
-          "notes": "Recovered original HTML, staged for upload to equalsharepress/special-functions; GitHub deployment not verified."
+          "url": "https://github.com/equalsharepress/special-functions/blob/main/explorations/fractional-derivatives.html",
+          "notes": "Original HTML is present in the Equal Share Press GitHub repository. Runtime, Pages deployment, and publication validation are not established by this inventory."
         }
       ],
       "section": "",
@@ -501,15 +510,15 @@
       "publicationReady": false,
       "alias": "",
       "destination": "",
-      "notes": "Initial inventory; source and status require reconciliation. HTML source recovered and packaged; validation and publication remain pending.",
+      "notes": "Initial inventory; source and status require reconciliation. HTML source verified in GitHub; validation and publication remain pending.",
       "implementations": [
         {
-          "kind": "local-html",
+          "kind": "github",
           "filename": "zeta_zero_contours_phone_v3_1.html",
           "htmlPath": "explorations/zeros-and-contours.html",
           "version": "3.1",
-          "url": "",
-          "notes": "Recovered original HTML, staged for upload to equalsharepress/special-functions; GitHub deployment not verified."
+          "url": "https://github.com/equalsharepress/special-functions/blob/main/explorations/zeros-and-contours.html",
+          "notes": "Original HTML is present in the Equal Share Press GitHub repository. Runtime, Pages deployment, and publication validation are not established by this inventory."
         }
       ],
       "section": "",
@@ -534,15 +543,15 @@
       "publicationReady": false,
       "alias": "",
       "destination": "",
-      "notes": "Initial inventory; source and status require reconciliation. HTML source recovered and packaged; validation and publication remain pending.",
+      "notes": "Initial inventory; source and status require reconciliation. HTML source verified in GitHub; validation and publication remain pending.",
       "implementations": [
         {
-          "kind": "local-html",
+          "kind": "github",
           "filename": "zeta_two_orbits_v3.html",
           "htmlPath": "explorations/sum-vs-product.html",
           "version": "3",
-          "url": "",
-          "notes": "Recovered original HTML, staged for upload to equalsharepress/special-functions; GitHub deployment not verified."
+          "url": "https://github.com/equalsharepress/special-functions/blob/main/explorations/sum-vs-product.html",
+          "notes": "Original HTML is present in the Equal Share Press GitHub repository. Runtime, Pages deployment, and publication validation are not established by this inventory."
         }
       ],
       "section": "",
@@ -567,15 +576,15 @@
       "publicationReady": false,
       "alias": "",
       "destination": "",
-      "notes": "Initial inventory; source and status require reconciliation. HTML source recovered and packaged; validation and publication remain pending.",
+      "notes": "Initial inventory; source and status require reconciliation. HTML source verified in GitHub; validation and publication remain pending.",
       "implementations": [
         {
-          "kind": "local-html",
+          "kind": "github",
           "filename": "zeta_critical_line_mapping_v2_1.html",
           "htmlPath": "explorations/mapping-vertical-lines.html",
           "version": "2.1",
-          "url": "",
-          "notes": "Recovered original HTML, staged for upload to equalsharepress/special-functions; GitHub deployment not verified."
+          "url": "https://github.com/equalsharepress/special-functions/blob/main/explorations/mapping-vertical-lines.html",
+          "notes": "Original HTML is present in the Equal Share Press GitHub repository. Runtime, Pages deployment, and publication validation are not established by this inventory."
         }
       ],
       "section": "",
@@ -600,15 +609,15 @@
       "publicationReady": false,
       "alias": "",
       "destination": "",
-      "notes": "Initial inventory; source and status require reconciliation. HTML source recovered and packaged; validation and publication remain pending.",
+      "notes": "Initial inventory; source and status require reconciliation. HTML source verified in GitHub; validation and publication remain pending.",
       "implementations": [
         {
-          "kind": "local-html",
+          "kind": "github",
           "filename": "zeta_analytic_landscape_v1_5_1.html",
           "htmlPath": "explorations/zeta-analytic-landscape.html",
           "version": "1.5.1",
-          "url": "",
-          "notes": "Recovered original HTML, staged for upload to equalsharepress/special-functions; GitHub deployment not verified. Dependencies: External CDN dependency (internet required)."
+          "url": "https://github.com/equalsharepress/special-functions/blob/main/explorations/zeta-analytic-landscape.html",
+          "notes": "Original HTML is present in the Equal Share Press GitHub repository. Runtime, Pages deployment, and publication validation are not established by this inventory. Dependencies: External CDN dependency (internet required)."
         }
       ],
       "section": "",
@@ -633,15 +642,15 @@
       "publicationReady": false,
       "alias": "",
       "destination": "",
-      "notes": "Initial inventory; source and status require reconciliation. HTML source recovered and packaged; validation and publication remain pending.",
+      "notes": "Initial inventory; source and status require reconciliation. HTML source verified in GitHub; validation and publication remain pending.",
       "implementations": [
         {
-          "kind": "local-html",
+          "kind": "github",
           "filename": "chebyshev_zeta_zeros_prototype_v6.html",
           "htmlPath": "explorations/riemann-explicit-formula.html",
           "version": "6",
-          "url": "",
-          "notes": "Recovered original HTML, staged for upload to equalsharepress/special-functions; GitHub deployment not verified. Latest recovered filename says v6; document title still says Prototype 5. Original source preserved."
+          "url": "https://github.com/equalsharepress/special-functions/blob/main/explorations/riemann-explicit-formula.html",
+          "notes": "Original HTML is present in the Equal Share Press GitHub repository. Runtime, Pages deployment, and publication validation are not established by this inventory. Latest recovered filename says v6; document title still says Prototype 5. Original source preserved."
         }
       ],
       "section": "",
@@ -666,15 +675,15 @@
       "publicationReady": false,
       "alias": "",
       "destination": "",
-      "notes": "Recovered during HTML consolidation; chapter assignment provisional. HTML source recovered and packaged; validation and publication remain pending.",
+      "notes": "Recovered during HTML consolidation; chapter assignment provisional. HTML source verified in GitHub; validation and publication remain pending.",
       "implementations": [
         {
-          "kind": "local-html",
+          "kind": "github",
           "filename": "zeta_series_walk.html",
           "htmlPath": "explorations/zeta-series-walk.html",
           "version": "",
-          "url": "",
-          "notes": "Recovered original HTML, staged for upload to equalsharepress/special-functions; GitHub deployment not verified. Single-series visualization retained as a separate exploration from the later sum-versus-product comparison."
+          "url": "https://github.com/equalsharepress/special-functions/blob/main/explorations/zeta-series-walk.html",
+          "notes": "Original HTML is present in the Equal Share Press GitHub repository. Runtime, Pages deployment, and publication validation are not established by this inventory. Single-series visualization retained as a separate exploration from the later sum-versus-product comparison."
         }
       ],
       "section": "",
@@ -699,15 +708,15 @@
       "publicationReady": false,
       "alias": "",
       "destination": "",
-      "notes": "Initial inventory; source and status require reconciliation. HTML source recovered and packaged; validation and publication remain pending.",
+      "notes": "Initial inventory; source and status require reconciliation. HTML source verified in GitHub; validation and publication remain pending.",
       "implementations": [
         {
-          "kind": "local-html",
+          "kind": "github",
           "filename": "sturm_liouville_function_decomposition_v6.html",
           "htmlPath": "explorations/function-as-vector.html",
           "version": "6",
-          "url": "",
-          "notes": "Recovered original HTML, staged for upload to equalsharepress/special-functions; GitHub deployment not verified."
+          "url": "https://github.com/equalsharepress/special-functions/blob/main/explorations/function-as-vector.html",
+          "notes": "Original HTML is present in the Equal Share Press GitHub repository. Runtime, Pages deployment, and publication validation are not established by this inventory."
         }
       ],
       "section": "",
@@ -732,15 +741,15 @@
       "publicationReady": false,
       "alias": "",
       "destination": "",
-      "notes": "Initial inventory; source and status require reconciliation. HTML source recovered and packaged; validation and publication remain pending.",
+      "notes": "Initial inventory; source and status require reconciliation. HTML source verified in GitHub; validation and publication remain pending.",
       "implementations": [
         {
-          "kind": "local-html",
+          "kind": "github",
           "filename": "sturm_orthogonality_unified_v3.html",
           "htmlPath": "explorations/orthogonality-explorer.html",
           "version": "3",
-          "url": "",
-          "notes": "Recovered original HTML, staged for upload to equalsharepress/special-functions; GitHub deployment not verified. Unified inner-product, family and Legendre stages. Internal title still says v2."
+          "url": "https://github.com/equalsharepress/special-functions/blob/main/explorations/orthogonality-explorer.html",
+          "notes": "Original HTML is present in the Equal Share Press GitHub repository. Runtime, Pages deployment, and publication validation are not established by this inventory. Unified inner-product, family and Legendre stages. Internal title still says v2."
         }
       ],
       "section": "",
@@ -768,12 +777,12 @@
       "notes": "Initial inventory; source and status require reconciliation. Implemented as part of the unified Orthogonality Explorer, not a separate HTML file.",
       "implementations": [
         {
-          "kind": "local-html",
+          "kind": "github",
           "filename": "sturm_orthogonality_unified_v3.html",
           "htmlPath": "explorations/orthogonality-explorer.html",
           "version": "3",
-          "url": "",
-          "notes": "Recovered original HTML, staged for upload to equalsharepress/special-functions; GitHub deployment not verified. Unified inner-product, family and Legendre stages. Internal title still says v2. Shared file with orthogonality-explorer; Gram–Schmidt is the Legendre/polynomial stage."
+          "url": "https://github.com/equalsharepress/special-functions/blob/main/explorations/orthogonality-explorer.html",
+          "notes": "Original HTML is present in the Equal Share Press GitHub repository. Runtime, Pages deployment, and publication validation are not established by this inventory. Unified inner-product, family and Legendre stages. Internal title still says v2. Shared file with orthogonality-explorer; Gram–Schmidt is the Legendre/polynomial stage."
         }
       ],
       "section": "",
@@ -798,15 +807,15 @@
       "publicationReady": false,
       "alias": "",
       "destination": "",
-      "notes": "Initial inventory; source and status require reconciliation. HTML source recovered and packaged; validation and publication remain pending.",
+      "notes": "Initial inventory; source and status require reconciliation. HTML source verified in GitHub; validation and publication remain pending.",
       "implementations": [
         {
-          "kind": "local-html",
+          "kind": "github",
           "filename": "sturm_spectral_fingerprint_v3.html",
           "htmlPath": "explorations/spectral-fingerprint.html",
           "version": "3",
-          "url": "",
-          "notes": "Recovered original HTML, staged for upload to equalsharepress/special-functions; GitHub deployment not verified."
+          "url": "https://github.com/equalsharepress/special-functions/blob/main/explorations/spectral-fingerprint.html",
+          "notes": "Original HTML is present in the Equal Share Press GitHub repository. Runtime, Pages deployment, and publication validation are not established by this inventory."
         }
       ],
       "section": "",
@@ -831,15 +840,15 @@
       "publicationReady": false,
       "alias": "",
       "destination": "",
-      "notes": "Initial inventory; source and status require reconciliation. HTML source recovered and packaged; validation and publication remain pending.",
+      "notes": "Initial inventory; source and status require reconciliation. HTML source verified in GitHub; validation and publication remain pending.",
       "implementations": [
         {
-          "kind": "local-html",
+          "kind": "github",
           "filename": "harmonics_standalone_full.html",
           "htmlPath": "explorations/musical-harmonics-and-frequency-ratios.html",
           "version": "",
-          "url": "",
-          "notes": "Recovered original HTML, staged for upload to equalsharepress/special-functions; GitHub deployment not verified. Requires musical_symbols.svg beside the HTML; use HTTP(S) hosting. Dependencies: musical_symbols.svg (included)."
+          "url": "https://github.com/equalsharepress/special-functions/blob/main/explorations/musical-harmonics-and-frequency-ratios.html",
+          "notes": "Original HTML is present in the Equal Share Press GitHub repository. Runtime, Pages deployment, and publication validation are not established by this inventory. Requires musical_symbols.svg beside the HTML; use HTTP(S) hosting. Dependencies: musical_symbols.svg (included)."
         }
       ],
       "section": "",
@@ -864,8 +873,17 @@
       "publicationReady": false,
       "alias": "",
       "destination": "",
-      "notes": "Initial inventory; source and status require reconciliation. No standalone HTML recovered in this consolidation; retain record for subsequent source reconciliation.",
-      "implementations": [],
+      "notes": "Initial inventory; source and status require reconciliation. Standalone HTML identified in GitHub; validation and publication remain pending.",
+      "implementations": [
+        {
+          "kind": "github",
+          "filename": "plucked_string.html",
+          "htmlPath": "explorations/plucked-string.html",
+          "version": "",
+          "url": "https://github.com/equalsharepress/special-functions/blob/main/explorations/plucked-string.html",
+          "notes": "Standalone HTML recovered from GitHub; original filename retained for provenance. Canonical filename standardized; original URL retained as a compatibility redirect. Original HTML is present in the Equal Share Press GitHub repository. Runtime, Pages deployment, and publication validation are not established by this inventory."
+        }
+      ],
       "section": "",
       "designSystemVersion": "",
       "offline": "not-reviewed",
@@ -888,8 +906,17 @@
       "publicationReady": false,
       "alias": "",
       "destination": "",
-      "notes": "Initial inventory; source and status require reconciliation. No standalone HTML recovered in this consolidation; retain record for subsequent source reconciliation.",
-      "implementations": [],
+      "notes": "Initial inventory; source and status require reconciliation. Standalone HTML identified in GitHub; validation and publication remain pending.",
+      "implementations": [
+        {
+          "kind": "github",
+          "filename": "bessel_drum.html",
+          "htmlPath": "explorations/bessel-drum.html",
+          "version": "",
+          "url": "https://github.com/equalsharepress/special-functions/blob/main/explorations/bessel-drum.html",
+          "notes": "Standalone HTML recovered from GitHub; original filename retained for provenance. Canonical filename standardized; original URL retained as a compatibility redirect. Original HTML is present in the Equal Share Press GitHub repository. Runtime, Pages deployment, and publication validation are not established by this inventory."
+        }
+      ],
       "section": "",
       "designSystemVersion": "",
       "offline": "not-reviewed",
@@ -912,15 +939,15 @@
       "publicationReady": false,
       "alias": "",
       "destination": "",
-      "notes": "Initial inventory; source and status require reconciliation. HTML source recovered and packaged; validation and publication remain pending.",
+      "notes": "Initial inventory; source and status require reconciliation. HTML source verified in GitHub; validation and publication remain pending.",
       "implementations": [
         {
-          "kind": "local-html",
+          "kind": "github",
           "filename": "chladni_preview_faster_wider.html",
           "htmlPath": "explorations/chladni-plate.html",
           "version": "faster-wider",
-          "url": "",
-          "notes": "Recovered original HTML, staged for upload to equalsharepress/special-functions; GitHub deployment not verified. Precomputed mode data embedded in HTML; companion numerical source bundle not needed to run the page."
+          "url": "https://github.com/equalsharepress/special-functions/blob/main/explorations/chladni-plate.html",
+          "notes": "Original HTML is present in the Equal Share Press GitHub repository. Runtime, Pages deployment, and publication validation are not established by this inventory. Precomputed mode data embedded in HTML; companion numerical source bundle not needed to run the page."
         }
       ],
       "section": "",
@@ -945,15 +972,15 @@
       "publicationReady": false,
       "alias": "",
       "destination": "",
-      "notes": "Initial inventory; source and status require reconciliation. HTML source recovered and packaged; validation and publication remain pending.",
+      "notes": "Initial inventory; source and status require reconciliation. HTML source verified in GitHub; validation and publication remain pending.",
       "implementations": [
         {
-          "kind": "local-html",
+          "kind": "github",
           "filename": "spherical_harmonics_v2_standalone.html",
           "htmlPath": "explorations/spherical-harmonics-explorer.html",
           "version": "2",
-          "url": "",
-          "notes": "Recovered original HTML, staged for upload to equalsharepress/special-functions; GitHub deployment not verified. Dependencies: External CDN dependency (internet required)."
+          "url": "https://github.com/equalsharepress/special-functions/blob/main/explorations/spherical-harmonics-explorer.html",
+          "notes": "Original HTML is present in the Equal Share Press GitHub repository. Runtime, Pages deployment, and publication validation are not established by this inventory. Dependencies: External CDN dependency (internet required)."
         }
       ],
       "section": "",
@@ -1122,15 +1149,81 @@
       "publicationReady": false,
       "alias": "",
       "destination": "",
-      "notes": "Initial inventory; source and status require reconciliation. HTML source recovered and packaged; validation and publication remain pending.",
+      "notes": "Initial inventory; source and status require reconciliation. HTML source verified in GitHub; validation and publication remain pending.",
       "implementations": [
         {
-          "kind": "local-html",
+          "kind": "github",
           "filename": "special_function_lives_prototype.html",
           "htmlPath": "explorations/lives-in-mathematics.html",
           "version": "",
-          "url": "",
-          "notes": "Recovered original HTML, staged for upload to equalsharepress/special-functions; GitHub deployment not verified. Historical companion, not a mathematical visualization; portraits link to remote resources. Dependencies: Remote portrait images."
+          "url": "https://github.com/equalsharepress/special-functions/blob/main/explorations/lives-in-mathematics.html",
+          "notes": "Original HTML is present in the Equal Share Press GitHub repository. Runtime, Pages deployment, and publication validation are not established by this inventory. Historical companion, not a mathematical visualization; portraits link to remote resources. Dependencies: Remote portrait images."
+        }
+      ],
+      "section": "",
+      "designSystemVersion": "",
+      "offline": "not-reviewed",
+      "releaseVersion": "",
+      "releasePath": "",
+      "publicationUrl": "",
+      "backlog": ""
+    },
+    {
+      "id": "gecko",
+      "title": "Gecko — Complex Mappings",
+      "chapter": "Complex analysis",
+      "objective": "Drag a gecko in the complex plane and explore its deformation under complex mappings, including multivalued maps.",
+      "stage": "prototype",
+      "disposition": "active",
+      "design": "not-reviewed",
+      "mobile": "not-reviewed",
+      "mathematics": "not-reviewed",
+      "desktop": "not-reviewed",
+      "publicationReady": false,
+      "alias": "",
+      "destination": "",
+      "notes": "Added during GitHub reconciliation. Chapter assignment is provisional; validation and publication remain pending.",
+      "implementations": [
+        {
+          "kind": "github",
+          "filename": "gecko.html",
+          "htmlPath": "explorations/gecko.html",
+          "version": "",
+          "url": "https://github.com/equalsharepress/special-functions/blob/main/explorations/gecko.html",
+          "notes": "Original HTML is present in the Equal Share Press GitHub repository. Runtime, Pages deployment, and publication validation are not established by this inventory."
+        }
+      ],
+      "section": "",
+      "designSystemVersion": "",
+      "offline": "not-reviewed",
+      "releaseVersion": "",
+      "releasePath": "",
+      "publicationUrl": "",
+      "backlog": ""
+    },
+    {
+      "id": "harmonic-blocks",
+      "title": "Harmonic Blocks",
+      "chapter": "Harmonic series",
+      "objective": "Stack blocks to explore equilibrium, maximum overhang, and the harmonic series.",
+      "stage": "prototype",
+      "disposition": "active",
+      "design": "not-reviewed",
+      "mobile": "not-reviewed",
+      "mathematics": "not-reviewed",
+      "desktop": "not-reviewed",
+      "publicationReady": false,
+      "alias": "",
+      "destination": "",
+      "notes": "Added during GitHub reconciliation. Chapter assignment is provisional; validation and publication remain pending.",
+      "implementations": [
+        {
+          "kind": "github",
+          "filename": "harmonic-blocks.html",
+          "htmlPath": "explorations/harmonic-blocks.html",
+          "version": "",
+          "url": "https://github.com/equalsharepress/special-functions/blob/main/explorations/harmonic-blocks.html",
+          "notes": "Original HTML is present in the Equal Share Press GitHub repository. Runtime, Pages deployment, and publication validation are not established by this inventory."
         }
       ],
       "section": "",
