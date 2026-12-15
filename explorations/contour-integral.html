@@ -1,0 +1,2876 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light"><title>Contour Integral</title>
+<style>
+:root{color-scheme:light;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#20252b;background:#fff;font-synthesis:none}
+*{box-sizing:border-box}body{margin:0}main{max-width:620px;margin:auto;padding:10px 12px 14px;padding-top:max(10px,env(safe-area-inset-top));padding-bottom:max(14px,env(safe-area-inset-bottom));padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}h1{font-size:18px;font-weight:620;letter-spacing:-.025em;margin:0 2px 9px;line-height:1.25}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #46789f;outline-offset:2px}button{font:inherit;cursor:pointer;color:inherit;background:#f5f6f7;border:1px solid #d4d9dd;border-radius:8px}noscript{font-size:14px}
+</style></head><body><main><h1>Contour Integral</h1><div id="mount"></div><noscript>JavaScript is required for this exploration.</noscript></main>
+<script>
+'use strict';
+const _9 = (Event,view) => {
+// ============================================================================
+// CELL 1 — Integrated controls + path editor + mounts for downstream displays
+// ============================================================================
+
+const pathEditorInput = (() => {
+  const NS = "http://www.w3.org/2000/svg";
+
+  // --------------------------------------------------------------------------
+  // Geometry
+  // --------------------------------------------------------------------------
+
+  const xmin = -3, xmax = 3;
+  const ymin = -3, ymax = 3;
+
+  const W = 600;
+  const H = 600;
+
+  // Rendering density for the visible spline.
+  const samplesPerSegment = 24;
+
+  // Numerical quadrature intervals.
+  const integrationSegments = 528;
+
+  let points = [
+    [-2.2, -1.1],
+    [-1.1,  1.3],
+    [ 0.8,  1.1],
+    [ 2.1, -0.9]
+  ];
+
+  let closed = false;
+
+  // --------------------------------------------------------------------------
+  // Root and responsive styling
+  // --------------------------------------------------------------------------
+
+  const root = document.createElement("div");
+  root.className = "ci-explorer";
+  root.style.maxWidth = "620px";
+  root.style.margin = "0 auto";
+  root.style.userSelect = "none";
+
+  const style = document.createElement("style");
+  style.textContent = `
+    .ci-explorer {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    .ci-controls {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+      align-items: end;
+      gap: 8px;
+      margin: 0 0 8px;
+    }
+
+    .ci-field {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .ci-field-label {
+      font-size: 12px;
+      line-height: 1.15;
+      opacity: 0.68;
+      padding-left: 2px;
+    }
+
+    .ci-select {
+      width: 100%;
+      min-width: 0;
+      height: 40px;
+      box-sizing: border-box;
+      padding: 0 9px;
+      border: 1px solid rgba(127, 127, 127, 0.36);
+      border-radius: 8px;
+      background: Canvas;
+      color: CanvasText;
+      font: inherit;
+      font-size: 16px;
+    }
+
+    .ci-closed {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 40px;
+      box-sizing: border-box;
+      padding: 0 10px;
+      border: 1px solid rgba(127, 127, 127, 0.36);
+      border-radius: 8px;
+      white-space: nowrap;
+      cursor: pointer;
+      font-size: 15px;
+    }
+
+    .ci-closed input {
+      width: 18px;
+      height: 18px;
+      margin: 0;
+    }
+
+    .ci-help {
+      margin: -1px 2px 7px;
+      font-size: 12px;
+      line-height: 1.25;
+      opacity: 0.58;
+    }
+
+    .ci-plane {
+      display: block;
+      width: 100%;
+      height: auto;
+      border: 1px solid rgba(127, 127, 127, 0.24);
+      border-radius: 10px;
+      box-sizing: border-box;
+      overflow: hidden;
+      touch-action: none;
+    }
+
+    .ci-readout {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 42px;
+      box-sizing: border-box;
+      padding: 7px 4px 5px;
+      font-size: 1.03rem;
+      text-align: center;
+    }
+
+    .ci-accumulated-mount {
+      margin-top: 2px;
+      padding-top: 7px;
+      border-top: 1px solid rgba(127, 127, 127, 0.20);
+    }
+
+    @media (max-width: 370px) {
+      .ci-controls {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      }
+
+      .ci-closed {
+        grid-column: 1 / -1;
+        justify-self: start;
+      }
+    }
+  `;
+
+  root.append(style);
+
+  // --------------------------------------------------------------------------
+  // Integrated controls
+  // --------------------------------------------------------------------------
+
+  const controls = document.createElement("div");
+  controls.className = "ci-controls";
+
+  function makeSelectField(labelText, options, initialValue, ariaLabel) {
+    const field = document.createElement("label");
+    field.className = "ci-field";
+
+    const label = document.createElement("span");
+    label.className = "ci-field-label";
+    label.textContent = labelText;
+
+    const select = document.createElement("select");
+    select.className = "ci-select";
+    select.setAttribute("aria-label", ariaLabel);
+
+    for (const [value, text] of options) {
+      const option = document.createElement("option");
+      option.value = value;
+      option.textContent = text;
+      select.append(option);
+    }
+
+    select.value = initialValue;
+    field.append(label, select);
+
+    return {field, select};
+  }
+
+  const functionControl = makeSelectField(
+    "Function",
+    [
+      ["one", "1"],
+      ["z", "z"],
+      ["inv", "1/z"],
+      ["inv2", "1/z²"],
+      ["twoPoles", "1/(z² − 1)"]
+    ],
+    "z",
+    "Complex function"
+  );
+
+  const backgroundControl = makeSelectField(
+    "Background",
+    [
+      ["none", "None"],
+      ["contours", "Contours"],
+      ["domain", "Domain color"],
+      ["both", "Both"]
+    ],
+    "domain",
+    "Background visualization"
+  );
+
+  const closedLabel = document.createElement("label");
+  closedLabel.className = "ci-closed";
+
+  const closedInput = document.createElement("input");
+  closedInput.type = "checkbox";
+  closedInput.setAttribute("aria-label", "Closed path");
+
+  const closedText = document.createElement("span");
+  closedText.textContent = "Closed";
+
+  closedLabel.append(closedInput, closedText);
+
+  controls.append(
+    functionControl.field,
+    backgroundControl.field,
+    closedLabel
+  );
+
+  const help = document.createElement("div");
+  help.className = "ci-help";
+  const helpText = document.createElement("span");
+  helpText.textContent = "Tap to add/delete • drag to move";
+  const reset = document.createElement("button");
+  reset.type = "button";
+  reset.className = "ci-reset";
+  reset.textContent = "Reset path";
+  reset.addEventListener("click", () => {
+    points = [[-2.2,-1.1],[-1.1,1.3],[0.8,1.1],[2.1,-0.9]];
+    closed = false;
+    closedInput.checked = false;
+    render();
+  });
+  help.append(helpText, reset);
+
+  // --------------------------------------------------------------------------
+  // Main SVG
+  // --------------------------------------------------------------------------
+
+  const svg = document.createElementNS(NS, "svg");
+  svg.classList.add("ci-plane");
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  svg.setAttribute("role", "img");
+  svg.setAttribute("aria-label", "Interactive contour in the complex z-plane");
+
+  // --------------------------------------------------------------------------
+  // Integral readout + accumulated-integral mount
+  // --------------------------------------------------------------------------
+
+  const integralReadout = document.createElement("div");
+  integralReadout.className = "ci-readout";
+  integralReadout.dataset.role = "integral-readout";
+
+  const headToTailMount = document.createElement("div");
+  headToTailMount.className = "ci-accumulated-mount";
+  headToTailMount.dataset.role = "head-to-tail";
+
+  root.append(
+    controls,
+    help,
+    svg,
+    integralReadout,
+    headToTailMount
+  );
+
+  // --------------------------------------------------------------------------
+  // Coordinate transforms
+  // --------------------------------------------------------------------------
+
+  function sx(x) {
+    return (x - xmin) / (xmax - xmin) * W;
+  }
+
+  function sy(y) {
+    return H - (y - ymin) / (ymax - ymin) * H;
+  }
+
+  function xinv(x) {
+    return xmin + x / W * (xmax - xmin);
+  }
+
+  function yinv(y) {
+    return ymin + (H - y) / H * (ymax - ymin);
+  }
+
+  function pointer(event) {
+    const r = svg.getBoundingClientRect();
+
+    return [
+      (event.clientX - r.left) / r.width * W,
+      (event.clientY - r.top) / r.height * H
+    ];
+  }
+
+  function clamp(v, a, b) {
+    return Math.max(a, Math.min(b, v));
+  }
+
+  // --------------------------------------------------------------------------
+  // SVG helper
+  // --------------------------------------------------------------------------
+
+  function element(name, attrs = {}) {
+    const e = document.createElementNS(NS, name);
+
+    for (const [key, value] of Object.entries(attrs)) {
+      e.setAttribute(key, value);
+    }
+
+    return e;
+  }
+
+  // --------------------------------------------------------------------------
+  // Background layers and axes
+  // --------------------------------------------------------------------------
+
+  const background = element("rect", {
+    x: 0,
+    y: 0,
+    width: W,
+    height: H,
+    fill: "transparent"
+  });
+
+  svg.append(background);
+
+  const functionColorLayer = element("g", {
+    "pointer-events": "none"
+  });
+  functionColorLayer.dataset.role = "function-color-background";
+  svg.append(functionColorLayer);
+
+  const functionBackgroundLayer = element("g", {
+    "pointer-events": "none"
+  });
+  functionBackgroundLayer.dataset.role = "function-background";
+  svg.append(functionBackgroundLayer);
+
+  const axes = element("g", {
+    stroke: "currentColor",
+    "stroke-opacity": 0.25,
+    "stroke-width": 1
+  });
+
+  axes.append(
+    element("line", {
+      x1: 0,
+      y1: sy(0),
+      x2: W,
+      y2: sy(0)
+    }),
+    element("line", {
+      x1: sx(0),
+      y1: 0,
+      x2: sx(0),
+      y2: H
+    })
+  );
+
+  svg.append(axes);
+
+  const labels = element("g", {
+    fill: "currentColor",
+    "fill-opacity": 0.55,
+    "font-size": 22,
+    "font-family": "sans-serif"
+  });
+
+  const xlabel = element("text", {
+    x: W - 8,
+    y: sy(0) - 10,
+    "text-anchor": "end"
+  });
+  xlabel.textContent = "Re z";
+
+  const ylabel = element("text", {
+    x: sx(0) + 10,
+    y: 20
+  });
+  ylabel.textContent = "Im z";
+
+  labels.append(xlabel, ylabel);
+  svg.append(labels);
+
+  // --------------------------------------------------------------------------
+  // Dynamic geometry layers
+  // --------------------------------------------------------------------------
+
+  const pathLayer = element("g");
+
+  const directionLayer = element("g", {
+    "pointer-events": "none"
+  });
+
+  const nodeLayer = element("g");
+
+  svg.append(
+    pathLayer,
+    directionLayer,
+    nodeLayer
+  );
+
+  const path = element("path", {
+    fill: "none",
+    stroke: "currentColor",
+    "stroke-width": 2.5,
+    "stroke-linejoin": "round",
+    "stroke-linecap": "round",
+    "pointer-events": "none"
+  });
+
+  pathLayer.append(path);
+
+  // --------------------------------------------------------------------------
+  // Centripetal Catmull-Rom spline
+  // --------------------------------------------------------------------------
+
+  function distance(a, b) {
+    return Math.hypot(
+      b[0] - a[0],
+      b[1] - a[1]
+    );
+  }
+
+  function blend(a, b, ta, tb, t) {
+    const d = tb - ta;
+
+    if (Math.abs(d) < 1e-12) {
+      return [a[0], a[1]];
+    }
+
+    const u = (t - ta) / d;
+
+    return [
+      a[0] + u * (b[0] - a[0]),
+      a[1] + u * (b[1] - a[1])
+    ];
+  }
+
+  function catmullRomPoint(p0, p1, p2, p3, u) {
+    const alpha = 0.5;
+
+    const dt = (a, b) =>
+      Math.max(
+        1e-6,
+        distance(a, b) ** alpha
+      );
+
+    const t0 = 0;
+    const t1 = t0 + dt(p0, p1);
+    const t2 = t1 + dt(p1, p2);
+    const t3 = t2 + dt(p2, p3);
+
+    const t = t1 + u * (t2 - t1);
+
+    const a1 = blend(p0, p1, t0, t1, t);
+    const a2 = blend(p1, p2, t1, t2, t);
+    const a3 = blend(p2, p3, t2, t3, t);
+
+    const b1 = blend(a1, a2, t0, t2, t);
+    const b2 = blend(a2, a3, t1, t3, t);
+
+    return blend(b1, b2, t1, t2, t);
+  }
+
+  function reflected(a, b) {
+    return [
+      2 * a[0] - b[0],
+      2 * a[1] - b[1]
+    ];
+  }
+
+  function sampledSpline(nPerSegment = samplesPerSegment) {
+    const n = points.length;
+
+    if (n === 0) {
+      return [];
+    }
+
+    if (n === 1) {
+      return [{
+        point: points[0],
+        segment: 0
+      }];
+    }
+
+    if (n === 2) {
+      const result = [];
+      const count = closed ? 2 : 1;
+      for (let i=0; i<count; i++) {
+        const a=points[i], b=points[(i+1)%2];
+        for (let j=0; j<nPerSegment; j++) {
+          const u=j/nPerSegment;
+          result.push({point:[a[0]+u*(b[0]-a[0]),a[1]+u*(b[1]-a[1])],segment:i});
+        }
+      }
+      result.push({point:points[closed ? 0 : 1],segment:count-1});
+      return result;
+    }
+
+    const result = [];
+    const segmentCount = closed ? n : n - 1;
+
+    for (let i = 0; i < segmentCount; ++i) {
+      const i1 = i;
+      const i2 = (i + 1) % n;
+
+      const p1 = points[i1];
+      const p2 = points[i2];
+
+      const p0 = closed
+        ? points[(i - 1 + n) % n]
+        : i === 0
+          ? reflected(p1, p2)
+          : points[i - 1];
+
+      const p3 = closed
+        ? points[(i + 2) % n]
+        : i + 2 >= n
+          ? reflected(p2, p1)
+          : points[i + 2];
+
+      for (let j = 0; j < nPerSegment; ++j) {
+        const u = j / nPerSegment;
+
+        result.push({
+          point: catmullRomPoint(
+            p0,
+            p1,
+            p2,
+            p3,
+            u
+          ),
+          segment: i
+        });
+      }
+    }
+
+    if (closed) {
+      result.push({
+        point: result[0].point,
+        segment: n - 1
+      });
+    } else {
+      result.push({
+        point: points[n - 1],
+        segment: n - 2
+      });
+    }
+
+    return result;
+  }
+
+  // --------------------------------------------------------------------------
+  // Arc-length resampling for numerical integration
+  // --------------------------------------------------------------------------
+
+  function resampleByArcLength(samples, nSegments) {
+    if (samples.length === 0) {
+      return [];
+    }
+
+    if (samples.length === 1) {
+      return [[...samples[0].point]];
+    }
+
+    const pts = samples.map(d => d.point);
+    const s = [0];
+
+    for (let i = 1; i < pts.length; ++i) {
+      s.push(
+        s[i - 1] +
+        Math.hypot(
+          pts[i][0] - pts[i - 1][0],
+          pts[i][1] - pts[i - 1][1]
+        )
+      );
+    }
+
+    const total = s[s.length - 1];
+
+    if (total < 1e-12) {
+      return [[...pts[0]]];
+    }
+
+    const result = [];
+    let i = 0;
+
+    for (let k = 0; k <= nSegments; ++k) {
+      const target = total * k / nSegments;
+
+      while (
+        i < s.length - 2 &&
+        s[i + 1] < target
+      ) {
+        ++i;
+      }
+
+      const ds = s[i + 1] - s[i];
+
+      const u =
+        ds < 1e-12
+          ? 0
+          : (target - s[i]) / ds;
+
+      result.push([
+        pts[i][0] + u * (pts[i + 1][0] - pts[i][0]),
+        pts[i][1] + u * (pts[i + 1][1] - pts[i][1])
+      ]);
+    }
+
+    return result;
+  }
+
+  // --------------------------------------------------------------------------
+  // Convert the sampled spline to an SVG path
+  // --------------------------------------------------------------------------
+
+  function pathData(samples) {
+    if (samples.length === 0) {
+      return "";
+    }
+
+    const first = samples[0].point;
+    let d = `M${sx(first[0])},${sy(first[1])}`;
+
+    for (let i = 1; i < samples.length; ++i) {
+      const p = samples[i].point;
+      d += `L${sx(p[0])},${sy(p[1])}`;
+    }
+
+    return d;
+  }
+
+  // --------------------------------------------------------------------------
+  // Nearest-point logic for inserting nodes on the spline
+  // --------------------------------------------------------------------------
+
+  function nearestPointOnSegment(p, a, b) {
+    const vx = b[0] - a[0];
+    const vy = b[1] - a[1];
+
+    const wx = p[0] - a[0];
+    const wy = p[1] - a[1];
+
+    const vv = vx * vx + vy * vy;
+
+    let t =
+      vv === 0
+        ? 0
+        : (wx * vx + wy * vy) / vv;
+
+    t = clamp(t, 0, 1);
+
+    const q = [
+      a[0] + t * vx,
+      a[1] + t * vy
+    ];
+
+    return {
+      point: q,
+      distance: Math.hypot(
+        p[0] - q[0],
+        p[1] - q[1]
+      )
+    };
+  }
+
+  function nearestPointOnSpline(p) {
+    const samples = sampledSpline();
+
+    if (samples.length < 2) {
+      return null;
+    }
+
+    let best = null;
+
+    for (let i = 0; i < samples.length - 1; ++i) {
+      const a = samples[i].point;
+      const b = samples[i + 1].point;
+
+      const result = nearestPointOnSegment(
+        p,
+        [sx(a[0]), sy(a[1])],
+        [sx(b[0]), sy(b[1])]
+      );
+
+      if (
+        !best ||
+        result.distance < best.distance
+      ) {
+        best = {
+          point: result.point,
+          distance: result.distance,
+          segment: samples[i].segment
+        };
+      }
+    }
+
+    return best;
+  }
+
+  // --------------------------------------------------------------------------
+  // Observable value
+  //
+  // The two selectors now live inside this one view. Downstream cells can use
+  // selectedFunction / selectedBackground through the alias cell below.
+  // --------------------------------------------------------------------------
+
+  function emit() {
+    const denseSpline = sampledSpline(80);
+
+    const samples = resampleByArcLength(
+      denseSpline,
+      integrationSegments
+    );
+
+    root.value = {
+      points: points.map(([x, y]) => [x, y]),
+      samples,
+      denseSamples: denseSpline.map(d => d.point),
+      closed,
+      selectedFunction: functionControl.select.value,
+      selectedBackground: backgroundControl.select.value
+    };
+
+    root.dispatchEvent(
+      new Event("input", {bubbles: true})
+    );
+  }
+
+  // --------------------------------------------------------------------------
+  // Render path, direction cue, and control nodes
+  // --------------------------------------------------------------------------
+
+  function render() {
+    const samples = sampledSpline();
+
+    path.setAttribute(
+      "d",
+      pathData(samples)
+    );
+
+    // Direction arrow.
+    directionLayer.replaceChildren();
+
+    if (samples.length >= 3) {
+      const i = Math.max(
+        1,
+        Math.min(
+          samples.length - 2,
+          Math.floor((samples.length - 1) * 0.50)
+        )
+      );
+
+      const a = samples[i - 1].point;
+      const q = samples[i].point;
+      const b = samples[i + 1].point;
+
+      const ax = sx(a[0]);
+      const ay = sy(a[1]);
+      const qx = sx(q[0]);
+      const qy = sy(q[1]);
+      const bx = sx(b[0]);
+      const by = sy(b[1]);
+
+      const dx = bx - ax;
+      const dy = by - ay;
+      const length = Math.hypot(dx, dy);
+
+      if (length > 1e-9) {
+        const ux = dx / length;
+        const uy = dy / length;
+
+        const nx = -uy;
+        const ny = ux;
+
+        const tip = [
+          qx + 9 * ux,
+          qy + 9 * uy
+        ];
+
+        const base1 = [
+          qx - 6 * ux + 5 * nx,
+          qy - 6 * uy + 5 * ny
+        ];
+
+        const base2 = [
+          qx - 6 * ux - 5 * nx,
+          qy - 6 * uy - 5 * ny
+        ];
+
+        const arrow = element("polygon", {
+          points:
+            `${tip[0]},${tip[1]} ` +
+            `${base1[0]},${base1[1]} ` +
+            `${base2[0]},${base2[1]}`,
+          fill: "currentColor"
+        });
+
+        directionLayer.append(arrow);
+      }
+    }
+
+    // Control nodes.
+    nodeLayer.replaceChildren();
+
+    points.forEach(([x, y], i) => {
+      // Large invisible touch target.
+      const hit = element("circle", {
+        cx: sx(x),
+        cy: sy(y),
+        r: 20,
+        fill: "transparent"
+      });
+
+      hit.dataset.nodeIndex = i;
+
+      // Starting node: ring + center dot.
+      if (i === 0) {
+        const startRing = element("circle", {
+          cx: sx(x),
+          cy: sy(y),
+          r: 8,
+          fill: "none",
+          stroke: "currentColor",
+          "stroke-width": 2.5,
+          "pointer-events": "none"
+        });
+
+        const startDot = element("circle", {
+          cx: sx(x),
+          cy: sy(y),
+          r: 2.5,
+          fill: "currentColor",
+          "pointer-events": "none"
+        });
+
+        nodeLayer.append(
+          hit,
+          startRing,
+          startDot
+        );
+      } else {
+        const isEnd =
+          !closed &&
+          i === points.length - 1;
+
+        const dot = element("circle", {
+          cx: sx(x),
+          cy: sy(y),
+          r: isEnd ? 7 : 6,
+          fill: "currentColor",
+          "pointer-events": "none"
+        });
+
+        nodeLayer.append(
+          hit,
+          dot
+        );
+      }
+    });
+
+    emit();
+  }
+
+  // --------------------------------------------------------------------------
+  // Integrated control events
+  // --------------------------------------------------------------------------
+
+  functionControl.select.addEventListener(
+    "input",
+    event => {
+      event.stopPropagation();
+      emit();
+    }
+  );
+
+  backgroundControl.select.addEventListener(
+    "input",
+    event => {
+      event.stopPropagation();
+      emit();
+    }
+  );
+
+  closedInput.addEventListener(
+    "input",
+    event => {
+      event.stopPropagation();
+      closed = closedInput.checked;
+      render();
+    }
+  );
+
+  // --------------------------------------------------------------------------
+  // Pointer interaction
+  // --------------------------------------------------------------------------
+
+  let gesture = null;
+
+  svg.addEventListener(
+    "pointerdown",
+    event => {
+      if (gesture || (event.pointerType === "mouse" && event.button !== 0)) return;
+      const p = pointer(event);
+      const rect = svg.getBoundingClientRect();
+      const hitRadius = 15 * W / rect.width;
+      let nodeIndex = null, best = hitRadius;
+      points.forEach(([x,y],i) => {
+        const d = Math.hypot(p[0]-sx(x),p[1]-sy(y));
+        if (d <= best) { best=d; nodeIndex=i; }
+      });
+
+      gesture = {
+        pointerId: event.pointerId,
+        nodeIndex,
+        startClient: [
+          event.clientX,
+          event.clientY
+        ],
+        moved: false
+      };
+
+      svg.setPointerCapture(event.pointerId);
+      event.preventDefault();
+    }
+  );
+
+  svg.addEventListener(
+    "pointermove",
+    event => {
+      if (
+        !gesture ||
+        event.pointerId !== gesture.pointerId
+      ) {
+        return;
+      }
+
+      const dx =
+        event.clientX - gesture.startClient[0];
+
+      const dy =
+        event.clientY - gesture.startClient[1];
+
+      if (Math.hypot(dx, dy) > 6) {
+        gesture.moved = true;
+      }
+
+      if (
+        gesture.nodeIndex !== null &&
+        gesture.moved
+      ) {
+        const p = pointer(event);
+
+        const px = clamp(p[0], 0, W);
+        const py = clamp(p[1], 0, H);
+
+        points[gesture.nodeIndex] = [
+          xinv(px),
+          yinv(py)
+        ];
+
+        render();
+      }
+
+      event.preventDefault();
+    }
+  );
+
+  svg.addEventListener(
+    "pointerup",
+    event => {
+      if (
+        !gesture ||
+        event.pointerId !== gesture.pointerId
+      ) {
+        return;
+      }
+
+      const p = pointer(event);
+
+      if (gesture.nodeIndex !== null) {
+        // Tap node -> delete. Drag node -> position already updated.
+        if (!gesture.moved) {
+          points.splice(
+            gesture.nodeIndex,
+            1
+          );
+
+          render();
+        }
+      } else if (!gesture.moved) {
+        const nearest = nearestPointOnSpline(p);
+        const rect = svg.getBoundingClientRect();
+
+        // 20 physical screen pixels.
+        const insertionRadius =
+          20 * W / rect.width;
+
+        if (
+          nearest &&
+          nearest.distance <= insertionRadius
+        ) {
+          // Tap close to curve: insert node on existing spline.
+          const [px, py] = nearest.point;
+
+          points.splice(
+            nearest.segment + 1,
+            0,
+            [
+              xinv(px),
+              yinv(py)
+            ]
+          );
+        } else if (
+          closed &&
+          nearest &&
+          points.length >= 2
+        ) {
+          // Closed curve has no end: distant tap modifies nearest loop segment.
+          points.splice(
+            nearest.segment + 1,
+            0,
+            [
+              xinv(clamp(p[0], 0, W)),
+              yinv(clamp(p[1], 0, H))
+            ]
+          );
+        } else {
+          // Open curve: distant tap appends.
+          points.push([
+            xinv(clamp(p[0], 0, W)),
+            yinv(clamp(p[1], 0, H))
+          ]);
+        }
+
+        render();
+      }
+
+      svg.releasePointerCapture(event.pointerId);
+      gesture = null;
+      event.preventDefault();
+    }
+  );
+
+  svg.addEventListener(
+    "pointercancel",
+    () => {
+      gesture = null;
+    }
+  );
+  svg.addEventListener("lostpointercapture", () => { gesture = null; });
+
+  // --------------------------------------------------------------------------
+  // Initial state
+  // --------------------------------------------------------------------------
+
+  render();
+
+  return root;
+})();
+
+const pathEditor =
+  view(pathEditorInput);
+return {pathEditorInput,pathEditor};
+};
+
+const _29 = (pathEditor) => {
+// ============================================================================
+// CELL 2 — Compatibility aliases for existing downstream cells
+// ============================================================================
+
+const selectedFunction =
+  pathEditor.selectedFunction;
+
+const selectedBackground =
+  pathEditor.selectedBackground;
+return {selectedFunction,selectedBackground};
+};
+
+const _24 = (selectedFunction,pathEditor) => {
+const integralResult = (() => {
+  // Complex numbers are [real, imaginary].
+
+  function add(a, b) {
+    return [
+      a[0] + b[0],
+      a[1] + b[1]
+    ];
+  }
+
+  function subtract(a, b) {
+    return [
+      a[0] - b[0],
+      a[1] - b[1]
+    ];
+  }
+
+  function scale(c, a) {
+    return [
+      c * a[0],
+      c * a[1]
+    ];
+  }
+
+  function multiply(a, b) {
+    return [
+      a[0] * b[0] -
+        a[1] * b[1],
+
+      a[0] * b[1] +
+        a[1] * b[0]
+    ];
+  }
+
+  function reciprocal(z) {
+    const r2 =
+      z[0] * z[0] +
+      z[1] * z[1];
+
+    return [
+      z[0] / r2,
+      -z[1] / r2
+    ];
+  }
+
+  // ----------------------------------------------------------
+  // Selected complex function
+  // ----------------------------------------------------------
+
+  function f(z) {
+    switch (selectedFunction) {
+      case "one":
+        return [1, 0];
+
+      case "z":
+        return [
+          z[0],
+          z[1]
+        ];
+
+      case "inv":
+        return reciprocal(z);
+
+      case "inv2": {
+        const r =
+          reciprocal(z);
+
+        return multiply(r, r);
+      }
+
+      case "twoPoles": {
+        const z2 =
+          multiply(z, z);
+
+        const denominator = [
+          z2[0] - 1,
+          z2[1]
+        ];
+
+        return reciprocal(
+          denominator
+        );
+      }
+
+      default:
+        return [1, 0];
+    }
+  }
+
+  const samples =
+    pathEditor.samples;
+
+  // ----------------------------------------------------------
+  // Poles of the selected function
+  // ----------------------------------------------------------
+
+  const poles =
+    selectedFunction === "inv" ||
+    selectedFunction === "inv2"
+      ? [[0, 0]]
+      : selectedFunction === "twoPoles"
+        ? [
+            [-1, 0],
+            [1, 0]
+          ]
+        : [];
+
+  // ----------------------------------------------------------
+  // Distance from a line segment to an arbitrary point
+  // ----------------------------------------------------------
+
+  function distanceSegmentToPoint(
+    a,
+    b,
+    p
+  ) {
+    const ax =
+      a[0] - p[0];
+
+    const ay =
+      a[1] - p[1];
+
+    const vx =
+      b[0] - a[0];
+
+    const vy =
+      b[1] - a[1];
+
+    const vv =
+      vx * vx + vy * vy;
+
+    if (vv < 1e-20) {
+      return Math.hypot(
+        ax,
+        ay
+      );
+    }
+
+    let t =
+      -(
+        ax * vx +
+        ay * vy
+      ) / vv;
+
+    t =
+      Math.max(
+        0,
+        Math.min(1, t)
+      );
+
+    return Math.hypot(
+      ax + t * vx,
+      ay + t * vy
+    );
+  }
+
+  // ----------------------------------------------------------
+  // Detect whether the sampled path crosses a pole
+  // ----------------------------------------------------------
+
+  let minPoleDistance = Infinity;
+  for (const pole of poles) {
+    for (const sequence of [pathEditor.denseSamples || samples, samples]) {
+      if (sequence.length === 1) {
+        minPoleDistance = Math.min(minPoleDistance, Math.hypot(sequence[0][0]-pole[0],sequence[0][1]-pole[1]));
+      }
+      for (let k=0;k<sequence.length-1;k++) {
+        minPoleDistance = Math.min(minPoleDistance,distanceSegmentToPoint(sequence[k],sequence[k+1],pole));
+      }
+    }
+  }
+  const crossesPole = minPoleDistance < 1e-6;
+  let maxStep = 0;
+  for (let k=1;k<samples.length;k++) maxStep = Math.max(maxStep,Math.hypot(samples[k][0]-samples[k-1][0],samples[k][1]-samples[k-1][1]));
+  const nearPole = minPoleDistance < 4*maxStep;
+
+  if (crossesPole) {
+    return {
+      valid: false,
+      crossesPole: true,
+      contributions: [],
+      cumulative: [],
+      integral: null,
+      exact: null,
+      error: null
+    };
+  }
+
+  // ----------------------------------------------------------
+  // Composite trapezoidal contour integral
+  //
+  // ΔI_k =
+  //
+  //   1/2 [f(z_k) + f(z_{k+1})]
+  //       [z_{k+1} - z_k]
+  // ----------------------------------------------------------
+
+  const contributions = [];
+
+  const cumulative = [
+    [0, 0]
+  ];
+
+  let integral = [0, 0];
+
+  for (
+    let k = 0;
+    k < samples.length - 1;
+    ++k
+  ) {
+    const z0 =
+      samples[k];
+
+    const z1 =
+      samples[k + 1];
+
+    const f0 =
+      f(z0);
+
+    const f1 =
+      f(z1);
+
+    const averageF =
+      scale(
+        0.5,
+        add(f0, f1)
+      );
+
+    const dz =
+      subtract(
+        z1,
+        z0
+      );
+
+    const contribution =
+      multiply(
+        averageF,
+        dz
+      );
+
+    contributions.push(
+      contribution
+    );
+
+    integral =
+      add(
+        integral,
+        contribution
+      );
+
+    cumulative.push([
+      ...integral
+    ]);
+  }
+
+  // ----------------------------------------------------------
+  // Exact result where a global elementary antiderivative
+  // is convenient for validation.
+  //
+  // f(z) = 1       -> F(z) = z
+  // f(z) = z       -> F(z) = z²/2
+  // f(z) = 1/z²    -> F(z) = -1/z
+  //
+  // We deliberately do not assign an "exact" endpoint-only
+  // formula to 1/z or 1/(z² - 1), because their contour
+  // integrals depend on how the path winds around the poles.
+  // ----------------------------------------------------------
+
+  let exact = null;
+
+  if (samples.length >= 2) {
+    const zStart =
+      samples[0];
+
+    const zEnd =
+      samples[
+        samples.length - 1
+      ];
+
+    if (
+      selectedFunction === "one"
+    ) {
+      exact =
+        subtract(
+          zEnd,
+          zStart
+        );
+
+    } else if (
+      selectedFunction === "z"
+    ) {
+      exact =
+        scale(
+          0.5,
+          subtract(
+            multiply(
+              zEnd,
+              zEnd
+            ),
+            multiply(
+              zStart,
+              zStart
+            )
+          )
+        );
+
+    } else if (
+      selectedFunction === "inv2"
+    ) {
+      exact =
+        subtract(
+          reciprocal(zStart),
+          reciprocal(zEnd)
+        );
+    }
+  }
+
+  const error =
+    exact === null
+      ? null
+      : subtract(
+          integral,
+          exact
+        );
+
+  return {
+    valid: true,
+    crossesPole: false,
+    nearPole,
+    contributions,
+    cumulative,
+    integral,
+    exact,
+    error
+  };
+})();
+return {integralResult};
+};
+
+const _25 = (pathEditorInput,selectedBackground,selectedFunction) => {
+const updateFunctionBackground = (() => {
+  const NS =
+    "http://www.w3.org/2000/svg";
+
+  const layer =
+    pathEditorInput.querySelector(
+      '[data-role="function-background"]'
+    );
+
+  if (!layer) {
+    return null;
+  }
+
+  layer.replaceChildren();
+
+  // Respect the background selector.
+  if (
+    selectedBackground !== "contours" &&
+    selectedBackground !== "both"
+  ) {
+    return null;
+  }
+
+  if (selectedFunction === "one") {
+    return null;
+  }
+
+
+  // ----------------------------------------------------------
+  // Plot geometry
+  // ----------------------------------------------------------
+
+  const xmin = -3, xmax = 3;
+  const ymin = -3, ymax = 3;
+
+  const W = 600;
+  const H = 600;
+
+  // Background grid resolution.
+  // This is independent of contour-integration sampling.
+  const nx = 121;
+  const ny = 121;
+
+  function sx(x) {
+    return (
+      (x - xmin) /
+      (xmax - xmin) *
+      W
+    );
+  }
+
+  function sy(y) {
+    return (
+      H -
+      (y - ymin) /
+      (ymax - ymin) *
+      H
+    );
+  }
+
+  function element(
+    name,
+    attrs = {}
+  ) {
+    const e =
+      document.createElementNS(
+        NS,
+        name
+      );
+
+    for (
+      const [key, value]
+      of Object.entries(attrs)
+    ) {
+      e.setAttribute(
+        key,
+        value
+      );
+    }
+
+    return e;
+  }
+
+  // ----------------------------------------------------------
+  // Selected complex function
+  // ----------------------------------------------------------
+
+  function complexValue(x, y) {
+    // f(z) = z
+    if (
+      selectedFunction === "z"
+    ) {
+      return {
+        re: x,
+        im: y
+      };
+    }
+
+    // --------------------------------------------------------
+    // f(z) = 1/z and 1/z²
+    // --------------------------------------------------------
+
+    if (
+      selectedFunction === "inv" ||
+      selectedFunction === "inv2"
+    ) {
+      const r2 =
+        x * x + y * y;
+
+      // Pole at z = 0.
+      if (r2 < 1e-12) {
+        return {
+          re: NaN,
+          im: NaN
+        };
+      }
+
+      if (
+        selectedFunction === "inv"
+      ) {
+        return {
+          re: x / r2,
+          im: -y / r2
+        };
+      }
+
+      // 1/z²
+      return {
+        re:
+          (x * x - y * y) /
+          (r2 * r2),
+
+        im:
+          (-2 * x * y) /
+          (r2 * r2)
+      };
+    }
+
+    // --------------------------------------------------------
+    // f(z) = 1/(z² - 1)
+    //
+    // z² - 1 =
+    //   (x² - y² - 1) + 2xy i
+    // --------------------------------------------------------
+
+    if (
+      selectedFunction === "twoPoles"
+    ) {
+      const a =
+        x * x -
+        y * y -
+        1;
+
+      const b =
+        2 * x * y;
+
+      const d =
+        a * a +
+        b * b;
+
+      // Poles at z = -1 and z = +1.
+      if (d < 1e-12) {
+        return {
+          re: NaN,
+          im: NaN
+        };
+      }
+
+      return {
+        re: a / d,
+        im: -b / d
+      };
+    }
+
+    // f(z) = 1
+    return {
+      re: 1,
+      im: 0
+    };
+  }
+
+  // ----------------------------------------------------------
+  // Sample function on a regular grid
+  // ----------------------------------------------------------
+
+  const xs =
+    Array.from(
+      {length: nx},
+      (_, i) =>
+        xmin +
+        (xmax - xmin) *
+        i / (nx - 1)
+    );
+
+  const ys =
+    Array.from(
+      {length: ny},
+      (_, j) =>
+        ymin +
+        (ymax - ymin) *
+        j / (ny - 1)
+    );
+
+  const re = [];
+  const im = [];
+
+  for (
+    let j = 0;
+    j < ny;
+    ++j
+  ) {
+    const reRow = [];
+    const imRow = [];
+
+    for (
+      let i = 0;
+      i < nx;
+      ++i
+    ) {
+      const value =
+        complexValue(
+          xs[i],
+          ys[j]
+        );
+
+      reRow.push(
+        value.re
+      );
+
+      imRow.push(
+        value.im
+      );
+    }
+
+    re.push(reRow);
+    im.push(imRow);
+  }
+
+  // ----------------------------------------------------------
+  // Sparse contour levels
+  // ----------------------------------------------------------
+
+  let levels;
+
+if (selectedFunction === "z") {
+  levels = [
+    -2,
+    -1,
+     0,
+     1,
+     2
+  ];
+
+} else if (selectedFunction === "inv") {
+  levels = [
+    -2,
+    -1,
+    -0.5,
+    -0.25,
+    -0.125,
+     0,
+     0.125,
+     0.25,
+     0.5,
+     1,
+     2
+  ];
+
+} else {
+  // 1/z² and 1/(z² - 1)
+  levels = [
+    -2,
+    -1,
+    -0.5,
+    -0.25,
+    -0.125,
+    -0.0625,
+     0,
+     0.0625,
+     0.125,
+     0.25,
+     0.5,
+     1,
+     2
+  ];
+}
+
+  // ----------------------------------------------------------
+  // Linear interpolation along one grid-cell edge
+  // ----------------------------------------------------------
+
+  function interpolatePoint(
+    x0,
+    y0,
+    v0,
+    x1,
+    y1,
+    v1,
+    level
+  ) {
+    const dv =
+      v1 - v0;
+
+    const t =
+      Math.abs(dv) < 1e-14
+        ? 0.5
+        : (level - v0) / dv;
+
+    return [
+      x0 + t * (x1 - x0),
+      y0 + t * (y1 - y0)
+    ];
+  }
+
+  // ----------------------------------------------------------
+  // Marching-squares contour
+  // ----------------------------------------------------------
+
+  function contourPath(
+    field,
+    level
+  ) {
+    let d = "";
+
+    for (
+      let j = 0;
+      j < ny - 1;
+      ++j
+    ) {
+      const y0 =
+        ys[j];
+
+      const y1 =
+        ys[j + 1];
+
+      for (
+        let i = 0;
+        i < nx - 1;
+        ++i
+      ) {
+        const x0 =
+          xs[i];
+
+        const x1 =
+          xs[i + 1];
+
+        const vBL =
+          field[j][i];
+
+        const vBR =
+          field[j][i + 1];
+
+        const vTR =
+          field[j + 1][i + 1];
+
+        const vTL =
+          field[j + 1][i];
+
+        // Skip cells touching an actual singular grid point.
+        if (
+          !Number.isFinite(vBL) ||
+          !Number.isFinite(vBR) ||
+          !Number.isFinite(vTR) ||
+          !Number.isFinite(vTL)
+        ) {
+          continue;
+        }
+
+        const high = [
+          vBL > level,
+          vBR > level,
+          vTR > level,
+          vTL > level
+        ];
+
+        const edges = [];
+
+        // Bottom edge.
+        if (
+          high[0] !== high[1]
+        ) {
+          edges.push({
+            edge: 0,
+
+            point:
+              interpolatePoint(
+                x0,
+                y0,
+                vBL,
+                x1,
+                y0,
+                vBR,
+                level
+              )
+          });
+        }
+
+        // Right edge.
+        if (
+          high[1] !== high[2]
+        ) {
+          edges.push({
+            edge: 1,
+
+            point:
+              interpolatePoint(
+                x1,
+                y0,
+                vBR,
+                x1,
+                y1,
+                vTR,
+                level
+              )
+          });
+        }
+
+        // Top edge.
+        if (
+          high[2] !== high[3]
+        ) {
+          edges.push({
+            edge: 2,
+
+            point:
+              interpolatePoint(
+                x1,
+                y1,
+                vTR,
+                x0,
+                y1,
+                vTL,
+                level
+              )
+          });
+        }
+
+        // Left edge.
+        if (
+          high[3] !== high[0]
+        ) {
+          edges.push({
+            edge: 3,
+
+            point:
+              interpolatePoint(
+                x0,
+                y1,
+                vTL,
+                x0,
+                y0,
+                vBL,
+                level
+              )
+          });
+        }
+
+        function addSegment(
+          a,
+          b
+        ) {
+          d +=
+            `M${sx(a[0])},${sy(a[1])}` +
+            `L${sx(b[0])},${sy(b[1])}`;
+        }
+
+        if (
+          edges.length === 2
+        ) {
+          addSegment(
+            edges[0].point,
+            edges[1].point
+          );
+
+        } else if (
+          edges.length === 4
+        ) {
+          // Saddle cell.
+          // Resolve the marching-squares ambiguity
+          // using the average center value.
+
+          const byEdge =
+            new Map(
+              edges.map(
+                e => [
+                  e.edge,
+                  e.point
+                ]
+              )
+            );
+
+          const center =
+            0.25 *
+            (
+              vBL +
+              vBR +
+              vTR +
+              vTL
+            );
+
+          const index =
+            (high[0] ? 1 : 0) |
+            (high[1] ? 2 : 0) |
+            (high[2] ? 4 : 0) |
+            (high[3] ? 8 : 0);
+
+          if (index === 5) {
+            if (
+              center > level
+            ) {
+              addSegment(
+                byEdge.get(3),
+                byEdge.get(2)
+              );
+
+              addSegment(
+                byEdge.get(0),
+                byEdge.get(1)
+              );
+
+            } else {
+              addSegment(
+                byEdge.get(3),
+                byEdge.get(0)
+              );
+
+              addSegment(
+                byEdge.get(1),
+                byEdge.get(2)
+              );
+            }
+
+          } else {
+            // The other ambiguous saddle case: index 10.
+
+            if (
+              center > level
+            ) {
+              addSegment(
+                byEdge.get(3),
+                byEdge.get(0)
+              );
+
+              addSegment(
+                byEdge.get(1),
+                byEdge.get(2)
+              );
+
+            } else {
+              addSegment(
+                byEdge.get(0),
+                byEdge.get(1)
+              );
+
+              addSegment(
+                byEdge.get(2),
+                byEdge.get(3)
+              );
+            }
+          }
+        }
+      }
+    }
+
+    return d;
+  }
+
+  // ----------------------------------------------------------
+  // Draw one contour family
+  // ----------------------------------------------------------
+
+// ----------------------------------------------------------
+// Contour prominence
+//
+// In "both" mode the domain coloring already provides
+// substantial structure, so make the contour overlay quieter.
+// ----------------------------------------------------------
+
+const ordinaryContourOpacity =
+  selectedBackground === "both"
+    ? 0.10
+    : 0.15;
+
+const zeroContourOpacity =
+  selectedBackground === "both"
+    ? 0.15
+    : 0.30;
+
+
+  function addContourFamily(
+    field,
+    dashed
+  ) {
+    for (
+      const level of levels
+    ) {
+      const d =
+        contourPath(
+          field,
+          level
+        );
+
+      if (!d) {
+        continue;
+      }
+
+      const zero =
+        Math.abs(level) <
+        1e-12;
+
+      const contour =
+        element(
+          "path",
+          {
+            d,
+            fill: "none",
+            stroke: "currentColor",
+
+            "stroke-width":
+              zero
+                ? 1.25
+                : 1,
+
+            "stroke-opacity":
+  zero
+    ? zeroContourOpacity
+    : ordinaryContourOpacity,
+
+            "vector-effect":
+              "non-scaling-stroke"
+          }
+        );
+
+      if (dashed) {
+        contour.setAttribute(
+          "stroke-dasharray",
+          "6 5"
+        );
+      }
+
+      layer.append(
+        contour
+      );
+    }
+  }
+
+  // Re f = constant:
+  // thin solid contours.
+  addContourFamily(
+    re,
+    false
+  );
+
+  // Im f = constant:
+  // thin dashed contours.
+  addContourFamily(
+    im,
+    true
+  );
+
+  // ----------------------------------------------------------
+  return null;
+})();
+return {updateFunctionBackground};
+};
+
+const _17 = (pathEditorInput,integralResult) => {
+// ============================================================================
+// CELL 3 — More compact accumulated-integral display for a phone
+// ============================================================================
+
+const headToTailDisplay = (() => {
+  const NS =
+    "http://www.w3.org/2000/svg";
+
+  // Wider than tall: this is a secondary plot on a phone.
+  const W = 600;
+  const H = 400;
+  const M = 46;
+
+  const mount =
+    pathEditorInput.querySelector(
+      '[data-role="head-to-tail"]'
+    );
+
+  if (!mount) {
+    return null;
+  }
+
+  mount.replaceChildren();
+
+  if (!integralResult.valid) {
+    const message =
+      document.createElement("div");
+
+    message.style.margin =
+      "0.7rem auto";
+
+    message.style.padding =
+      "0 0.5rem";
+
+    message.style.textAlign =
+      "center";
+
+    message.style.fontFamily =
+      "system-ui, sans-serif";
+
+    message.style.fontSize =
+      "0.9rem";
+
+    message.style.opacity =
+      "0.7";
+
+    message.textContent =
+      "Accumulated integral undefined: the path crosses a pole.";
+
+    mount.append(message);
+    return null;
+  }
+
+  // --------------------------------------------------------------------------
+  // Container
+  // --------------------------------------------------------------------------
+
+  const container =
+    document.createElement("div");
+
+  container.style.width = "100%";
+  container.style.maxWidth = "560px";
+  container.style.margin = "0 auto";
+
+  const title =
+    document.createElement("div");
+
+  title.textContent =
+    "Accumulated integral";
+
+  title.style.marginBottom =
+    "0.15rem";
+
+  title.style.textAlign =
+    "center";
+
+  title.style.fontFamily =
+    "system-ui, sans-serif";
+
+  title.style.fontSize =
+    "0.88rem";
+
+  title.style.opacity =
+    "0.72";
+
+  const svg =
+    document.createElementNS(
+      NS,
+      "svg"
+    );
+
+  svg.setAttribute(
+    "viewBox",
+    `0 0 ${W} ${H}`
+  );
+
+  svg.style.display = "block";
+  svg.style.width = "100%";
+  svg.style.height = "auto";
+
+  container.append(
+    title,
+    svg
+  );
+
+  mount.append(container);
+
+  // --------------------------------------------------------------------------
+  // Cumulative complex integral
+  // --------------------------------------------------------------------------
+
+  const pts =
+    integralResult.cumulative;
+
+  if (pts.length === 0) {
+    return null;
+  }
+
+  // --------------------------------------------------------------------------
+  // Plot limits; preserve equal scales in Re and Im.
+  // --------------------------------------------------------------------------
+
+  let xmin =
+    Math.min(...pts.map(p => p[0]));
+
+  let xmax =
+    Math.max(...pts.map(p => p[0]));
+
+  let ymin =
+    Math.min(...pts.map(p => p[1]));
+
+  let ymax =
+    Math.max(...pts.map(p => p[1]));
+
+  const rawSpanX = xmax - xmin;
+  const rawSpanY = ymax - ymin;
+
+  const characteristic =
+    Math.max(
+      rawSpanX,
+      rawSpanY,
+      1
+    );
+
+  const padding =
+    0.12 * characteristic;
+
+  xmin -= padding;
+  xmax += padding;
+  ymin -= padding;
+  ymax += padding;
+
+  const spanX = xmax - xmin;
+  const spanY = ymax - ymin;
+
+  const plotScale =
+    Math.min(
+      (W - 2 * M) / spanX,
+      (H - 2 * M) / spanY
+    );
+
+  const cx =
+    0.5 * (xmin + xmax);
+
+  const cy =
+    0.5 * (ymin + ymax);
+
+  function sx(x) {
+    return (
+      W / 2 +
+      (x - cx) * plotScale
+    );
+  }
+
+  function sy(y) {
+    return (
+      H / 2 -
+      (y - cy) * plotScale
+    );
+  }
+
+  function element(
+    name,
+    attrs = {}
+  ) {
+    const e =
+      document.createElementNS(
+        NS,
+        name
+      );
+
+    for (
+      const [key, value]
+      of Object.entries(attrs)
+    ) {
+      e.setAttribute(
+        key,
+        value
+      );
+    }
+
+    return e;
+  }
+
+  // --------------------------------------------------------------------------
+  // Axes
+  // --------------------------------------------------------------------------
+
+  const axes =
+    element("g", {
+      stroke: "currentColor",
+      "stroke-opacity": 0.22,
+      "stroke-width": 1
+    });
+
+  axes.append(
+    element("line", {
+      x1: M,
+      y1: sy(0),
+      x2: W - M,
+      y2: sy(0)
+    }),
+    element("line", {
+      x1: sx(0),
+      y1: H - M,
+      x2: sx(0),
+      y2: M
+    })
+  );
+
+  svg.append(axes);
+
+  // --------------------------------------------------------------------------
+  // Axis labels
+  // --------------------------------------------------------------------------
+
+  const labels =
+    element("g", {
+      fill: "currentColor",
+      "fill-opacity": 0.5,
+      "font-size": 21,
+      "font-family": "sans-serif"
+    });
+
+  const xlabel =
+    element("text", {
+      x: W - M,
+      y: sy(0) - 9,
+      "text-anchor": "end"
+    });
+
+  xlabel.textContent = "Re I";
+
+  const ylabel =
+    element("text", {
+      x: Math.min(W - M - 60, sx(0) + 9),
+      y: M - 10
+    });
+
+  ylabel.textContent = "Im I";
+
+  labels.append(
+    xlabel,
+    ylabel
+  );
+
+  svg.append(labels);
+
+  // --------------------------------------------------------------------------
+  // Cumulative path
+  // --------------------------------------------------------------------------
+
+  let d =
+    `M${sx(pts[0][0])},` +
+    `${sy(pts[0][1])}`;
+
+  for (
+    let i = 1;
+    i < pts.length;
+    ++i
+  ) {
+    d +=
+      `L${sx(pts[i][0])},` +
+      `${sy(pts[i][1])}`;
+  }
+
+  const accumulatedPath =
+    element("path", {
+      d,
+      fill: "none",
+      stroke: "currentColor",
+      "stroke-width": 2.5,
+      "stroke-linejoin": "round",
+      "stroke-linecap": "round"
+    });
+
+  svg.append(accumulatedPath);
+
+  // --------------------------------------------------------------------------
+  // Sparse markers show the discrete accumulation without visual clutter.
+  // --------------------------------------------------------------------------
+
+  const stride =
+    Math.max(
+      1,
+      Math.round(
+        (pts.length - 1) / 14
+      )
+    );
+
+  for (
+    let i = stride;
+    i < pts.length - 1;
+    i += stride
+  ) {
+    svg.append(
+      element("circle", {
+        cx: sx(pts[i][0]),
+        cy: sy(pts[i][1]),
+        r: 3.2,
+        fill: "currentColor",
+        "fill-opacity": 0.42
+      })
+    );
+  }
+
+  // Starting point I_0 = 0.
+  svg.append(
+    element("circle", {
+      cx: sx(0),
+      cy: sy(0),
+      r: 8,
+      fill: "none",
+      stroke: "currentColor",
+      "stroke-width": 2.5
+    }),
+    element("circle", {
+      cx: sx(0),
+      cy: sy(0),
+      r: 2.5,
+      fill: "currentColor"
+    })
+  );
+
+  // Final accumulated integral.
+  const end =
+    pts[pts.length - 1];
+
+  svg.append(
+    element("circle", {
+      cx: sx(end[0]),
+      cy: sy(end[1]),
+      r: 6.5,
+      fill: "currentColor"
+    })
+  );
+
+  return null;
+})();
+return {headToTailDisplay};
+};
+
+const _28 = (pathEditorInput,selectedBackground,selectedFunction) => {
+const updateDomainBackground = (() => {
+  const NS =
+    "http://www.w3.org/2000/svg";
+
+  const layer =
+    pathEditorInput.querySelector(
+      '[data-role="function-color-background"]'
+    );
+
+  if (!layer) {
+    return null;
+  }
+
+  layer.replaceChildren();
+
+  // Respect the background selector.
+  if (
+    selectedBackground !== "domain" &&
+    selectedBackground !== "both"
+  ) {
+    return null;
+  }
+
+  // For f(z) = 1, keep the plane quiet.
+  if (selectedFunction === "one") {
+    return null;
+  }
+
+  // ----------------------------------------------------------
+  // Canvas used to generate a raster background that will
+  // be inserted as an SVG <image>.
+  // ----------------------------------------------------------
+
+  const W = 600;
+  const H = 600;
+
+  const xmin = -3, xmax = 3;
+  const ymin = -3, ymax = 3;
+
+  const canvas =
+    document.createElement("canvas");
+
+  canvas.width = W;
+  canvas.height = H;
+
+  const ctx =
+    canvas.getContext("2d");
+
+  const imageData =
+    ctx.createImageData(W, H);
+
+  const data =
+    imageData.data;
+
+  function xOfPixel(i) {
+    return xmin +
+      (xmax - xmin) *
+      i / (W - 1);
+  }
+
+  function yOfPixel(j) {
+    return ymax -
+      (ymax - ymin) *
+      j / (H - 1);
+  }
+
+  // ----------------------------------------------------------
+  // Complex function value
+  //
+  // Returned as [re, im].
+  // ----------------------------------------------------------
+
+  function reciprocal(z) {
+    const r2 =
+      z[0] * z[0] +
+      z[1] * z[1];
+
+    return [
+      z[0] / r2,
+      -z[1] / r2
+    ];
+  }
+
+  function multiply(a, b) {
+    return [
+      a[0] * b[0] -
+        a[1] * b[1],
+      a[0] * b[1] +
+        a[1] * b[0]
+    ];
+  }
+
+  function f(x, y) {
+    const z = [x, y];
+
+    switch (selectedFunction) {
+      case "z":
+        return z;
+
+      case "inv":
+        if (x * x + y * y < 1e-12) {
+          return [NaN, NaN];
+        }
+        return reciprocal(z);
+
+      case "inv2":
+        if (x * x + y * y < 1e-12) {
+          return [NaN, NaN];
+        }
+        return multiply(
+          reciprocal(z),
+          reciprocal(z)
+        );
+
+      case "twoPoles": {
+        const z2 =
+          multiply(z, z);
+
+        const denominator = [
+          z2[0] - 1,
+          z2[1]
+        ];
+
+        const d2 =
+          denominator[0] * denominator[0] +
+          denominator[1] * denominator[1];
+
+        if (d2 < 1e-12) {
+          return [NaN, NaN];
+        }
+
+        return reciprocal(
+          denominator
+        );
+      }
+
+      default:
+        return [1, 0];
+    }
+  }
+
+  // ----------------------------------------------------------
+  // HSL -> RGB
+  //
+  // h in [0, 1), s in [0, 1], l in [0, 1]
+  // returns [r, g, b] in 0..255
+  // ----------------------------------------------------------
+
+  function hslToRgb(h, s, l) {
+    function hue2rgb(p, q, t) {
+      if (t < 0) t += 1;
+      if (t > 1) t -= 1;
+      if (t < 1 / 6) return p + (q - p) * 6 * t;
+      if (t < 1 / 2) return q;
+      if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
+      return p;
+    }
+
+    let r, g, b;
+
+    if (s === 0) {
+      r = g = b = l;
+    } else {
+      const q =
+        l < 0.5
+          ? l * (1 + s)
+          : l + s - l * s;
+
+      const p =
+        2 * l - q;
+
+      r = hue2rgb(p, q, h + 1 / 3);
+      g = hue2rgb(p, q, h);
+      b = hue2rgb(p, q, h - 1 / 3);
+    }
+
+    return [
+      Math.round(255 * r),
+      Math.round(255 * g),
+      Math.round(255 * b)
+    ];
+  }
+
+  // ----------------------------------------------------------
+  // Domain-color styling
+  //
+  // hue      -> arg f
+  // lightness -> gentle periodic function of log|f|
+  //
+  // Chosen to be subdued so the path remains primary.
+  // ----------------------------------------------------------
+
+  const saturation = 0.42;
+  const baseLightness = 0.84;
+  const bandAmplitude = 0.09;
+
+  // Controls spacing of faint magnitude bands.
+  const logPeriod = Math.log(2.2);
+
+  // ----------------------------------------------------------
+  // Paint pixels
+  // ----------------------------------------------------------
+
+  for (let j = 0; j < H; ++j) {
+    const y =
+      yOfPixel(j);
+
+    for (let i = 0; i < W; ++i) {
+      const x =
+        xOfPixel(i);
+
+      const value =
+        f(x, y);
+
+      const idx =
+        4 * (j * W + i);
+
+      if (
+        !Number.isFinite(value[0]) ||
+        !Number.isFinite(value[1])
+      ) {
+        // Leave singular points very light;
+        // explicit pole markers remain visible on top.
+        data[idx] = 250;
+        data[idx + 1] = 250;
+        data[idx + 2] = 250;
+        data[idx + 3] = 255;
+        continue;
+      }
+
+      const re = value[0];
+      const im = value[1];
+
+      const r =
+        Math.hypot(re, im);
+
+      const theta =
+        Math.atan2(im, re);
+
+      // hue in [0, 1)
+      const hue =
+        (theta / (2 * Math.PI) + 1) % 1;
+
+      // gentle log-magnitude banding
+      const logMag =
+        Math.log(
+          Math.max(r, 1e-12)
+        );
+
+      const lightness =
+        baseLightness +
+        bandAmplitude *
+          Math.cos(
+            2 * Math.PI *
+            logMag / logPeriod
+          );
+
+      const [R, G, B] =
+        hslToRgb(
+          hue,
+          saturation,
+          Math.max(
+            0,
+            Math.min(1, lightness)
+          )
+        );
+
+      data[idx] = R;
+      data[idx + 1] = G;
+      data[idx + 2] = B;
+      data[idx + 3] = 255;
+    }
+  }
+
+  ctx.putImageData(
+    imageData,
+    0,
+    0
+  );
+
+  // ----------------------------------------------------------
+  // Insert rasterized domain-color image into the SVG layer
+  // ----------------------------------------------------------
+
+  const image =
+    document.createElementNS(
+      NS,
+      "image"
+    );
+
+  image.setAttribute(
+    "x",
+    0
+  );
+
+  image.setAttribute(
+    "y",
+    0
+  );
+
+  image.setAttribute(
+    "width",
+    W
+  );
+
+  image.setAttribute(
+    "height",
+    H
+  );
+
+  image.setAttribute(
+    "preserveAspectRatio",
+    "none"
+  );
+
+  image.setAttributeNS(
+    "http://www.w3.org/1999/xlink",
+    "href",
+    canvas.toDataURL()
+  );
+
+  // Subdue the image slightly so it does not dominate.
+  image.setAttribute(
+    "opacity",
+    "0.82"
+  );
+
+  layer.append(image);
+
+  return null;
+})();
+return {updateDomainBackground};
+};
+
+
+const style = document.createElement('style');
+style.textContent = `
+.ci-explorer .ci-controls{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr) auto;gap:6px;margin-bottom:4px}
+.ci-explorer .ci-field-label{color:#59626d;opacity:1;font-size:11px}
+.ci-explorer .ci-select{height:42px;font-size:16px;background:#fff;color:#20252b;padding:0 5px}
+.ci-explorer .ci-closed{min-height:42px;font-size:14px;padding:0 8px;gap:5px;background:#fff}
+.ci-explorer .ci-help{display:flex;align-items:center;justify-content:space-between;gap:6px;opacity:1;color:#616a73;font-size:11px;margin:0 0 5px;min-height:32px}
+.ci-reset{font-size:12px;padding:5px 9px;min-height:32px;white-space:nowrap}
+.ci-explorer .ci-plane{max-width: min(100%, 460px);margin:auto;background:#fff;cursor:crosshair}
+.ci-explorer .ci-readout{min-height:44px;flex-direction:column;gap:2px;padding:5px 0;font-size:clamp(16px,4.8vw,21px);line-height:1.25;overflow-wrap:anywhere}
+.ci-readout math{font-size:inherit;max-width:100%}.ci-readout .ci-note{font:12px/1.3 system-ui,sans-serif;color:#915a13;text-align:center}.ci-readout .ci-invalid{font:13px/1.35 system-ui,sans-serif;color:#9d2525}
+.ci-explorer .ci-accumulated-mount{margin-top:1px;padding-top:5px}.ci-explorer .ci-accumulated-mount>div{max-width:460px!important}
+@media(max-width:340px){main{padding-left:8px;padding-right:8px}.ci-explorer .ci-controls{gap:4px}.ci-explorer .ci-closed{font-size:12px;padding:0 5px}.ci-explorer .ci-closed input{width:16px;height:16px}.ci-explorer .ci-select{font-size:15px;padding:0 3px}}
+@media(min-width:760px){main{max-width:960px}.ci-explorer{max-width:920px!important;display:grid;grid-template-columns:1fr 1fr;column-gap:14px;align-items:start}.ci-explorer>.ci-controls,.ci-explorer>.ci-help{grid-column:1/-1;max-width:460px;width:100%;justify-self:center}.ci-explorer>.ci-plane{grid-column:1;grid-row:3/5}.ci-explorer>.ci-readout{grid-column:2;grid-row:3}.ci-explorer>.ci-accumulated-mount{grid-column:2;grid-row:4;margin-top:0}}
+`;
+document.head.append(style);
+
+const {pathEditorInput:root} = _9(Event, element => element.value);
+document.getElementById('mount').append(root);
+const plane = root.querySelector('.ci-plane');
+const ns = 'http://www.w3.org/2000/svg';
+const poleLayer = document.createElementNS(ns,'g');
+poleLayer.setAttribute('pointer-events','none');
+const contourLayer = root.querySelector('[data-role="function-background"]');
+contourLayer.after(poleLayer);
+function renderPoles(key) {
+  poleLayer.replaceChildren();
+  const poles=key==='inv'||key==='inv2'?[[0,0]]:key==='twoPoles'?[[-1,0],[1,0]]:[];
+  for(const [x,y] of poles){
+    const g=document.createElementNS(ns,'g');
+    g.setAttribute('transform',`translate(${(x+3)*100},${(3-y)*100})`);
+    g.setAttribute('stroke','#34404c');g.setAttribute('stroke-opacity','.8');g.setAttribute('stroke-width','2.2');
+    const c=document.createElementNS(ns,'circle');c.setAttribute('r','7');c.setAttribute('fill','none');
+    const cross=document.createElementNS(ns,'path');cross.setAttribute('d','M-5,-5L5,5M-5,5L5,-5');g.append(c,cross);poleLayer.append(g);
+  }
+}
+const mns='http://www.w3.org/1998/Math/MathML';
+function m(tag,content,...children){const el=document.createElementNS(mns,tag);if(content!==null)el.textContent=content;el.append(...children);return el;}
+const mi=t=>m('mi',t), mn=t=>m('mn',t), mo=t=>m('mo',t), row=(...x)=>m('mrow',null,...x), frac=(a,b)=>m('mfrac',null,a,b), sq=()=>m('msup',null,mi('z'),mn('2'));
+function fmt(x){const y=Number(x.toFixed(4));return String(y).replace('-','−');}
+function complexMath([re,im]){
+  re=Number(re.toFixed(4));im=Number(im.toFixed(4));
+  const out=[]; if(re!==0||im===0)out.push(mn(fmt(re)));
+  if(im!==0){if(re!==0)out.push(mo(im<0?'−':'+'));else if(im<0)out.push(mo('−'));out.push(mn(fmt(Math.abs(im))),mi('i'));}return row(...out);
+}
+function renderReadout(editor,result){
+  const target=root.querySelector('[data-role="integral-readout"]');target.replaceChildren();
+  const key=editor.selectedFunction;
+  const integrand=key==='one'?mn('1'):key==='z'?mi('z'):key==='inv'?frac(mn('1'),mi('z')):key==='inv2'?frac(mn('1'),sq()):frac(mn('1'),row(sq(),mo('−'),mn('1')));
+  const math=m('math',null,m('msub',null,mo(editor.closed?'∮':'∫'),mi('γ')),integrand,m('mspace',null),mi('d'),mi('z'));
+  math.setAttribute('display','inline');math.querySelector('mspace').setAttribute('width','.15em');
+  if(result.valid){math.append(mo('≈'),complexMath(result.integral));target.append(math);}
+  else{target.append(math);const msg=document.createElement('div');msg.className='ci-invalid';msg.textContent='Undefined: path crosses a pole.';target.append(msg);}
+  if(result.valid&&result.nearPole){const note=document.createElement('div');note.className='ci-note';note.textContent='Near a pole: quadrature may be inaccurate.';target.append(note);}
+}
+let lastBackground='',pending=false;
+function update(){
+  pending=false;
+  const editor=root.value;
+  const {selectedFunction,selectedBackground}=editor;
+  const key=selectedFunction+'/'+selectedBackground;
+  if(key!==lastBackground){_28(root,selectedBackground,selectedFunction);_25(root,selectedBackground,selectedFunction);renderPoles(selectedFunction);lastBackground=key;}
+  const {integralResult}=_24(selectedFunction,editor);
+  renderReadout(editor,integralResult);_17(root,integralResult);
+}
+root.addEventListener('input',()=>{if(!pending){pending=true;requestAnimationFrame(update);}});
+update();
+
+</script></body></html>
