@@ -5,7 +5,8 @@
 <style>
 :root{color-scheme:light;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#20252b;background:#fff;font-synthesis:none}
 *{box-sizing:border-box}body{margin:0}main{max-width:620px;margin:auto;padding:10px 12px 14px;padding-top:max(10px,env(safe-area-inset-top));padding-bottom:max(14px,env(safe-area-inset-bottom));padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}h1{font-size:18px;font-weight:620;letter-spacing:-.025em;margin:0 2px 9px;line-height:1.25}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #46789f;outline-offset:2px}button{font:inherit;cursor:pointer;color:inherit;background:#f5f6f7;border:1px solid #d4d9dd;border-radius:8px}noscript{font-size:14px}
-</style></head><body><main><h1>Contour Integral</h1><div id="mount"></div><noscript>JavaScript is required for this exploration.</noscript></main>
+.ci-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 2px 9px}.ci-heading h1{margin:0}.esp-options{position:relative;z-index:5;flex-shrink:0}.esp-options>summary{display:grid;place-items:center;width:38px;height:38px;list-style:none;cursor:pointer;border:1px solid #d4d9dd;border-radius:8px;color:#415b6a;background:#f5f6f7}.esp-options>summary::-webkit-details-marker{display:none}.esp-options>summary:focus-visible{outline:2px solid #46789f;outline-offset:2px}.esp-options-panel{position:absolute;top:calc(100% + 5px);right:0;width:200px;max-width:calc(100vw - 40px);border:1px solid #d4d9dd;border-radius:9px;padding:10px;background:#fff;color:#20252b;box-shadow:0 6px 20px #20313b20}.esp-options:not([open])>.esp-options-panel{display:none}.esp-options-panel .ci-field-label{font-size:12px;opacity:1;color:#59626d}
+</style></head><body><main><header class="ci-heading"><h1>Contour Integral</h1><details class="esp-options"><summary aria-label="Options" title="Options"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></summary><div class="esp-options-panel" id="ci-background-menu"></div></details></header><div id="mount"></div><noscript>JavaScript is required for this exploration.</noscript></main>
 <script>
 'use strict';
 const _9 = (Event,view) => {
@@ -215,7 +216,7 @@ const pathEditorInput = (() => {
       ["domain", "Domain color"],
       ["both", "Both"]
     ],
-    "domain",
+    "both",
     "Background visualization"
   );
 
@@ -233,9 +234,9 @@ const pathEditorInput = (() => {
 
   controls.append(
     functionControl.field,
-    backgroundControl.field,
     closedLabel
   );
+  document.getElementById('ci-background-menu').append(backgroundControl.field);
 
   const help = document.createElement("div");
   help.className = "ci-help";
@@ -2807,7 +2808,7 @@ return {updateDomainBackground};
 
 const style = document.createElement('style');
 style.textContent = `
-.ci-explorer .ci-controls{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr) auto;gap:6px;margin-bottom:4px}
+.ci-explorer .ci-controls{grid-template-columns:minmax(0,1fr) auto;gap:6px;margin-bottom:4px}.ci-explorer .ci-closed{grid-column:auto;justify-self:end}
 .ci-explorer .ci-field-label{color:#59626d;opacity:1;font-size:11px}
 .ci-explorer .ci-select{height:42px;font-size:16px;background:#fff;color:#20252b;padding:0 5px}
 .ci-explorer .ci-closed{min-height:42px;font-size:14px;padding:0 8px;gap:5px;background:#fff}

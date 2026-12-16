@@ -185,7 +185,7 @@ function createGammaExploration(root) {
     </style>
     <section class="gl-wrap" aria-label="Gamma function analytic landscape">
       <div class="gl-head"><div class="gl-title">The gamma landscape</div>
-        <div class="gl-header-actions"><button class="gl-function-toggle" type="button" aria-label="Toggle Euler and Hadamard gamma functions">Euler Gamma</button><details class="esp-options"><summary aria-label="Options" title="Options"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></summary><div class="esp-options-panel"><label><input class="gl-show-camera" type="checkbox"> Camera diagnostics</label><label><input class="gl-show-info" type="checkbox"> Additional information</label></div></details></div>
+        <div class="gl-header-actions"><button class="gl-function-toggle" type="button" aria-label="Toggle Euler and Hadamard gamma functions">Euler Γ</button><details class="esp-options"><summary aria-label="Options" title="Options"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></summary><div class="esp-options-panel"><label><input class="gl-show-camera" type="checkbox"> Camera diagnostics</label><label><input class="gl-show-info" type="checkbox"> Additional information</label></div></details></div>
         <span class="gl-sub">height: |Γ(z)| &nbsp; · &nbsp; phase colors</span></div>
       <div class="gl-stage">
         <div class="gl-presets" aria-label="Camera position">
@@ -1019,7 +1019,7 @@ diffuseColor.rgb=continuousPhaseColor(vPhaseUnit);`);
     activeFunction=activeFunction==='euler'?'hadamard':'euler';
     functionGroups.euler.visible=activeFunction==='euler';
     functionGroups.hadamard.visible=activeFunction==='hadamard';
-    functionButton.textContent=activeFunction==='euler'?'Euler Gamma':'Hadamard H';
+    functionButton.textContent=activeFunction==='euler'?'Euler Γ':'Hadamard H';
     functionButton.setAttribute('aria-pressed',String(activeFunction==='hadamard'));
     if(activeFunction==='hadamard') {
       functionNote.textContent='Hadamard H(z) is entire. Its rapidly growing high regions fade from height 15 to 25 for display only; they are not poles. The broad plane remains a coordinate reference.';

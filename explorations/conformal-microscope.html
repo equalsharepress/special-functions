@@ -39,15 +39,17 @@ const display = node => document.body.appendChild(node);
     .cm5 .cm5-key{display:inline-flex;gap:6px;align-items:center;white-space:nowrap}
     .cm5 .cm5-chip{display:inline-block;width:18px;height:12px;border:1.8px solid #397d98;background:rgba(57,125,152,.24);border-radius:2px}
     .cm5 .cm5-chip.gold{border-color:#bb823c;background:rgba(187,130,60,.22)}
-    .cm5 .cm5-cue{display:inline-block;width:16px;height:8px;border-bottom:2px solid #b54e4e;position:relative;transform:translateY(-1px)}
-    .cm5 .cm5-cue::before{content:"";position:absolute;left:-2px;top:3px;width:5px;height:5px;border-radius:50%;background:#b54e4e;transform:translateY(-50%)}
-    .cm5 .cm5-note{margin:8px 2px 0;color:#8b98a1;font-size:11px}
+    .cm5 .cm5-cue{display:inline-block;width:25px;height:14px;flex-shrink:0}
+    .cm5 .cm5-about{width:min(540px,calc(100% - 28px));max-height:90dvh;overflow:auto;overscroll-behavior:contain;box-sizing:border-box;background:#fff;color:var(--ink);border:1px solid #d9e2e7;border-radius:14px;padding:18px;box-shadow:0 20px 60px #20313b46;font:14px/1.55 system-ui,sans-serif}
+    .cm5 .cm5-about::backdrop{background:#162a38a6}
+    .cm5 .cm5-about-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.cm5 .cm5-about-head h2{font-size:19px;line-height:1.25}.cm5 .cm5-about p{margin:12px 0 0}.cm5 .cm5-about-eq{font-size:clamp(15px,4.5vw,19px);margin:12px 0;overflow-x:auto}
+    .cm5 .cm5-about-close,.cm5 .cm5-about-open{border:1px solid #d9e2e7;background:#f7f9fa;color:#415b6a;border-radius:8px;min-height:38px;padding:6px 10px}.cm5 .cm5-about-close{width:36px;flex-shrink:0;padding:0;font-size:22px;line-height:1}
     .cm5 button:focus-visible,.cm5 input:focus-visible,.cm5 canvas:focus-visible{outline:2px solid #578fab;outline-offset:3px}
     @media(max-width:680px){.cm5 .cm5-views{grid-template-columns:1fr;gap:16px}.cm5 .cm5-view{aspect-ratio:1.33/1}.cm5 .cm5-bar{margin:13px 0 12px;gap:13px}.cm5 .cm5-f{padding:7px 15px}.cm5 .cm5-size{flex:1 1 200px;max-width:none}.cm5 .cm5-footer{font-size:11.5px}}
     .esp-options{position:relative;margin:0;border:0;padding:0;color:inherit;z-index:5}.esp-options>summary{display:grid;place-items:center;list-style:none;cursor:pointer;box-sizing:border-box;width:38px;height:38px;border:1px solid #51616d;border-radius:8px;background:#263442;color:#eef3f7}.esp-options>summary::-webkit-details-marker{display:none}.esp-options>summary:focus-visible{outline:2px solid #a1c6e9;outline-offset:2px}.esp-options-panel{position:absolute;right:0;top:calc(100% + 5px);min-width:200px;width:max-content;max-width:min(280px,calc(100vw - 40px));padding:10px;display:grid;gap:10px;border:1px solid #51616d;border-radius:9px;background:#23313e;color:#edf3f7;box-shadow:0 6px 20px #0006;font:13px/1.4 system-ui,sans-serif}.esp-options:not([open])>.esp-options-panel{display:none}.esp-options-panel label{display:flex;align-items:center;gap:8px;white-space:normal;color:inherit}.esp-options-panel input{accent-color:#a1c6e9}.esp-options-panel button{width:100%}
     .cm5-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.cm5 .cm5-diagnostics[hidden]{display:none!important}.cm5 .esp-options>summary{color:#415b6a;background:#f7f9fa;border-color:#d9e2e7}.cm5 .esp-options-panel{background:#fff;color:#415b6a;border-color:#d9e2e7}
   </style>
-  <div class="cm5-heading"><div><h2>Conformal microscope</h2><p class="cm5-sub">Move a square through a mapping. Compare its exact image with what the derivative predicts.</p></div><details class="esp-options"><summary aria-label="Options" title="Options"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></summary><div class="esp-options-panel"><label><input class="cm5-extra" type="checkbox"> Extra controls</label></div></details></div>
+  <div class="cm5-heading"><div><h2>Conformal microscope</h2><p class="cm5-sub">Move a square through a mapping. Compare its exact image with what the derivative predicts.</p></div><details class="esp-options"><summary aria-label="Options" title="Options"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></summary><div class="esp-options-panel"><label><input class="cm5-extra" type="checkbox"> Extra controls</label><button type="button" class="cm5-about-open" aria-haspopup="dialog" aria-controls="cm5-about">About this exploration</button></div></details></div>
   <div class="cm5-bar">
     <div class="cm5-options" role="group" aria-label="Choose complex mapping">
       <button type="button" class="cm5-f" data-f="square" aria-pressed="true">z²</button>
@@ -55,10 +57,9 @@ const display = node => document.body.appendChild(node);
       <button type="button" class="cm5-f" data-f="exp" aria-pressed="false">eᶻ</button>
       <button type="button" class="cm5-f" data-f="sin" aria-pressed="false">sin z</button>
     </div>
-
+    <label class="cm5-size"><span>Square size</span><input type="range" min="0.07" max="0.82" step="0.01" value="0.5" aria-label="Square half-width"/><span class="cm5-size-label" style="min-width:3.2em;text-align:right;font-variant-numeric:tabular-nums">0.50</span></label>
   </div>
   <div class="cm5-diagnostics" role="group" aria-label="Diagnostic derivative field settings" hidden>
-    <label class="cm5-size"><span>Square size</span><input type="range" min="0.07" max="0.82" step="0.01" value="0.5" aria-label="Square half-width"/><span class="cm5-size-label" style="min-width:3.2em;text-align:right;font-variant-numeric:tabular-nums">0.50</span></label>
     <label class="cm5-dial"><span>Stick length</span><input class="cm5-length" type="range" min="0.1" max="1" step="0.05" value="1" aria-label="Stick length as fraction of |f′(z)| times reference stick"/><output class="cm5-length-value">100%</output></label>
     <label class="cm5-dial"><span>Density</span><input class="cm5-density" type="range" min="5" max="17" step="1" value="14" aria-label="Number of sample points per axis"/><output class="cm5-density-value">14×14</output></label>
     <label class="cm5-random"><input class="cm5-random-input" type="checkbox" checked/>Quasi-random</label>
@@ -69,16 +70,29 @@ const display = node => document.body.appendChild(node);
     <div class="cm5-panel"><div class="cm5-panel-head"><span class="cm5-panel-title">Exact and linearized images</span><span class="cm5-math cm5-formula">w = z²</span></div>
       <div class="cm5-view"><canvas class="cm5-target" role="img" aria-label="Mapped square with translucent exact and first-order images centered at the mapped point."></canvas></div></div>
   </div>
-  <div class="cm5-footer"><span>Drag anywhere in the left plane to move <em>z₀</em>.</span><div class="cm5-legend"><span class="cm5-key"><i class="cm5-chip"></i>Exact image</span><span class="cm5-key"><i class="cm5-chip gold"></i>First-order approximation</span><span class="cm5-key"><i class="cm5-cue"></i>Orientation cue</span></div></div>
-  <p class="cm5-note">Ball-and-stick markers remain fixed as the square moves. At 100%, each field stick has length <em>|f′(z)|</em> times the red reference stick, measured in source-plane units (extreme lengths are clipped). The red cue spans 78% of the square's center-to-edge distance. The two panels have different zoom levels, so equal mathematical lengths do not always occupy equal numbers of pixels.</p>
+  <div class="cm5-footer"><div class="cm5-legend"><span class="cm5-key"><i class="cm5-chip"></i>Exact image</span><span class="cm5-key"><i class="cm5-chip gold"></i>First-order approximation</span><span class="cm5-key"><svg class="cm5-cue" aria-hidden="true" width="25" height="14" viewBox="0 0 25 14"><path d="M7 7H24" stroke="#b54e4e" stroke-width="2.2" stroke-linecap="round"/><circle cx="7" cy="7" r="5.3" fill="white" stroke="#355160" stroke-width="1.5"/><circle cx="7" cy="7" r="2.5" fill="#355160"/></svg>Orientation cue</span></div></div>
+  <dialog id="cm5-about" class="cm5-about" aria-labelledby="cm5-about-title">
+    <div class="cm5-about-head"><h2 id="cm5-about-title">A conformal microscope</h2><button type="button" class="cm5-about-close" aria-label="Close explanation">×</button></div>
+    <p>Drag the center <i>z</i>₀ of the square through the source plane, then adjust the square size to compare the exact image with its first-order approximation.</p>
+    <math class="cm5-about-eq" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>f</mi><mo>(</mo><msub><mi>z</mi><mn>0</mn></msub><mo>+</mo><mi>Δ</mi><mi>z</mi><mo>)</mo><mo>≈</mo><mi>f</mi><mo>(</mo><msub><mi>z</mi><mn>0</mn></msub><mo>)</mo><mo>+</mo><mi>Δ</mi><mi>z</mi><msup><mi>f</mi><mo>′</mo></msup><mo>(</mo><msub><mi>z</mi><mn>0</mn></msub><mo>)</mo></mrow></math>
+    <p>Each corner <i>z</i>₀ + Δ<i>z</i> is mapped approximately to <i>f</i>(<i>z</i>₀) + Δ<i>z f</i>′(<i>z</i>₀). The linearized image is a square centered at <i>f</i>(<i>z</i>₀): multiplication by <i>f</i>′(<i>z</i>₀) stretches it by |<i>f</i>′(<i>z</i>₀)| and rotates it through arg <i>f</i>′(<i>z</i>₀).</p>
+    <p>The exact image generally has curved sides rather than straight ones. As the square shrinks, its image approaches the linearized shape wherever the derivative is nonzero. Conformal maps preserve angles locally: image curves meet at right angles at the mapped corners wherever <i>f</i> is holomorphic and <i>f</i>′ ≠ 0.</p>
+    <p>The ball-and-stick field shows the local derivative’s direction and relative magnitude. At 100% stick length, the field sticks represent the derivative's scale relative to the red reference cue, except for clipping near singularities. The two panels have different display scales.</p>
+  </dialog>
   `;
 
   const source=root.querySelector('.cm5-source'), target=root.querySelector('.cm5-target');
-  const buttons=[...root.querySelectorAll('.cm5-f')], slider=root.querySelector('input[type=range]');
+  const buttons=[...root.querySelectorAll('.cm5-f')], slider=root.querySelector('.cm5-size input');
   const sizeLabel=root.querySelector('.cm5-size-label'), formula=root.querySelector('.cm5-formula');
   const lengthSlider=root.querySelector('.cm5-length'), densitySlider=root.querySelector('.cm5-density');
   const lengthValue=root.querySelector('.cm5-length-value'), densityValue=root.querySelector('.cm5-density-value');
   root.querySelector('.cm5-extra').addEventListener('change',e=>{root.querySelector('.cm5-diagnostics').hidden=!e.target.checked;requestDraw()});
+  const about=root.querySelector('.cm5-about'),options=root.querySelector('.esp-options'),optionsSummary=options.querySelector('summary');
+  const openAbout=root.querySelector('.cm5-about-open');
+  openAbout.addEventListener('click',()=>{options.open=false;about.showModal();root.querySelector('.cm5-about-close').focus()});
+  root.querySelector('.cm5-about-close').addEventListener('click',()=>about.close());
+  about.addEventListener('click',e=>{if(e.target!==about)return;const b=about.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)about.close()});
+  about.addEventListener('close',()=>optionsSummary.focus());
   const randomToggle=root.querySelector('.cm5-random-input');
   const defaults={square:[.93,.49],inverse:[1.15,.53],exp:[.34,.47],sin:[.71,.46]};
   const views={square:{cx:0,cy:0,half:4.7},inverse:{cx:0,cy:0,half:2.45},exp:{cx:.6,cy:0,half:3.5},sin:{cx:0,cy:0,half:3.5}};
