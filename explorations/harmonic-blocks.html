@@ -17,13 +17,13 @@
   .intro { color:var(--muted); font-size:14px; max-width:38em; }
   .controls { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 12px; margin-bottom:10px; }
   .count { display:flex; align-items:center; gap:5px; }
-  .count-label { font-size:13px; font-weight:600; margin-right:4px; }
+  .count-label { font-size:14px; font-weight:600; margin-right:4px; }
   button { color:var(--ink); border:1px solid var(--line); background:var(--paper); border-radius:10px; font:inherit; font-weight:600; cursor:pointer; min-height:44px; touch-action:manipulation; }
   button:active { background:#e8efed; }
   button:disabled { opacity:.4; cursor:default; }
   button:focus-visible,input:focus-visible,canvas:focus-visible { outline:3px solid #76b8ba; outline-offset:3px; }
   .step { width:44px; font-size:22px; line-height:1; padding:0; }
-  output { min-width:24px; text-align:center; font-size:19px; font-variant-numeric:tabular-nums; font-weight:650; }
+  output { min-width:24px; text-align:center; font-size:14px; font-variant-numeric:tabular-nums; font-weight:650; }
   .reset { padding:0 12px; font-size:14px; display:flex; align-items:center; gap:7px; }
   .reset svg { width:17px; height:17px; }
   .stage { position:relative; border:1px solid #d6ddda; border-radius:14px; overflow:hidden; background:#f0f3f1; }
@@ -94,7 +94,12 @@
   const minBlocks = 2, maxBlocks = 9;
   let n = 5, blocks = [], ghost = [], harmonic = 0, engine, drag = null;
   let lastTime = null, accumulator = 0, frame = 0;
-  const step = 1000 / 60;
+  // Fixed 120 Hz physics; drawing still follows the display refresh rate.
+  const step = 1000 / 120;
+  const maxSubsteps = 8;
+  // Logical canvas units per second; independent of phone resolution.
+  const dragSpeed = 2 * blockW;
+  const dragTimeConstant = 35; // ms; mild smoothing of pointer movement
 
   if (!window.Matter || !ctx) {
     $('error').hidden = false;
@@ -165,17 +170,21 @@
     if (canvas.hasPointerCapture(id)) canvas.releasePointerCapture(id);
   }
 
-  function rebuild() {
+  function rebuild(drop = false) {
     endDrag();
     if (engine) { Composite.clear(engine.world,false); Engine.clear(engine); }
-    // Preserve the tuned parameters in the supplied Observable notebook.
-    engine = Engine.create({positionIterations:12,velocityIterations:10,constraintIterations:4,enableSleeping:false});
+    // Higher solver resolution; keep sleeping disabled so unstable stacks can tip.
+    engine = Engine.create({positionIterations:20,velocityIterations:16,constraintIterations:4,enableSleeping:false});
     engine.gravity.y = 1;
     const tableWidth = tableEdge + 200;
     const table = Bodies.rectangle(tableEdge-tableWidth/2, tableY+tableThickness/2,
       tableWidth,tableThickness,{isStatic:true,friction:1});
-    blocks = Array.from({length:n}, (_,i) => Bodies.rectangle(initialX,tableY-(i+.5)*blockH,blockW,blockH,{
-      density:.004,friction:4.4,frictionStatic:6,frictionAir:.08,restitution:0,slop:.02
+    // On reset, leave a small gap between consecutive blocks as well as
+    // above the table, so gravity settles them individually from the bottom up.
+    const resetDrop = drop ? 8 : 0;
+    const resetGap = drop ? 4 : 0;
+    blocks = Array.from({length:n}, (_,i) => Bodies.rectangle(initialX,tableY-(i+.5)*blockH-resetDrop-i*resetGap,blockW,blockH,{
+      density:.004,friction:.8,frictionStatic:2,frictionAir:.12,restitution:0,slop:.02
     }));
     Composite.add(engine.world,[table,...blocks]);
     buildGhost(); updateEquation(); syncControls();
@@ -212,11 +221,7 @@
       const x = wide ? (b.x0+b.right)/2 : b.right+12;
       const fy = wide ? y-13 : y;
       ctx.font='600 13px Georgia, serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
-      // A small opaque halo keeps labels legible on both physical and ghost blocks.
-      ctx.fillStyle='#f0f3f1';
-      const labelW=b.k===1 ? 16 : Math.max(18,ctx.measureText(String(b.k)).width+7);
-      const labelH=b.k===1 ? 17 : 24;
-      ctx.fillRect(x-labelW/2,fy-labelH/2,labelW,labelH);
+      // Transparent labels: draw only the numerals and fraction bar.
       ctx.fillStyle='#115b60';
       if (b.k===1) ctx.fillText('1',x,fy);
       else {
@@ -252,7 +257,7 @@
     const body=hits[hits.length-1];
     if(!body) return;
     // Retain the original grab offset; no jump to the finger's center.
-    drag={body,id:e.pointerId,y:body.position.y,offset:body.position.x-p.x};
+    drag={body,id:e.pointerId,y:body.position.y,offset:body.position.x-p.x,targetX:body.position.x};
     Body.setVelocity(body,{x:0,y:0}); Body.setAngularVelocity(body,0);
     Body.setAngle(body,0); Body.setStatic(body,true);
     canvas.setPointerCapture(e.pointerId);canvas.classList.add('dragging');
@@ -260,9 +265,9 @@
   });
   canvas.addEventListener('pointermove',e=>{
     if(!drag || drag.id!==e.pointerId) return;
-    const x=Math.max(blockW/2,Math.min(W-blockW/2,point(e).x+drag.offset));
-    Body.setPosition(drag.body,{x,y:drag.y},false);
-    Body.setAngle(drag.body,0);e.preventDefault();
+    // Pointer events set a target only; the physics clock moves the body.
+    drag.targetX=Math.max(blockW/2,Math.min(W-blockW/2,point(e).x+drag.offset));
+    e.preventDefault();
   });
   canvas.addEventListener('pointerup',endDrag);
   canvas.addEventListener('pointercancel',endDrag);
@@ -271,17 +276,35 @@
 
   minus.addEventListener('click',()=>{ if(n>minBlocks){n--;rebuild();} });
   plus.addEventListener('click',()=>{ if(n<maxBlocks){n++;rebuild();} });
-  reset.addEventListener('click',rebuild);
+  reset.addEventListener('click',()=>rebuild(true));
   optimal.addEventListener('change',()=>{ syncControls();draw(); });
   $('katexScript').addEventListener('load',updateEquation);
   if ('ResizeObserver' in window) new ResizeObserver(sizeCanvas).observe(canvas);
   else window.addEventListener('resize',sizeCanvas);
 
+  function advanceDrag(dt) {
+    if (!drag) return;
+    const {body, targetX, y} = drag;
+    const error = targetX - body.position.x;
+    const limit = dragSpeed * dt / 1000;
+    // First-order approach, capped to a small displacement per solver step.
+    const increment = Math.max(-limit, Math.min(limit,
+      error * (1 - Math.exp(-dt / dragTimeConstant))));
+    Body.setPosition(body,{x:body.position.x+increment,y},false);
+    Body.setAngle(body,0);
+  }
+
   function tick(now) {
-    // Fixed time step, with bounded catch-up on slow phones.
+    // Bounded catch-up: up to eight 120 Hz steps per rendered frame.
     if(lastTime===null) lastTime=now;
-    accumulator+=Math.min(now-lastTime,step*4);lastTime=now;
-    while(accumulator>=step){Engine.update(engine,step);accumulator-=step;}
+    accumulator+=Math.min(Math.max(0,now-lastTime),step*maxSubsteps);lastTime=now;
+    let substeps=0;
+    while(accumulator>=step && substeps<maxSubsteps){
+      advanceDrag(step);
+      Engine.update(engine,step);
+      accumulator-=step;
+      substeps++;
+    }
     draw(); frame=requestAnimationFrame(tick);
   }
   document.addEventListener('visibilitychange',()=>{
