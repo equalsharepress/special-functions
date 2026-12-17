@@ -40,7 +40,8 @@ let viewer=null,groundAt=start,groundYaw=-.8024,groundPitch=.3240,terrainYaw=0;
 let frameCount=0,statsStart=0,callbackHz=0;
 const clamp=THREE.MathUtils.clamp;
 const fmt=(n,d=3)=>Number.isFinite(n)?(Math.abs(n)<10**(-d-1)?0:n).toFixed(d):'—';
-const zText=p=>fmt(p.re)+' '+(p.im>=0?'+':'−')+' '+fmt(Math.abs(p.im))+'i';
+const valFmt=n=>Number.isFinite(n)&&n!==0&&(Math.abs(n)<.001||Math.abs(n)>=1e5)?n.toExponential(2):fmt(n);
+const zText=(p,format=fmt)=>format(p.re)+' '+(p.im>=0?'+':'−')+' '+format(Math.abs(p.im))+'i';
 function statusText(s){status.textContent=s;}
 function validSelection(){return travelAllowed(selection);}
 function clearSelection(){selection=null;selectedLocal=null;marker.visible=false;}
@@ -63,7 +64,7 @@ function sync(){
  $('euler').disabled=$('hadamard').disabled=$('mesh-toggle').disabled=$('mag-lines').disabled=$('phase-lines').disabled=busy;
  $('legend').hidden=state.color!=='phase';
  $('function-note').textContent=state.kind==='euler'?'Euler Γ: pole tips fade above height 15.':'Hadamard H is entire; high wings fade for display.';
- $('readout').textContent=selection?'z = '+zText(selection)+'\n'+(state.kind==='euler'?'Γ':'H')+' ≈ '+zText({re:selection.real,im:selection.imag})+'\nMagnitude '+fmt(selection.magnitude)+' · phase '+fmt(selection.phase)+' rad':'Select a point on the surface to inspect it.';
+ $('readout').textContent=selection?'z = '+zText(selection)+'\n'+(state.kind==='euler'?'Γ':'H')+' ≈ '+zText({re:selection.real,im:selection.imag},valFmt)+'\nMagnitude '+valFmt(selection.magnitude)+' · phase '+fmt(selection.phase)+' rad':'Select a point on the surface to inspect it.';
  $('travel-note').textContent=selection&&!validSelection()?'Travel unavailable at high or boundary points.':'';
  canvasHint.textContent=state.view==='overview'?'Drag to orbit · Scroll or pinch to zoom · Click to inspect':'Drag to look · Click to inspect · Go to point to travel';
  $('stats').hidden=!state.stats;
@@ -85,9 +86,9 @@ function actualPoint(p){return evaluateGamma(state.kind,p.re,p.im);}
 function updateDesktopView(resetLook=true){
  world.position.set(0,0,0);world.quaternion.identity();world.scale.setScalar(1);
  camera.up.copy(up);camera.fov=state.view==='overview'?48:70;camera.updateProjectionMatrix();
- controls.enabled=state.view==='overview';
+ controls.enabled=state.view==='overview';scene.fog.density=state.view==='overview'?.014:.022;
  if(state.view==='overview'){
-  camera.position.set(-15,17,14);controls.target.set(-2.05,5,0);controls.update();
+  camera.position.set(-22,26,22);controls.target.set(-2.05,8,0);controls.update();
  }else{
   const p=actualPoint(groundAt);
   camera.position.set(p.re,Math.min(15,p.magnitude)+.65,p.im);
@@ -120,6 +121,7 @@ function updateXRView(align=false){
  // Align the entry view with the original mobile start direction (+Re, -Im).
  // Subsequent selected-point travel keeps the terrain orientation fixed.
  if(align)terrainYaw=yawOf(direction)+Math.PI/4;
+ scene.fog.density=.022;
  const placement=terrainPlacement(viewer,state.view,terrainYaw,actualPoint(groundAt));
  world.quaternion.copy(placement.quaternion);world.scale.setScalar(placement.scale);world.position.copy(placement.position);
  world.updateMatrixWorld(true);updateMarker();placeMenu();sync();
@@ -187,8 +189,8 @@ panel.configure(p=>{
  row('overview','Overview','surface','Start on surface',336,()=>setView('overview'),()=>setView('surface'),state.view==='overview',state.view==='surface');
  p.text(busy?'Building mesh…':selection?'z = '+zText(selection):'Point at terrain and trigger',54,480,40,'#a9ede4',600);
  if(selection){
-  p.text((state.kind==='euler'?'Γ':'H')+' ≈ '+zText({re:selection.real,im:selection.imag}),54,535,36);
-  p.text('|value| '+fmt(selection.magnitude)+'   ·   arg '+fmt(selection.phase),54,585,36);
+  p.text((state.kind==='euler'?'Γ':'H')+' ≈ '+zText({re:selection.real,im:selection.imag},valFmt),54,535,36);
+  p.text('|value| '+valFmt(selection.magnitude)+'   ·   arg '+fmt(selection.phase),54,585,36);
  }
  p.button('travel','Go to point',54,650,916,90,travel,{disabled:busy||!validSelection()});
  row('mag-lines','Magnitude lines','phase-lines','Phase lines',750,()=>toggleContour('mag'),()=>toggleContour('phase'),state.magLines,state.phaseLines,busy);
