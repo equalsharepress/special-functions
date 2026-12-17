@@ -43,5 +43,6 @@ For optional numerical testing with a recent Node.js (22+), install Three.js 0.1
 ## Initial validation
 
 - JS module syntax checks and 60 geometry cases passed against the pinned Three.js version.
-- The local headless browser executable was unavailable; visual browser testing and a genuine Quest 3 immersive session are still pending unless documented in a subsequent commit.
+- 2026-12-17 — GitHub Pages deployment confirmed. Both live browser previews loaded and rendered successfully in Chrome. Checked cube color change/counter, harmonic degree selection, complex/real switching, and sphere/radial endpoints visually. Unsupported desktop immersive VR is correctly disabled.
+- Physical Quest 3 session, tracked controller interaction, spatial-panel legibility, comfort, and performance remain untested.
 - First-pass interaction design intentionally prioritizes VR stability, controller input, and learning rather than production quality, hand tracking, or AR.
