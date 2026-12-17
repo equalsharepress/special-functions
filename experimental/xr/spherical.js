@@ -1,4 +1,4 @@
-import {THREE,createLab} from './xr-lab.js';
+import {THREE,createLab} from './xr-lab.js?v=0.2';
 import {harmonicGeometry} from './harmonics-model.js';
 const $=id=>document.getElementById(id);
 const state={n:3,m:2,basis:'real',morph:1};
@@ -72,7 +72,9 @@ lab.panel.configure(p=>{
     for(let i=0;i<=6;i++)g.addColorStop(i/6,'hsl('+i*60+' 78% 53%)');
     c.fillStyle=g;c.fillRect(380,722,590,36);
   }
-  p.button('reset','Reset pose and scale',54,800,916,90,()=>lab.resetPose());
-  p.text('Grip to grab · Both grips to scale',54,949,34,'#bdd4db');
+  const grabMode=lab.getGrabMode();
+  p.button('move-grip','Move grip',54,800,250,90,()=>lab.setGrabMode('move'),{active:grabMode==='move'});
+  p.button('turn-grip','Turn grip',320,800,250,90,()=>lab.setGrabMode('turn'),{active:grabMode==='turn'});
+  p.button('reset','Reset pose',586,800,384,90,()=>lab.resetPose());
 });
 sync();rebuild();

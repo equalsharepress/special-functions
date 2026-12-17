@@ -1,4 +1,4 @@
-# Experimental mathematics lab — v0.1
+# Experimental mathematics lab — v0.2
 
 This is a deliberately isolated, controller-first WebXR sandbox for Meta Quest 3 (and potentially other compatible devices). It is **not** a release of the book explorations. No entries are added to the publication registry; the mobile HTML, index, QR aliases and existing assets are unchanged.
 
@@ -14,11 +14,11 @@ Open [the XR lab index](./index.html) through an HTTPS web server (e.g., GitHub 
 1. Open the test scene in Quest Browser. Verify the **Enter VR** button appears and opens an immersive session.
 2. Look around and lean slightly. The world should stay stable; no artificial locomotion is implemented. Verify the panel is readable from seated and standing heights.
 3. Point either controller at the cube and pull the trigger. Verify the color and counter change. Point at the panel's Change color and Reset pose buttons and select them.
-4. Point at the cube, squeeze the grip, and move/rotate the controller. Release it. Squeeze both grips to rotate/scale. Releasing one grip should not cause a discontinuity; release both and reset. The grab target is intentionally a bounding sphere to accommodate narrow or separated lobes.
-5. Exit via system controls; check the desktop-style preview returns and re-entry works.
+4. With Move selected, point at the cube and squeeze grip, then sweep the pointing ray or move the hand. Nearby grabs follow hand translation. Confirm the object moves in the expected direction without rotating. Select Turn to rotate it in place using wrist orientation. With both grips held, spread hands to scale, rotate the line between the hands to turn, and move the midpoint to translate. Release one grip without a jump; release both and reset. The grab target is intentionally a bounding sphere to accommodate narrow or separated lobes.
+5. Select × in the top right to minimize the menu into a circle; select the circular menu glyph to reopen it. Choose Exit to browser and confirm the existing browser page returns with the parameters intact; use the back link to the XR lab index. Re-enter VR to check session reset.
 6. Repeat the controls in Spherical harmonics. Check n,m bounds, real/complex selection, sphere/radial endpoints and intermediate morphs, reset pose, comfortable scale, and smooth head tracking. Report frame stutter, clipping, legibility, orientation, control conflicts, or anything uncomfortable.
 
-Use a clear physical space, or remain seated. Do not walk beyond the headset boundary. No hand tracking, teleportation, passthrough, anchors or mixed-reality sessions are implemented in v0.1. Those are future experiments.
+Use a clear physical space, or remain seated. Do not walk beyond the headset boundary. No hand tracking, teleportation, passthrough, anchors or mixed-reality sessions are implemented in v0.2. Those are future experiments.
 
 ## Mathematical provenance
 
@@ -31,18 +31,31 @@ New continuous geometric morph: r = (1-t) + t |Y| / max|Y|, t in [0,1]. Real sig
 ## Development structure
 
 - `xr-lab.js`: shared experimental scene initialization, VR capability/session lifecycle, floor-relative placement, spatial canvas panel, tracked ray selection, grab state, and animation loop. Used only by these two XR pages.
+- `grab-transforms.js`: separately testable poses for one- and two-handed manipulation. Uses standard WebXR input events rather than Quest-specific button assignments.
 - `harmonics-model.js`: reusable mathematical mesh generation independent of UI and camera.
 - `demo.js`, `spherical.js`: page-specific controls and state.
 - `lab.css`: ordinary browser UI; immersive UI is rendered into the scene.
 - `math-smoke.mjs`: optional Node smoke tests for recurrence, normalization, finite sampled geometry, index count, radius bounds, and parameter validation.
+- `interaction-smoke.mjs`: optional Node checks for pose transforms, grab rebasing, visibility/menu hit boxes and callbacks (mock canvas, not an XR session).
 
 All runtime dependencies are pinned to Three.js 0.186.1 from jsDelivr, matching the original harmonic page. The prototype requires internet access to load this dependency. There is no dependency on an existing mobile HTML file at runtime. Keep future changes under this directory until demonstrated reuse justifies extracting modules shared with the mobile collection. Use small commits/PRs to record experimental decisions and results.
 
-For optional numerical testing with a recent Node.js (22+), install Three.js 0.186.1 in the checkout without modifying tracked files (e.g., `npm install --no-save --no-package-lock three@0.186.1`), then run `node experimental/xr/math-smoke.mjs`. Do not commit node_modules. The pages themselves need no npm installation.
+For optional numerical testing with a recent Node.js (22+), install Three.js 0.186.1 in the checkout without modifying tracked files (e.g., `npm install --no-save --no-package-lock three@0.186.1`), then run `node experimental/xr/math-smoke.mjs` and `node experimental/xr/interaction-smoke.mjs`. Do not commit node_modules. The pages themselves need no npm installation.
 
 ## Initial validation
 
 - JS module syntax checks and 60 geometry cases passed against the pinned Three.js version.
 - 2026-12-17 — GitHub Pages deployment confirmed. Both live browser previews loaded and rendered successfully in Chrome. Checked cube color change/counter, harmonic degree selection, complex/real switching, and sphere/radial endpoints visually. Unsupported desktop immersive VR is correctly disabled.
-- Physical Quest 3 session, tracked controller interaction, spatial-panel legibility, comfort, and performance remain untested.
+- 2026-12-17 — Author's physical Quest 3 test of v0.1: both scenes worked; motion smooth, menu controls effective, test scene intuitive. Controller manipulation less intuitive than phone gestures, especially ambiguity between translating and turning; menu text slightly blurry; menu should collapse; system menu exit returned to headset home; minor non-distracting triangulation. 
 - First-pass interaction design intentionally prioritizes VR stability, controller input, and learning rather than production quality, hand tracking, or AR.
+
+## v0.2 — response to first headset feedback
+
+- Spatial panels now use a 2048 × 2048 texture (1024 logical coordinates, 2× rasterization), anisotropic filtering where available, and lighter fixed foveation (0.1 rather than 0.5). These are experiments in improving legibility; actual sharpness and headset performance need retesting. No increase in framebuffer scale or harmonic mesh resolution for now.
+- Shared top-right × collapses the panel to a world-space circular menu glyph; trigger selects it to reopen. The spatial menu is intentionally rendered in front of overlapping sculpture geometry and prioritized by pointer selection, so controls remain usable when objects overlap.
+- Exit to browser ends the immersive session through `XRSession.end()`; the existing page and harmonic parameters persist. The ordinary back link leads to the lab index.
+- One-grip Move mode (default) preserves object orientation. Remote grabs follow the pointing ray at a fixed depth, retaining the initial offset; near grabs follow grip position. Turn mode rotates about the object center without translation. Two grips rotate and scale about the center; only movement of their midpoint translates the center. Grips are re-baselined when modes or the number of controllers change. These semantics apply to both scenes.
+- Keep the WebXR test scene as the diagnostic sandbox and optional hands-on tutorial. The harmonic page links to it instead of duplicating detailed instructions. No Quest-specific button combinations, changes to mobile files, or registry additions.
+- v0.2 physical headset validation remains pending. Check menu legibility, collapse/reopen and exit; compare Move versus Turn and transitions between one and two grips. The minor triangulation of v0.1 was not distracting, so preserve the original XR mesh resolution pending further feedback.
+
+- v0.2 software checks: JavaScript syntax, 60 harmonic geometry cases, and interaction smoke tests for independent Move/Turn, centered dual transforms, re-baselining, 2× canvas dimensions, menu hit mapping, collapse/reopen, and exit callback passed with Three.js 0.186.1. These tests do not emulate a physical XR session.
