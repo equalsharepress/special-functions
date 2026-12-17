@@ -1,4 +1,4 @@
-import {THREE,createLab} from './xr-lab.js?v=0.2';
+import {THREE,createLab} from './xr-lab.js?v=0.3';
 const $=id=>document.getElementById(id);
 const colors=[0x83d6cd,0xe5ae6f,0xa5a5ef,0xe57b8c];
 let count=0,lab;
