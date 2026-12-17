@@ -4,10 +4,10 @@ import {THREE,SpatialPanel} from './xr-lab.js?v=0.3';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {createCloudSkyTexture} from './sky-texture.js';
 import {buildGammaLandscape,evaluateGamma,travelAllowed} from './gamma-model.js?v=0.1';
-import {horizontalForward,yawOf,terrainPlacement} from './gamma-navigation.js?v=0.1';
+import {horizontalForward,yawOf,terrainPlacement,scaleAbout,turnAbout,SURFACE_SCALES,SNAP_ANGLE,snapTurnInput,isDoubleSelection} from './gamma-navigation.js?v=0.2';
 const $=id=>document.getElementById(id);
 const stage=$('stage'),enter=$('enter'),status=$('status'),canvasHint=$('hint');
-const state={kind:'euler',quality:'standard',color:'phase',ground:true,sky:'clouds',view:'overview',stats:false,magLines:false,phaseLines:false};
+const state={kind:'euler',quality:'high',color:'phase',ground:true,sky:'clouds',view:'overview',stats:false,magLines:false,phaseLines:false,seated:false,surfaceScale:1};
 const start={re:-7.709,im:5.4232};
 const scene=new THREE.Scene();scene.background=new THREE.Color('#18232e');
 scene.fog=new THREE.FogExp2('#2b3b4c',.022);
@@ -38,22 +38,23 @@ const up=v(0,1,0),forward=v(0,0,-1),q=new THREE.Quaternion();
 let landscape=null,selection=null,selectedLocal=null,buildMs=0,busy=false,session=null,supported=false,starting=false,ending=false,anchored=false;
 let viewer=null,groundAt=start,groundYaw=-.8024,groundPitch=.3240,terrainYaw=0;
 let frameCount=0,statsStart=0,callbackHz=0;
+let lastTap=null,optionsSection='navigation';
 const clamp=THREE.MathUtils.clamp;
 const fmt=(n,d=3)=>Number.isFinite(n)?(Math.abs(n)<10**(-d-1)?0:n).toFixed(d):'—';
 const valFmt=n=>Number.isFinite(n)&&n!==0&&(Math.abs(n)<.001||Math.abs(n)>=1e5)?n.toExponential(2):fmt(n);
 const zText=(p,format=fmt)=>format(p.re)+' '+(p.im>=0?'+':'−')+' '+format(Math.abs(p.im))+'i';
 function statusText(s){status.textContent=s;}
 function validSelection(){return travelAllowed(selection);}
-function clearSelection(){selection=null;selectedLocal=null;marker.visible=false;}
+function clearSelection(){selection=null;selectedLocal=null;marker.visible=false;lastTap=null;}
 function updateMarker(){
  if(!selectedLocal){marker.visible=false;return;}
  world.updateMatrixWorld(true);marker.position.copy(world.localToWorld(selectedLocal.clone()));
  marker.scale.setScalar(renderer.xr.isPresenting?(state.view==='overview'?.022:.065):.07);
- marker.visible=true;
+ marker.visible=true;marker.updateMatrixWorld(true);
 }
 function sync(){
  for(const [id,on] of Object.entries({euler:state.kind==='euler',hadamard:state.kind==='hadamard',phase:state.color==='phase',stone:state.color==='stone',overview:state.view==='overview',surface:state.view==='surface',
- 'ground-toggle':state.ground,'sky-toggle':state.sky==='clouds','mesh-toggle':state.quality==='high','stats-toggle':state.stats,'mag-lines':state.magLines,'phase-lines':state.phaseLines})){
+ 'ground-toggle':state.ground,'sky-toggle':state.sky==='clouds','mesh-toggle':state.quality==='high','stats-toggle':state.stats,'mag-lines':state.magLines,'phase-lines':state.phaseLines,standing:!state.seated,seated:state.seated,'scale-1':state.surfaceScale===1,'scale-2':state.surfaceScale===2,'scale-4':state.surfaceScale===4})){
   $(id).setAttribute('aria-pressed',String(on));
  }
  $('ground-toggle').textContent='Plane: '+(state.ground?'On':'Off');
@@ -61,12 +62,14 @@ function sync(){
  $('mesh-toggle').textContent='Mesh: '+(state.quality==='high'?'High':'Standard');
  $('stats-toggle').textContent='Diagnostics: '+(state.stats?'On':'Off');
  $('travel').disabled=busy||!validSelection();
+ $('turn-controls').hidden=!state.seated||state.view!=='surface';
+ $('scale-note').textContent=state.surfaceScale+' m per mathematical unit'+(state.view==='overview'?' · applies on surface':'');
  $('euler').disabled=$('hadamard').disabled=$('mesh-toggle').disabled=$('mag-lines').disabled=$('phase-lines').disabled=busy;
  $('legend').hidden=state.color!=='phase';
  $('function-note').textContent=state.kind==='euler'?'Euler Γ: pole tips fade above height 15.':'Hadamard H is entire; high wings fade for display.';
  $('readout').textContent=selection?'z = '+zText(selection)+'\n'+(state.kind==='euler'?'Γ':'H')+' ≈ '+zText({re:selection.real,im:selection.imag},valFmt)+'\nMagnitude '+valFmt(selection.magnitude)+' · phase '+fmt(selection.phase)+' rad':'Select a point on the surface to inspect it.';
  $('travel-note').textContent=selection&&!validSelection()?'Travel unavailable at high or boundary points.':'';
- canvasHint.textContent=state.view==='overview'?'Drag to orbit · Scroll or pinch to zoom · Click to inspect':'Drag to look · Click to inspect · Go to point to travel';
+ canvasHint.textContent=state.view==='overview'?'Drag to orbit · Scroll/pinch to zoom · Double-click to travel':'Drag to look · Click to inspect · Double-click to travel';
  $('stats').hidden=!state.stats;
  updateStatsText();panel.redraw();
 }
@@ -91,7 +94,7 @@ function updateDesktopView(resetLook=true){
   camera.position.set(-22,26,22);controls.target.set(-2.05,8,0);controls.update();
  }else{
   const p=actualPoint(groundAt);
-  camera.position.set(p.re,Math.min(15,p.magnitude)+.65,p.im);
+  camera.position.set(p.re,Math.min(15,p.magnitude)+.65/state.surfaceScale,p.im);
   if(resetLook){groundYaw=-.8024;groundPitch=.324;}
   lookGround();
  }
@@ -107,10 +110,10 @@ function readViewer(frame){
  const a=p.transform.position,b=p.transform.orientation;
  return {pos:v(a.x,a.y,a.z),quat:new THREE.Quaternion(b.x,b.y,b.z,b.w)};
 }
-function placeMenu(){
+function placeMenu(centered=true){
  if(!viewer)return;
  const d=horizontalForward(viewer),right=d.clone().cross(up).normalize();
- panel.mesh.position.copy(viewer.pos).addScaledVector(d,1.55).addScaledVector(right,.47);
+ panel.mesh.position.copy(viewer.pos).addScaledVector(d,1.55).addScaledVector(right,centered?0:.47);
  panel.mesh.position.y=viewer.pos.y-.12;
  panel.mesh.quaternion.setFromAxisAngle(up,yawOf(d));
  panel.mesh.visible=true;panel.setHover(null);
@@ -121,15 +124,43 @@ function updateXRView(align=false){
  // Align the entry view with the original mobile start direction (+Re, -Im).
  // Subsequent selected-point travel keeps the terrain orientation fixed.
  if(align)terrainYaw=yawOf(direction)+Math.PI/4;
- scene.fog.density=.022;
- const placement=terrainPlacement(viewer,state.view,terrainYaw,actualPoint(groundAt));
- world.quaternion.copy(placement.quaternion);world.scale.setScalar(placement.scale);world.position.copy(placement.position);
- world.updateMatrixWorld(true);updateMarker();placeMenu();sync();
+ scene.fog.density=.022/(state.view==='surface'?state.surfaceScale:1);
+ applyPlacement(terrainPlacement(viewer,state.view,terrainYaw,actualPoint(groundAt),state.surfaceScale));
+ if(!panel.mesh.visible)placeMenu(false);
+ sync();
 }
 function setView(mode,p=start){
- state.view=mode;groundAt=p;
+ lastTap=null;state.view=mode;groundAt=p;
  if(renderer.xr.isPresenting){if(anchored)updateXRView(mode==='overview'||p===start);}
  else updateDesktopView(p===start);
+}
+function placementNow(){return {position:world.position,quaternion:world.quaternion,scale:world.scale.x};}
+function applyPlacement(p){
+ world.position.copy(p.position);world.quaternion.copy(p.quaternion);world.scale.setScalar(p.scale);
+ world.updateMatrixWorld(true);updateMarker();
+}
+function setSeated(seated){
+ state.seated=seated;lastTap=null;
+ for(const c of controllers)c.turnLatched=true;
+ sync();
+}
+function setScale(scale){
+ if(!SURFACE_SCALES.includes(scale)||scale===state.surfaceScale)return;
+ state.surfaceScale=scale;lastTap=null;
+ if(state.view==='surface'){
+  if(renderer.xr.isPresenting&&anchored&&viewer){
+   applyPlacement(scaleAbout(placementNow(),v(viewer.pos.x,0,viewer.pos.z),scale));scene.fog.density=.022/scale;
+  }else if(!renderer.xr.isPresenting)updateDesktopView(false);
+ }
+ sync();
+}
+function turnView(direction){
+ if(!state.seated||state.view!=='surface')return;
+ lastTap=null;const delta=direction*SNAP_ANGLE;
+ if(renderer.xr.isPresenting&&anchored&&viewer){
+  // Inverse view rotation: turn the world about the viewer's own vertical axis.
+  applyPlacement(turnAbout(placementNow(),viewer.pos,delta));terrainYaw+=delta;sky.rotation.y+=delta;
+ }else if(!renderer.xr.isPresenting){groundYaw+=delta;lookGround();}
 }
 function travel(){
  if(busy||!validSelection())return;
@@ -166,8 +197,16 @@ function toggleContour(type){
   finally{busy=false;sync();}
  },40);
 }
-function inspect(ray){
- if(!landscape||busy)return;
+function inspect(ray,source){
+ if(!landscape||busy){lastTap=null;return;}
+ const time=performance.now();
+ // The visible marker is deliberately selectable too; it may be over another triangle.
+ const sphereHit=marker.visible&&ray.intersectObject(marker,false)[0];
+ if(sphereHit&&selection){
+  const next={source,time,point:marker.position.clone(),distance:sphereHit.distance};
+  if(validSelection()&&isDoubleSelection(lastTap,next,true)){lastTap=null;travel();return;}
+  lastTap=next;return;
+ }
  world.updateMatrixWorld(true);
  const hits=ray.intersectObjects(landscape.surfaces.map(s=>s.mesh),false);
  for(const hit of hits){
@@ -175,8 +214,11 @@ function inspect(ray){
   if(local.y>=24.5)continue;
   const p=actualPoint({re:local.x,im:local.z});
   if(!Number.isFinite(p.magnitude)||p.magnitude>=25)continue;
-  selection=p;selectedLocal=local;updateMarker();sync();return;
+  const next={source,time,point:hit.point.clone(),distance:hit.distance};
+  if(validSelection()&&travelAllowed(p)&&isDoubleSelection(lastTap,next)){lastTap=null;travel();return;}
+  selection=p;selectedLocal=local;lastTap=next;updateMarker();sync();return;
  }
+ lastTap=null;
 }
 panel.configure(p=>{
  p.text('Gamma landscape',54,59,50,'#f1f8fa',700);
@@ -192,25 +234,46 @@ panel.configure(p=>{
   p.text((state.kind==='euler'?'Γ':'H')+' ≈ '+zText({re:selection.real,im:selection.imag},valFmt),54,535,36);
   p.text('|value| '+valFmt(selection.magnitude)+'   ·   arg '+fmt(selection.phase),54,585,36);
  }
- p.button('travel','Go to point',54,650,916,90,travel,{disabled:busy||!validSelection()});
+ if(state.seated&&state.view==='surface'){
+  p.button('turn-left','← 30°',54,650,190,90,()=>turnView(-1));
+  p.button('travel','Go to point',260,650,504,90,travel,{disabled:busy||!validSelection()});
+  p.button('turn-right','30° →',780,650,190,90,()=>turnView(1));
+ }else p.button('travel','Go to point',54,650,916,90,travel,{disabled:busy||!validSelection()});
  row('mag-lines','Magnitude lines','phase-lines','Phase lines',750,()=>toggleContour('mag'),()=>toggleContour('phase'),state.magLines,state.phaseLines,busy);
- p.text(selection&&!validSelection()?'High or edge point; choose another.':'Trigger: inspect   ·   Grip: summon menu',54,869,32,'#bdd4db');
+ p.text(selection&&!validSelection()?'High or edge point; choose another.':'Grip: menu   ·   Double trigger: travel',54,869,32,'#bdd4db');
 });
 panel.configureOptions(p=>{
  p.text('Options',54,59,50,'#f1f8fa',700);
- const pair=(label,y,a,b,active,fn,off=false)=>{
-  p.text(label,54,y,38,'#e6f4f4',600);
-  p.button(label+'-a',a,54,y+42,445,80,()=>fn(true),{active,disabled:off});
-  p.button(label+'-b',b,525,y+42,445,80,()=>fn(false),{active:!active,disabled:off});
- };
- pair('Coordinate plane',135,'On','Off',state.ground,a=>{state.ground=a;environment();});
- pair('Sky',285,'Clouds','Plain',state.sky==='clouds',a=>{state.sky=a?'clouds':'plain';environment();});
- pair('Mesh detail',435,'High','Standard',state.quality==='high',a=>changeMesh(state.kind,a?'high':'standard'),busy);
- pair('Diagnostics',585,'On','Off',state.stats,a=>{state.stats=a;sync();});
- if(state.stats){
-  p.text((landscape?landscape.triangles.toLocaleString():'—')+' triangles · '+(landscape?landscape.contourSegments().toLocaleString():'—')+' lines',54,755,34,'#bdd4db');
-  p.text((callbackHz?Math.round(callbackHz):'—')+' callbacks/s · build '+Math.round(buildMs)+' ms',54,802,36,'#bdd4db');
- }else p.text('Standard is the initial performance baseline.',54,775,34,'#bdd4db');
+ p.button('navigation-options','Navigation',54,108,445,75,()=>{optionsSection='navigation';panel.redraw();},{active:optionsSection==='navigation'});
+ p.button('display-options','Display',525,108,445,75,()=>{optionsSection='display';panel.redraw();},{active:optionsSection==='display'});
+ if(optionsSection==='navigation'){
+  p.text('Exploration posture',54,236,38,'#e6f4f4',600);
+  p.button('standing','Standing',54,273,445,82,()=>setSeated(false),{active:!state.seated});
+  p.button('seated','Seated',525,273,445,82,()=>setSeated(true),{active:state.seated});
+  p.text('Relative landscape size',54,415,38,'#e6f4f4',600);
+  for(const [i,scale] of SURFACE_SCALES.entries()){
+   p.button('scale-'+scale,scale+'×',54+i*309,455,298,82,()=>setScale(scale),{active:state.surfaceScale===scale});
+  }
+  p.text(state.surfaceScale+' m per mathematical unit on surface',54,592,35,'#bdd4db');
+  p.text(state.seated?'Thumbstick or main-menu arrows: 30° turns.':'Stand or turn naturally within your clear space.',54,675,32,'#bdd4db');
+  if(state.seated)p.text('Release the thumbstick between turns.',54,720,32,'#bdd4db');
+  p.text('Double trigger on a point to travel.',54,784,34,'#bdd4db');
+  p.text('Grip summons the menu in front of you.',54,835,34,'#bdd4db');
+ }else{
+  const pair=(label,y,a,b,active,fn,off=false)=>{
+   p.text(label,54,y+40,34,'#e6f4f4',600);
+   p.button(label+'-a',a,400,y,270,80,()=>fn(true),{active,disabled:off});
+   p.button(label+'-b',b,686,y,284,80,()=>fn(false),{active:!active,disabled:off});
+  };
+  pair('Coordinate plane',220,'On','Off',state.ground,a=>{state.ground=a;environment();});
+  pair('Sky',335,'Clouds','Plain',state.sky==='clouds',a=>{state.sky=a?'clouds':'plain';environment();});
+  pair('Mesh detail',450,'High','Standard',state.quality==='high',a=>changeMesh(state.kind,a?'high':'standard'),busy);
+  pair('Diagnostics',565,'On','Off',state.stats,a=>{state.stats=a;sync();});
+  if(state.stats){
+   p.text((landscape?landscape.triangles.toLocaleString():'—')+' triangles · '+(landscape?landscape.contourSegments().toLocaleString():'—')+' lines',54,755,34,'#bdd4db');
+   p.text((callbackHz?Math.round(callbackHz):'—')+' callbacks/s · build '+Math.round(buildMs)+' ms',54,802,36,'#bdd4db');
+  }else p.text('High is the default; Standard is available.',54,775,34,'#bdd4db');
+ }
 });
 panel.onExit=exitVR;
 const controllers=[];
@@ -218,20 +281,29 @@ for(let i=0;i<2;i++){
  const ray=renderer.xr.getController(i),grip=renderer.xr.getControllerGrip(i);
  const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints([v(0,0,-.025),v(0,0,-1)]),new THREE.LineBasicMaterial({color:0x9fefe5,transparent:true,opacity:.72}));
  ray.add(line);grip.add(new THREE.Mesh(new THREE.SphereGeometry(.027,32,24),new THREE.MeshStandardMaterial({color:0xa3c9d8})));
- scene.add(ray,grip);const c={ray,grip,line,connected:false};controllers.push(c);
- ray.addEventListener('connected',()=>c.connected=true);
- ray.addEventListener('disconnected',()=>c.connected=false);
- ray.addEventListener('squeezestart',()=>{if(anchored){placeMenu();panel.setCollapsed(false);}});
+ scene.add(ray,grip);const c={ray,grip,line,connected:false,source:null,turnLatched:true};controllers.push(c);
+ ray.addEventListener('connected',e=>{c.connected=true;c.source=e.data;c.turnLatched=true;});
+ ray.addEventListener('disconnected',()=>{c.connected=false;c.source=null;c.turnLatched=true;if(lastTap?.source===c)lastTap=null;});
+ ray.addEventListener('squeezestart',()=>{if(anchored){lastTap=null;placeMenu();panel.setCollapsed(false);}});
  ray.addEventListener('selectstart',()=>{
   if(!anchored)return;
   setRay(raycaster,c);
   const hit=panel.mesh.visible?raycaster.intersectObject(panel.mesh,false)[0]:null;
-  if(hit){panel.hit(hit.uv)?.action();panel.redraw();}else inspect(raycaster);
+  if(hit){lastTap=null;panel.hit(hit.uv)?.action();panel.redraw();}else inspect(raycaster,c);
  });
 }
 function setRay(r,c){
  c.ray.updateWorldMatrix(true,false);
  c.ray.getWorldQuaternion(q);r.set(c.ray.getWorldPosition(v()),forward.clone().applyQuaternion(q).normalize());
+}
+function updateSnapTurns(){
+ let direction=0;
+ for(const c of controllers){
+  if(!c.connected)continue;
+  const step=snapTurnInput(c.source?.gamepad,c.turnLatched);c.turnLatched=step.latched;
+  if(!direction&&step.direction)direction=step.direction;
+ }
+ if(direction&&state.seated&&state.view==='surface')turnView(direction);
 }
 function updateRays(){
  let hover=null;
@@ -246,12 +318,13 @@ function updateRays(){
 let pointerDown=null;
 const canvas=renderer.domElement;
 canvas.addEventListener('pointerdown',e=>{
- if(renderer.xr.isPresenting||e.button!==0||pointerDown)return;
+ if(renderer.xr.isPresenting||e.button!==0)return;
+ if(pointerDown){pointerDown.drag=true;lastTap=null;return;}
  pointerDown={id:e.pointerId,x:e.clientX,y:e.clientY,lastX:e.clientX,lastY:e.clientY,drag:false};
 });
 canvas.addEventListener('pointermove',e=>{
  if(pointerDown?.id!==e.pointerId)return;
- const p=pointerDown;if(Math.hypot(e.clientX-p.x,e.clientY-p.y)>5)p.drag=true;
+ const p=pointerDown;if(Math.hypot(e.clientX-p.x,e.clientY-p.y)>5){p.drag=true;lastTap=null;}
  if(state.view==='surface'&&p.drag){
   groundYaw-=(e.clientX-p.lastX)*.0045;
   groundPitch=clamp(groundPitch+(e.clientY-p.lastY)*.0045,-1.48,1.48);lookGround();
@@ -261,16 +334,19 @@ canvas.addEventListener('pointermove',e=>{
 canvas.addEventListener('pointerup',e=>{
  if(pointerDown?.id!==e.pointerId)return;
  const p=pointerDown;pointerDown=null;
- if(p.drag||Math.hypot(e.clientX-p.x,e.clientY-p.y)>5)return;
+ if(p.drag||Math.hypot(e.clientX-p.x,e.clientY-p.y)>5){lastTap=null;return;}
  const r=canvas.getBoundingClientRect();pointer.set(2*(e.clientX-r.left)/r.width-1,1-2*(e.clientY-r.top)/r.height);
- raycaster.setFromCamera(pointer,camera);inspect(raycaster);
+ raycaster.setFromCamera(pointer,camera);inspect(raycaster,'desktop:'+e.pointerType);
 });
-canvas.addEventListener('pointercancel',()=>pointerDown=null);
+canvas.addEventListener('pointercancel',()=>{pointerDown=null;lastTap=null;});
 canvas.addEventListener('pointerleave',()=>{if(state.view==='surface')pointerDown=null;});
 $('euler').onclick=()=>changeMesh('euler',state.quality);$('hadamard').onclick=()=>changeMesh('hadamard',state.quality);
 $('mag-lines').onclick=()=>toggleContour('mag');$('phase-lines').onclick=()=>toggleContour('phase');
 $('phase').onclick=()=>setColor('phase');$('stone').onclick=()=>setColor('stone');
 $('overview').onclick=()=>setView('overview');$('surface').onclick=()=>setView('surface');$('travel').onclick=travel;
+$('standing').onclick=()=>setSeated(false);$('seated').onclick=()=>setSeated(true);
+for(const scale of SURFACE_SCALES)$('scale-'+scale).onclick=()=>setScale(scale);
+$('turn-left').onclick=()=>turnView(-1);$('turn-right').onclick=()=>turnView(1);
 $('ground-toggle').onclick=()=>{state.ground=!state.ground;environment();};
 $('sky-toggle').onclick=()=>{state.sky=state.sky==='clouds'?'plain':'clouds';environment();};
 $('mesh-toggle').onclick=()=>changeMesh(state.kind,state.quality==='high'?'standard':'high');
@@ -293,7 +369,7 @@ async function exitVR(){
  try{await session.end();}catch(e){ending=false;panel.exitPending=false;panel.exitLabel='Exit failed · retry';panel.redraw();statusText(e.message);}
 }
 function restore(){
- session=null;starting=ending=anchored=false;viewer=null;panel.mesh.visible=false;panel.exitPending=false;panel.exitLabel='Exit to browser';
+ session=null;starting=ending=anchored=false;viewer=null;lastTap=null;sky.rotation.y=0;panel.mesh.visible=false;panel.exitPending=false;panel.exitLabel='Exit to browser';
  panel.setCollapsed(false);panel.setPage('main');panel.setHover(null);
  updateDesktopView();resize();enter.disabled=!supported;enter.textContent=supported?'Enter VR':'VR unavailable';statusText('VR ended. Desktop preview restored.');
 }
@@ -313,10 +389,10 @@ renderer.setAnimationLoop((time,frame)=>{
  if(renderer.xr.isPresenting){
   viewer=readViewer(frame)||viewer;
   if(viewer&&!anchored){
-   anchored=true;panel.setCollapsed(false);panel.setPage('main');panel.exitPending=false;panel.exitLabel='Exit to browser';
+   anchored=true;lastTap=null;optionsSection='navigation';panel.setCollapsed(false);panel.setPage('main');panel.exitPending=false;panel.exitLabel='Exit to browser';
    updateXRView(true);
   }
-  if(anchored)updateRays();
+  if(anchored){updateSnapTurns();updateRays();}
   if(viewer)sky.position.copy(viewer.pos);
  }else{
   if(controls.enabled)controls.update();
@@ -326,7 +402,7 @@ renderer.setAnimationLoop((time,frame)=>{
  if(!statsStart)statsStart=time;frameCount++;
  if(time-statsStart>=1250){
   callbackHz=frameCount*1000/(time-statsStart);statsStart=time;frameCount=0;
-  if(state.stats){updateStatsText();if(panel.page==='options'&&!panel.collapsed&&panel.mesh.visible)panel.redraw();}
+  if(state.stats){updateStatsText();if(panel.page==='options'&&optionsSection==='display'&&!panel.collapsed&&panel.mesh.visible)panel.redraw();}
  }
 });
 environment();updateDesktopView();resize();changeMesh(state.kind,state.quality);checkSupport();

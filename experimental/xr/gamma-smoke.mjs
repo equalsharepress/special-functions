@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import {evaluateGamma,buildGammaLandscape,travelAllowed,QUALITY} from './gamma-model.js';
-import {horizontalForward,yawOf,terrainPlacement} from './gamma-navigation.js';
+import {horizontalForward,yawOf,terrainPlacement,scaleAbout,turnAbout,SURFACE_SCALES,SNAP_ANGLE,snapTurnInput,isDoubleSelection} from './gamma-navigation.js';
 const close=(a,b,t=1e-10)=>assert.ok(Math.abs(a-b)<t*Math.max(1,Math.abs(b)),a+' vs '+b);
 for(const kind of ['euler','hadamard']){
  for(let n=1;n<=5;n++){
@@ -53,4 +53,43 @@ assert.ok(map(vector(p.re,p.magnitude,p.im),surface).distanceTo(vector(2,0,-3))<
 const overview=terrainPlacement(viewer,'overview',yaw,p);
 const expected=viewer.pos.clone().addScaledVector(horizontalForward(viewer),2.45);expected.y-=.5;
 assert.ok(map(vector(-2.05,4,0),overview).distanceTo(expected)<1e-12);
-console.log('Gamma numerical, mesh, contour and viewpoint tests passed:',counts);
+// All sizes place the selected mathematical point under the tracked floor.
+for(const size of SURFACE_SCALES){
+ const t=terrainPlacement(viewer,'surface',yaw,p,size);
+ assert.equal(t.scale,size);
+ assert.ok(map(vector(p.re,p.magnitude,p.im),t).distanceTo(vector(2,0,-3))<1e-12);
+}
+assert.equal(terrainPlacement(viewer,'overview',yaw,p,4).scale,overview.scale);
+// If the visitor has walked away from the initial anchor, use their current pivot.
+const walked=vector(2.8,0,-2.5);
+const inverse=(v,t)=>v.sub(t.position).applyQuaternion(t.quaternion.clone().invert()).divideScalar(t.scale);
+const beneath=inverse(walked.clone(),surface);
+const enlarged=scaleAbout(surface,walked,4);
+assert.ok(map(beneath.clone(),enlarged).distanceTo(walked)<1e-12);
+const turned=turnAbout(enlarged,viewer.pos,SNAP_ANGLE);
+const headLocal=inverse(viewer.pos.clone(),enlarged);
+assert.ok(map(headLocal.clone(),turned).distanceTo(viewer.pos)<1e-12);
+const unturned=turnAbout(turned,viewer.pos,-SNAP_ANGLE);
+assert.ok(unturned.position.distanceTo(enlarged.position)<1e-12);
+assert.ok(Math.abs(Math.abs(unturned.quaternion.dot(enlarged.quaternion))-1)<1e-12);
+assert.equal(turned.scale,4);
+// Standard thumbstick only; one discrete turn per push and neutral release.
+const gamepad=x=>({mapping:'xr-standard',axes:[0,0,x,0]});
+assert.deepEqual(snapTurnInput(gamepad(0),true),{latched:false,direction:0});
+assert.deepEqual(snapTurnInput(gamepad(.8),false),{latched:true,direction:1});
+assert.deepEqual(snapTurnInput(gamepad(.8),true),{latched:true,direction:0});
+assert.deepEqual(snapTurnInput(gamepad(-.8),true),{latched:true,direction:0});
+assert.deepEqual(snapTurnInput(gamepad(.2),true),{latched:false,direction:0});
+assert.deepEqual(snapTurnInput(gamepad(-.8),false),{latched:true,direction:-1});
+assert.deepEqual(snapTurnInput({mapping:'',axes:[0,0,1,0]},false),{latched:false,direction:0});
+assert.deepEqual(snapTurnInput({mapping:'xr-standard',axes:[1,0]},false),{latched:false,direction:0});
+// No second activation on a different controller, late press, or distant point.
+const hit=(source,time,pt,distance=3)=>({source,time,point:pt,distance});
+const tap=hit('left',1000,vector(0,0,0));
+assert.ok(isDoubleSelection(tap,hit('left',1300,vector(.1,0,0))));
+assert.ok(isDoubleSelection(tap,hit('left',1400,vector(1,0,0)),true));
+assert.ok(!isDoubleSelection(tap,hit('right',1300,vector(0,0,0)),true));
+assert.ok(!isDoubleSelection(tap,hit('left',1501,vector(0,0,0)),true));
+assert.ok(!isDoubleSelection(tap,hit('left',1300,vector(1,0,0))));
+assert.ok(!isDoubleSelection(null,hit('left',1300,vector(0,0,0))));
+console.log('Gamma numerical, mesh, contour, viewpoint, scale, snap-turn and double-selection tests passed:',counts);
