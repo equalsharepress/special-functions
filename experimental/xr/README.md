@@ -59,3 +59,5 @@ For optional numerical testing with a recent Node.js (22+), install Three.js 0.1
 - v0.2 physical headset validation remains pending. Check menu legibility, collapse/reopen and exit; compare Move versus Turn and transitions between one and two grips. The minor triangulation of v0.1 was not distracting, so preserve the original XR mesh resolution pending further feedback.
 
 - v0.2 software checks: JavaScript syntax, 60 harmonic geometry cases, and interaction smoke tests for independent Move/Turn, centered dual transforms, re-baselining, 2× canvas dimensions, menu hit mapping, collapse/reopen, and exit callback passed with Three.js 0.186.1. These tests do not emulate a physical XR session.
+
+- 2026-12-17 — Live GitHub Pages v0.2 verified in Chrome: both scenes initialized and rendered; cube color change/counter and harmonic degree/basis changes responded. Desktop preview correctly reports no immersive device. Physical v0.2 testing still pending.
