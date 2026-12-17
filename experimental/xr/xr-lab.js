@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import {applySingleGrab,applyDualGrab} from './grab-transforms.js';
+import {createCloudSkyTexture} from './sky-texture.js';
 export { THREE };
 
 const Y = new THREE.Vector3(0,1,0);
@@ -15,7 +16,7 @@ export class SpatialPanel {
   constructor(width=.90,height=.90) {
     // Keep logical drawing coordinates and hit boxes at 1024; render at 2x density.
     this.canvas=document.createElement('canvas'); this.canvas.width=this.canvas.height=2048;
-    this.ctx=this.canvas.getContext('2d'); this.ctx.setTransform(2,0,0,2,0,0);
+    this.ctx=this.canvas.getContext('2d',{alpha:false}); this.ctx.setTransform(2,0,0,2,0,0);
     this.texture=new THREE.CanvasTexture(this.canvas);
     this.texture.colorSpace=THREE.SRGBColorSpace;
     this.texture.minFilter=THREE.LinearMipmapLinearFilter;
@@ -23,14 +24,22 @@ export class SpatialPanel {
     this.expandedGeometry=new THREE.PlaneGeometry(width,height);
     this.collapsedGeometry=new THREE.CircleGeometry(.105,64);
     this.mesh=new THREE.Mesh(this.expandedGeometry,new THREE.MeshBasicMaterial({
-      map:this.texture,side:THREE.FrontSide,toneMapped:false,depthTest:false,depthWrite:false
+      map:this.texture,side:THREE.FrontSide,toneMapped:false,depthTest:false,depthWrite:false,
+      // Queue after transparent scene elements, but explicitly disable blending.
+      transparent:true,opacity:1,blending:THREE.NoBlending
     }));
-    // Menus are deliberately legible and accessible over overlapping sculptures.
-    this.mesh.renderOrder=20;
+    // Draw after the floor grid and controller rays, not just opaque sculpture geometry.
+    this.mesh.renderOrder=1000;
     this.mesh.visible=false; this.buttons=[]; this.hover=null; this.draw=null;
-    this.collapsed=false;this.onExit=()=>{};this.exitPending=false;this.exitLabel='Exit to browser';
+    this.collapsed=false;this.page='main';this.optionsDraw=null;
+    this.onExit=()=>{};this.exitPending=false;this.exitLabel='Exit to browser';
   }
   configure(draw) {this.draw=draw; this.redraw();}
+  configureOptions(draw){this.optionsDraw=draw;this.redraw();}
+  setPage(page){
+    if(!['main','options'].includes(page)||page===this.page)return;
+    this.page=page;this.hover=null;this.redraw();
+  }
   setCollapsed(collapsed){
     if(this.collapsed===collapsed)return;
     this.collapsed=collapsed;this.hover=null;
@@ -39,7 +48,8 @@ export class SpatialPanel {
   }
   redraw() {
     const c=this.ctx; this.buttons=[];
-    c.clearRect(0,0,1024,1024); c.fillStyle='#182631'; c.fillRect(0,0,1024,1024);
+    c.globalAlpha=1;c.globalCompositeOperation='source-over';
+    c.fillStyle='#182631'; c.fillRect(0,0,1024,1024);
     if(this.collapsed){
       // The circle geometry clips the canvas: there are no invisible square hit targets.
       c.fillStyle=this.hover==='open-menu'?'#4a8185':'#263f4b';c.fillRect(0,0,1024,1024);
@@ -50,9 +60,11 @@ export class SpatialPanel {
       this.buttons.push({id:'open-menu',x:0,y:0,w:1024,h:1024,action:()=>this.setCollapsed(false)});
     }else{
       c.strokeStyle='#4d6d7c';c.lineWidth=5;c.strokeRect(4,4,1016,1016);
-      if(this.draw)this.draw(this);
+      if(this.page==='main'){if(this.draw)this.draw(this);}
+      else if(this.optionsDraw)this.optionsDraw(this);
       this.button('collapse','×',890,20,98,80,()=>this.setCollapsed(true));
-      this.button('exit',this.exitLabel,54,914,916,76,()=>this.onExit(),{disabled:this.exitPending});
+      this.button('options',this.page==='main'?'Options':'Back',54,914,300,76,()=>this.setPage(this.page==='main'?'options':'main'));
+      this.button('exit',this.exitLabel,370,914,600,76,()=>this.onExit(),{disabled:this.exitPending});
     }
     this.texture.needsUpdate=true;
   }
@@ -75,7 +87,7 @@ export class SpatialPanel {
   setHover(id){if(this.hover!==id){this.hover=id;this.redraw();}}
 }
 
-export function createLab({onObjectSelect=()=>{},onInputChange=()=>{},onFrame=()=>{}}={}) {
+export function createLab({onObjectSelect=()=>{},onInputChange=()=>{},onFrame=()=>{},drawExtraOptions=null}={}) {
   const stage=document.querySelector('#stage'), status=document.querySelector('#status'), enter=document.querySelector('#enter');
   const scene=new THREE.Scene(); scene.background=new THREE.Color('#18232e');scene.fog=new THREE.Fog('#18232e',7,22);
   const camera=new THREE.PerspectiveCamera(43,1,.025,50);
@@ -91,11 +103,43 @@ export function createLab({onObjectSelect=()=>{},onInputChange=()=>{},onFrame=()
   const floor=new THREE.Mesh(new THREE.PlaneGeometry(70,70),new THREE.MeshStandardMaterial({color:0x202e39,roughness:1}));
   floor.rotation.x=-Math.PI/2;floor.position.y=-.012;scene.add(floor);
   const grid=new THREE.GridHelper(16,32,0x47616c,0x344852);grid.material.transparent=true;grid.material.opacity=.65;scene.add(grid);
+  // World-oriented sky: follows viewer translation but never head rotation.
+  const sky=new THREE.Mesh(new THREE.SphereGeometry(39,64,32),new THREE.MeshBasicMaterial({
+    side:THREE.BackSide,depthWrite:false,fog:false,toneMapped:false
+  }));
+  sky.renderOrder=-100;sky.frustumCulled=false;sky.visible=false;scene.add(sky);
+  const environment={ground:true,sky:'plain'};
+  const groundToggle=document.getElementById('ground-toggle'),skyToggle=document.getElementById('sky-toggle');
+  function syncEnvironment(){
+    floor.visible=grid.visible=environment.ground;
+    sky.visible=environment.sky==='clouds';
+    if(sky.visible&&!sky.material.map){
+      sky.material.map=createCloudSkyTexture();sky.material.needsUpdate=true;
+    }
+    scene.fog.color.set(sky.visible?'#2b3b4c':'#18232e');
+    if(groundToggle){groundToggle.textContent='Ground: '+(environment.ground?'On':'Off');groundToggle.setAttribute('aria-pressed',environment.ground);}
+    if(skyToggle){skyToggle.textContent='Sky: '+(sky.visible?'Clouds':'Plain');skyToggle.setAttribute('aria-pressed',sky.visible);}
+  }
+  function setGround(value){environment.ground=Boolean(value);syncEnvironment();panel.redraw();}
+  function setSky(value){if(!['plain','clouds'].includes(value))return;environment.sky=value;syncEnvironment();panel.redraw();}
+  groundToggle?.addEventListener('click',()=>setGround(!environment.ground));
+  skyToggle?.addEventListener('click',()=>setSky(environment.sky==='plain'?'clouds':'plain'));
   const root=new THREE.Group();scene.add(root);
   const object=new THREE.Group();root.add(object);
   const panel=new SpatialPanel();root.add(panel.mesh);
   panel.texture.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
   panel.onExit=exitVR;
+  panel.configureOptions(p=>{
+    p.text('Options',54,59,50,'#f1f8fa',700);
+    p.text('Ground plane and grid',54,155,40,'#e6f4f4',600);
+    p.button('ground-on','On',54,202,445,92,()=>setGround(true),{active:environment.ground});
+    p.button('ground-off','Off',525,202,445,92,()=>setGround(false),{active:!environment.ground});
+    p.text('Sky background',54,354,40,'#e6f4f4',600);
+    p.button('sky-plain','Plain',54,400,445,92,()=>setSky('plain'),{active:environment.sky==='plain'});
+    p.button('sky-clouds','Clouds',525,400,445,92,()=>setSky('clouds'),{active:environment.sky==='clouds'});
+    if(drawExtraOptions)drawExtraOptions(p);
+  });
+  syncEnvironment();
   const home=new THREE.Vector3(-.45,1.33,-1.65),homeScale=.52;
   let anchored=false,starting=false,supported=false,currentSession=null,ending=false;
   let grabbing=new Set(),baseline=null,grabMode='move';
@@ -111,7 +155,7 @@ export function createLab({onObjectSelect=()=>{},onInputChange=()=>{},onFrame=()
   function desktopView(){
     root.position.set(0,0,0);root.rotation.set(0,0,0);home.set(0,1.33,-1.65);resetPose();
     camera.position.set(1.1,1.97,1.08);camera.up.copy(Y);controls.target.copy(home);
-    controls.enabled=true;controls.update();panel.mesh.visible=false;panel.setCollapsed(false);
+    controls.enabled=true;controls.update();panel.mesh.visible=false;panel.setCollapsed(false);panel.setPage('main');
   }
   function anchor(frame){
     const pose=frame.getViewerPose(renderer.xr.getReferenceSpace());if(!pose)return;
@@ -121,7 +165,7 @@ export function createLab({onObjectSelect=()=>{},onInputChange=()=>{},onFrame=()
     root.position.set(p.x,0,p.z);root.rotation.set(0,Math.atan2(-direction.x,-direction.z),0);
     // Place at a comfortable height for a seated or standing viewer.
     home.set(-.45,clamp(p.y-.12,.70,1.65),-1.65);
-    grabMode='move';panel.setCollapsed(false);panel.exitPending=false;panel.exitLabel='Exit to browser';panel.redraw();
+    grabMode='move';panel.setCollapsed(false);panel.setPage('main');panel.exitPending=false;panel.exitLabel='Exit to browser';panel.redraw();
     resetPose();panel.mesh.visible=true;root.updateMatrixWorld(true);anchored=true;
   }
   function ray(c) {
@@ -193,7 +237,7 @@ export function createLab({onObjectSelect=()=>{},onInputChange=()=>{},onFrame=()
     const rayGroup=renderer.xr.getController(i),grip=renderer.xr.getControllerGrip(i);
     const geometry=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,0,-.025),new THREE.Vector3(0,0,-1)]);
     const line=new THREE.Line(geometry,new THREE.LineBasicMaterial({color:0x9fefe5,transparent:true,opacity:.72}));line.scale.z=3;rayGroup.add(line);
-    const gripMarker=new THREE.Mesh(new THREE.SphereGeometry(.027,12,8),new THREE.MeshStandardMaterial({color:0xa3c9d8}));grip.add(gripMarker);
+    const gripMarker=new THREE.Mesh(new THREE.SphereGeometry(.027,32,24),new THREE.MeshStandardMaterial({color:0xa3c9d8}));grip.add(gripMarker);
     scene.add(rayGroup,grip);
     const c={ray:rayGroup,grip,line,connected:false,handedness:'',source:null};controllers.push(c);
     rayGroup.addEventListener('connected',e=>{c.connected=true;c.source=e.data;c.handedness=e.data.handedness||'';onInputChange(controllers);});
@@ -231,6 +275,13 @@ export function createLab({onObjectSelect=()=>{},onInputChange=()=>{},onFrame=()
       if(!anchored&&frame)anchor(frame);
       if(anchored){updateRays();updateGrab();}
     }else controls.update();
+    if(sky.visible){
+      if(renderer.xr.isPresenting&&frame){
+        const reference=renderer.xr.getReferenceSpace();
+        const pose=reference?frame.getViewerPose(reference):null;
+        if(pose){const p=pose.transform.position;sky.position.set(p.x,p.y,p.z);}
+      }else sky.position.copy(camera.position);
+    }
     onFrame(time,frame);
     renderer.render(scene,camera);
   });
