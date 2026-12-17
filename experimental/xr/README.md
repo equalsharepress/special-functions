@@ -116,3 +116,5 @@ High restores the mobile source's 348 × 278 regular grid, 80 pole azimuth subdi
 5. Compare with the desktop browser preview. The numerical tests and published preview are not substitutes for real XR testing.
 
 `node experimental/xr/gamma-smoke.mjs` checks integer values, conjugation, Euler recurrence and simple pole residue magnitude, exact singularities, mesh attributes/indices, alpha, contours, disposal and the mathematical mapping of tracked viewer pose to miniature and surface viewpoints. Both original spherical harmonic/interaction regression suites also still pass.
+
+- 2026-12-17 — Live desktop browser validated both functions, point inspection and Go to point, overview/surface transition, phase/stone, contours, High/Standard meshes, diagnostic readout, and plane/sky toggles. v0.1.1 widens the desktop overview framing and uses scientific notation for small nonzero function values. Physical XR checks remain pending; callback rate observed in the remote desktop browser is not representative of headset performance.
