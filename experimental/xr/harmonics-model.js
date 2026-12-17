@@ -2,7 +2,7 @@
 // 21f7ff58b4f3d21dfe4c28070785edc774786105 (blob 669a89fcd67c2f2c327e11f7ca2ba2b7a7445eca).
 // Same associated Legendre recurrence, normalization, signs, phase convention,
 // mesh topology, and palette. XR adds a continuous sphere-to-radial morph and
-// configurable sampling (lower default tessellation; original 160 x 256 remains available).
+// configurable sampling (v0.3 restores the original 160 x 256 default).
 import * as THREE from 'three';
 const TAU=2*Math.PI;
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
@@ -30,7 +30,8 @@ const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 
 
 export {associatedLegendre,normalization};
-export function harmonicGeometry({n,m,basis,morph},nTheta=120,nPhi=192) {
+export const HARMONIC_RESOLUTIONS=Object.freeze({standard:Object.freeze([120,192]),high:Object.freeze([160,256])});
+export function harmonicGeometry({n,m,basis,morph},nTheta=160,nPhi=256) {
   if(!Number.isInteger(n)||n<0||n>12||!Number.isInteger(m)||Math.abs(m)>n)throw new RangeError("Invalid n,m");
   if(!['real','complex'].includes(basis)||!Number.isFinite(morph)||morph<0||morph>1)throw new RangeError("Invalid representation");
   if(!Number.isInteger(nTheta)||!Number.isInteger(nPhi)||nTheta<2||nPhi<3||(nTheta+1)*(nPhi+1)>65535)throw new RangeError("Invalid mesh resolution");
