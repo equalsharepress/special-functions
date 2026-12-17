@@ -1,0 +1,56 @@
+// Tests use the pinned Three.js package; no browser or headset required.
+import assert from 'node:assert/strict';
+import * as THREE from 'three';
+import {evaluateGamma,buildGammaLandscape,travelAllowed,QUALITY} from './gamma-model.js';
+import {horizontalForward,yawOf,terrainPlacement} from './gamma-navigation.js';
+const close=(a,b,t=1e-10)=>assert.ok(Math.abs(a-b)<t*Math.max(1,Math.abs(b)),a+' vs '+b);
+for(const kind of ['euler','hadamard']){
+ for(let n=1;n<=5;n++){
+  let factorial=1;for(let i=2;i<n;i++)factorial*=i;
+  close(evaluateGamma(kind,n,0).real,factorial);
+ }
+ for(const [x,y] of [[-3.2,1.7],[-.3,.4],[1.3,2.4],[3.1,.5]]){
+  const p=evaluateGamma(kind,x,y),q=evaluateGamma(kind,x,-y);
+  close(p.real,q.real);close(p.imag,-q.imag);
+  if(kind==='euler'){
+   const a=evaluateGamma(kind,x+1,y);close(a.real,x*p.real-y*p.imag);close(a.imag,x*p.imag+y*p.real);
+  }
+ }
+}
+close(evaluateGamma('hadamard',0,0).real,Math.log(2));
+assert.equal(evaluateGamma('euler',-2,0).magnitude,Infinity);
+close(evaluateGamma('euler',-2,1e-6).magnitude*1e-6,.5,1e-5);
+assert.ok(travelAllowed(evaluateGamma('euler',-7.709,5.4232)));
+assert.ok(!travelAllowed(evaluateGamma('euler',0,0)));
+assert.ok(!travelAllowed(evaluateGamma('euler',4.5,6.3)));
+let counts={};
+for(const kind of ['euler','hadamard'])for(const quality of Object.keys(QUALITY)){
+ const model=buildGammaLandscape(kind,quality);
+ assert.equal(model.surfaces.length,kind==='euler'?19:2);
+ let triangles=0,partialAlpha=false;
+ for(const {mesh,logs,phases} of model.surfaces){
+  const g=mesh.geometry,{position,color,normal,phaseUnit}=g.attributes;
+  assert.equal(position.count,logs.length);assert.equal(position.count,phases.length);
+  assert.equal(position.count,color.count);assert.equal(position.count,normal.count);assert.equal(position.count,phaseUnit.count);
+  assert.ok(position.array.every(Number.isFinite)&&normal.array.every(Number.isFinite));
+  for(const i of g.index.array){assert.ok(i<position.count);assert.ok(Number.isFinite(logs[i]));}
+  if(color.itemSize===4)for(let i=0;i<color.count;i++){const a=color.getW(i);assert.ok(a>=0&&a<=1);if(a>.01&&a<.99)partialAlpha=true;}
+  triangles+=g.index.count/3;
+ }
+ assert.ok(partialAlpha);assert.equal(model.triangles,triangles);
+ model.setColorMode('stone');model.setColorMode('phase');
+ model.setContour('mag',true);model.setContour('phase',true);assert.ok(model.contourSegments()>0);
+ model.setContour('mag',false);model.setContour('phase',false);assert.equal(model.contourSegments(),0);
+ counts[kind+' '+quality]=triangles;model.dispose();
+}
+assert.ok(counts['euler high']>counts['euler standard']);assert.ok(counts['hadamard high']>counts['hadamard standard']);
+const vector=(x,y,z)=>new THREE.Vector3(x,y,z);
+const viewer={pos:vector(2,1.6,-3),quat:new THREE.Quaternion().setFromAxisAngle(vector(0,1,0),.7)};
+const yaw=yawOf(horizontalForward(viewer))+Math.PI/4;
+const p=evaluateGamma('euler',-4.2,.9),surface=terrainPlacement(viewer,'surface',yaw,p);
+const map=(v,t)=>v.multiplyScalar(t.scale).applyQuaternion(t.quaternion).add(t.position);
+assert.ok(map(vector(p.re,p.magnitude,p.im),surface).distanceTo(vector(2,0,-3))<1e-12);
+const overview=terrainPlacement(viewer,'overview',yaw,p);
+const expected=viewer.pos.clone().addScaledVector(horizontalForward(viewer),2.45);expected.y-=.5;
+assert.ok(map(vector(-2.05,4,0),overview).distanceTo(expected)<1e-12);
+console.log('Gamma numerical, mesh, contour and viewpoint tests passed:',counts);
