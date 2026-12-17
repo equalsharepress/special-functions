@@ -2,6 +2,7 @@
 // No dependencies on the mobile explorations or registry.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import {applySingleGrab,applyDualGrab} from './grab-transforms.js';
 export { THREE };
 
 const Y = new THREE.Vector3(0,1,0);
@@ -12,18 +13,47 @@ const q4 = () => new THREE.Quaternion();
 
 export class SpatialPanel {
   constructor(width=.90,height=.90) {
-    this.canvas=document.createElement('canvas'); this.canvas.width=this.canvas.height=1024;
-    this.ctx=this.canvas.getContext('2d'); this.texture=new THREE.CanvasTexture(this.canvas);
+    // Keep logical drawing coordinates and hit boxes at 1024; render at 2x density.
+    this.canvas=document.createElement('canvas'); this.canvas.width=this.canvas.height=2048;
+    this.ctx=this.canvas.getContext('2d'); this.ctx.setTransform(2,0,0,2,0,0);
+    this.texture=new THREE.CanvasTexture(this.canvas);
     this.texture.colorSpace=THREE.SRGBColorSpace;
-    this.mesh=new THREE.Mesh(new THREE.PlaneGeometry(width,height),new THREE.MeshBasicMaterial({map:this.texture,side:THREE.FrontSide,toneMapped:false}));
+    this.texture.minFilter=THREE.LinearMipmapLinearFilter;
+    this.texture.magFilter=THREE.LinearFilter;
+    this.expandedGeometry=new THREE.PlaneGeometry(width,height);
+    this.collapsedGeometry=new THREE.CircleGeometry(.105,64);
+    this.mesh=new THREE.Mesh(this.expandedGeometry,new THREE.MeshBasicMaterial({
+      map:this.texture,side:THREE.FrontSide,toneMapped:false,depthTest:false,depthWrite:false
+    }));
+    // Menus are deliberately legible and accessible over overlapping sculptures.
+    this.mesh.renderOrder=20;
     this.mesh.visible=false; this.buttons=[]; this.hover=null; this.draw=null;
+    this.collapsed=false;this.onExit=()=>{};this.exitPending=false;this.exitLabel='Exit to browser';
   }
   configure(draw) {this.draw=draw; this.redraw();}
+  setCollapsed(collapsed){
+    if(this.collapsed===collapsed)return;
+    this.collapsed=collapsed;this.hover=null;
+    this.mesh.geometry=collapsed?this.collapsedGeometry:this.expandedGeometry;
+    this.redraw();
+  }
   redraw() {
     const c=this.ctx; this.buttons=[];
     c.clearRect(0,0,1024,1024); c.fillStyle='#182631'; c.fillRect(0,0,1024,1024);
-    c.strokeStyle='#4d6d7c';c.lineWidth=5;c.strokeRect(4,4,1016,1016);
-    if(this.draw)this.draw(this);
+    if(this.collapsed){
+      // The circle geometry clips the canvas: there are no invisible square hit targets.
+      c.fillStyle=this.hover==='open-menu'?'#4a8185':'#263f4b';c.fillRect(0,0,1024,1024);
+      c.strokeStyle='#89c1c4';c.lineWidth=25;c.beginPath();c.arc(512,512,484,0,Math.PI*2);c.stroke();
+      c.strokeStyle='#f0f8f9';c.lineWidth=46;c.lineCap='round';
+      for(const y of [350,512,674]){c.beginPath();c.moveTo(300,y);c.lineTo(724,y);c.stroke();}
+      c.lineCap='butt';
+      this.buttons.push({id:'open-menu',x:0,y:0,w:1024,h:1024,action:()=>this.setCollapsed(false)});
+    }else{
+      c.strokeStyle='#4d6d7c';c.lineWidth=5;c.strokeRect(4,4,1016,1016);
+      if(this.draw)this.draw(this);
+      this.button('collapse','×',890,20,98,80,()=>this.setCollapsed(true));
+      this.button('exit',this.exitLabel,54,914,916,76,()=>this.onExit(),{disabled:this.exitPending});
+    }
     this.texture.needsUpdate=true;
   }
   text(text,x,y,size=40,color='#edf4f7',weight=500,align='left') {
@@ -64,9 +94,11 @@ export function createLab({onObjectSelect=()=>{},onInputChange=()=>{},onFrame=()
   const root=new THREE.Group();scene.add(root);
   const object=new THREE.Group();root.add(object);
   const panel=new SpatialPanel();root.add(panel.mesh);
+  panel.texture.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
+  panel.onExit=exitVR;
   const home=new THREE.Vector3(-.45,1.33,-1.65),homeScale=.52;
-  let anchored=false,starting=false,supported=false,currentSession=null;
-  let grabbing=new Set(),baseline=null;
+  let anchored=false,starting=false,supported=false,currentSession=null,ending=false;
+  let grabbing=new Set(),baseline=null,grabMode='move';
   const controllers=[];
   const raycaster=new THREE.Raycaster();
   const direction=v3(),origin=v3(),center=v3(),hitPoint=v3(),pickSphere=new THREE.Sphere();
@@ -79,7 +111,7 @@ export function createLab({onObjectSelect=()=>{},onInputChange=()=>{},onFrame=()
   function desktopView(){
     root.position.set(0,0,0);root.rotation.set(0,0,0);home.set(0,1.33,-1.65);resetPose();
     camera.position.set(1.1,1.97,1.08);camera.up.copy(Y);controls.target.copy(home);
-    controls.enabled=true;controls.update();panel.mesh.visible=false;
+    controls.enabled=true;controls.update();panel.mesh.visible=false;panel.setCollapsed(false);
   }
   function anchor(frame){
     const pose=frame.getViewerPose(renderer.xr.getReferenceSpace());if(!pose)return;
@@ -89,6 +121,7 @@ export function createLab({onObjectSelect=()=>{},onInputChange=()=>{},onFrame=()
     root.position.set(p.x,0,p.z);root.rotation.set(0,Math.atan2(-direction.x,-direction.z),0);
     // Place at a comfortable height for a seated or standing viewer.
     home.set(-.45,clamp(p.y-.12,.70,1.65),-1.65);
+    grabMode='move';panel.setCollapsed(false);panel.exitPending=false;panel.exitLabel='Exit to browser';panel.redraw();
     resetPose();panel.mesh.visible=true;root.updateMatrixWorld(true);anchored=true;
   }
   function ray(c) {
@@ -103,7 +136,8 @@ export function createLab({onObjectSelect=()=>{},onInputChange=()=>{},onFrame=()
     object.getWorldPosition(center);pickSphere.center.copy(center);pickSphere.radius=object.scale.x*1.05;
     const objPoint=r.ray.intersectSphere(pickSphere,hitPoint);
     const objDist=objPoint?objPoint.distanceTo(origin):Infinity;
-    if(panelHit&&panelHit.distance<objDist)return {type:'panel',distance:panelHit.distance,button:panel.hit(panelHit.uv)};
+    // A spatial menu is drawn on top of the sculpture, so its visible surface also wins selection.
+    if(panelHit)return {type:'panel',distance:panelHit.distance,button:panel.hit(panelHit.uv)};
     if(objPoint)return {type:'object',distance:objDist};
     return null;
   }
@@ -115,9 +149,24 @@ export function createLab({onObjectSelect=()=>{},onInputChange=()=>{},onFrame=()
     root.getWorldQuaternion(rootQ);quat.premultiply(rootQ.invert());
     return {pos,quat};
   }
+  function pointerPoint(c,depth){
+    const point=ray(c).ray.at(depth,v3());return root.worldToLocal(point);
+  }
   function captureBaseline(){
     const active=[...grabbing];const poses=active.map(gripPose);
-    baseline=active.length?{active,poses,position:object.position.clone(),rotation:object.quaternion.clone(),scale:object.scale.x}:null;
+    baseline=active.length?{active,poses,position:object.position.clone(),rotation:object.quaternion.clone(),scale:object.scale.x,depth:null,point:null}:null;
+    if(!baseline||active.length!==1)return;
+    // Near grabs translate with the hand; distant grabs track the pointing ray at a fixed depth.
+    // Retain the original object-to-anchor offset, avoiding a snap when grip is pressed.
+    if(poses[0].pos.distanceTo(object.position)>object.scale.x+.13){
+      const c=active[0],r=ray(c);object.getWorldPosition(center);
+      baseline.depth=clamp(center.clone().sub(r.ray.origin).dot(r.ray.direction),.15,5);
+      baseline.point=pointerPoint(c,baseline.depth);
+    }else baseline.point=poses[0].pos.clone();
+  }
+  function setGrabMode(mode){
+    if(!['move','turn'].includes(mode)||grabMode===mode)return;
+    grabMode=mode;captureBaseline();panel.redraw();
   }
   function startGrab(c){
     if(!anchored||grabbing.has(c))return;
@@ -130,18 +179,10 @@ export function createLab({onObjectSelect=()=>{},onInputChange=()=>{},onFrame=()
     if(!baseline)return;
     const b=baseline,poses=b.active.map(gripPose);
     if(poses.length===1){
-      object.position.copy(b.position).add(poses[0].pos).sub(b.poses[0].pos);
-      object.quaternion.copy(poses[0].quat).multiply(b.poses[0].quat.clone().invert()).multiply(b.rotation);
-    }else{
-      const oldVector=b.poses[1].pos.clone().sub(b.poses[0].pos),newVector=poses[1].pos.clone().sub(poses[0].pos);
-      const d0=oldVector.length(),d=newVector.length();
-      if(d0<.06||d<.04){captureBaseline();return;}
-      const rotation=q4().setFromUnitVectors(oldVector.normalize(),newVector.normalize());
-      const middle=b.poses[0].pos.clone().add(b.poses[1].pos).multiplyScalar(.5);
-      const nextMiddle=poses[0].pos.clone().add(poses[1].pos).multiplyScalar(.5);
-      const scale=clamp(b.scale*d/d0,.16,1.10),factor=scale/b.scale;
-      object.position.copy(b.position).sub(middle).multiplyScalar(factor).applyQuaternion(rotation).add(nextMiddle);
-      object.quaternion.copy(rotation).multiply(b.rotation);object.scale.setScalar(scale);
+      const point=b.depth===null?poses[0].pos:pointerPoint(b.active[0],b.depth);
+      applySingleGrab(object,b,poses[0],point,grabMode);
+    }else if(!applyDualGrab(object,b,poses)){
+      captureBaseline();return;
     }
     // Keep a remotely grabbed object in a recoverable working volume.
     object.position.x=clamp(object.position.x,-2.5,2.5);
@@ -201,14 +242,24 @@ export function createLab({onObjectSelect=()=>{},onInputChange=()=>{},onFrame=()
     enter.disabled=!supported;enter.textContent=supported?'Enter VR':'VR unavailable';
     setStatus(supported?'Immersive VR available. Enter with a clear space and controllers.':'Immersive VR is not supported here. Desktop preview is available.');
   }
+  async function exitVR(){
+    if(!currentSession||ending)return;
+    ending=true;panel.exitPending=true;panel.exitLabel='Exiting…';panel.redraw();
+    try{await currentSession.end();}
+    catch(e){
+      ending=false;panel.exitPending=false;panel.exitLabel='Exit failed · retry';panel.redraw();
+      setStatus('Could not exit VR: '+e.message);
+    }
+  }
   function restore(){
-    currentSession=null;starting=false;anchored=false;grabbing.clear();baseline=null;panel.setHover(null);
+    currentSession=null;starting=false;ending=false;anchored=false;grabbing.clear();baseline=null;
+    panel.exitPending=false;panel.exitLabel='Exit to browser';panel.setHover(null);
     desktopView();resize();enter.disabled=!supported;enter.textContent=supported?'Enter VR':'VR unavailable';
     setStatus('VR session ended. Desktop preview restored.');
   }
   renderer.xr.addEventListener('sessionend',restore);
   enter.addEventListener('click',async()=>{
-    if(currentSession){try{await currentSession.end();}catch(e){setStatus('Could not exit VR: '+e.message);}return;}
+    if(currentSession){await exitVR();return;}
     if(!supported||starting)return;
     starting=true;enter.disabled=true;setStatus('Starting immersive session…');
     let session;
@@ -217,12 +268,13 @@ export function createLab({onObjectSelect=()=>{},onInputChange=()=>{},onFrame=()
       currentSession=session;
       controls.enabled=false;camera.position.set(0,0,0);camera.quaternion.identity();
       anchored=false;await renderer.xr.setSession(session);
-      renderer.xr.setFoveation(.5);enter.textContent='Exit VR';enter.disabled=false;setStatus('Immersive session active.');
+      // Try less peripheral resolution reduction; monitor headset frame rate.
+      renderer.xr.setFoveation(.1);enter.textContent='Exit VR';enter.disabled=false;setStatus('Immersive session active.');
     }catch(e){
       console.error(e);if(session)try{await session.end();}catch{}
       restore();setStatus('Could not enter VR: '+e.message);
     }finally{starting=false;}
   });
   checkSupport();
-  return {scene,renderer,camera,object,panel,controllers,resetPose,resetView:desktopView};
+  return {scene,renderer,camera,object,panel,controllers,resetPose,resetView:desktopView,setGrabMode,getGrabMode:()=>grabMode};
 }
