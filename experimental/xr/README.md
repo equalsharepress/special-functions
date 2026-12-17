@@ -1,4 +1,4 @@
-# Experimental mathematics lab — v0.3
+# Experimental mathematics lab — v0.4
 
 This is a deliberately isolated, controller-first WebXR sandbox for compatible WebXR devices (author testing on Meta Quest 3 and planned Quest 2). It is **not** a release of the book explorations. No entries are added to the publication registry; the mobile HTML, index, QR aliases and existing assets are unchanged.
 
@@ -7,6 +7,7 @@ This is a deliberately isolated, controller-first WebXR sandbox for compatible W
 Open [the XR lab index](./index.html) through an HTTPS web server (e.g., GitHub Pages). No build step, native application, or developer mode is needed to open the hosted pages. The WebXR session button uses runtime feature detection. The pages also have a desktop/mobile browser preview, with normal HTML controls and orbit gestures.
 
 - [WebXR test scene](./webxr-demo.html): simple cube and rings, trigger-based color change, tracked pointers, single- and dual-controller manipulation, world-space controls, session lifecycle.
+- [Gamma landscape](./gamma-landscape.html): Euler/Hadamard, phase/stone, adaptive terrain, stationary miniature overview and surface-point travel. Terrain experiment v0.1.
 - [Spherical harmonics](./spherical-harmonics.html): real and complex harmonics, n=0..12, -n ≤ m ≤ n, phase or sign color, unit-sphere/radial morph. The object is stationary until manipulated.
 
 ## Quest 3 first-pass checklist
@@ -80,3 +81,38 @@ Use the same harmonic parameters, scale and morph in both quality settings on bo
 - Developer checks: module syntax, harmonic geometry checks at both mesh resolutions, and interaction smoke tests covering opaque panel configuration, options navigation and deterministic sky texture, in addition to the existing transforms and exit checks.
 
 - 2026-12-17 — GitHub Pages v0.3 verified in Chrome: both live pages initialized; ground/grid and cloud sky independently toggled; Standard/High harmonic mesh changes preserved parameters and pose; demo color/counter responded. Immersive sessions unavailable on this desktop, so menu appearance and performance remain pending physical Quest 2/3 tests.
+
+## v0.4 — Gamma landscape experiment v0.1
+
+Author's v0.3 physical-headset feedback: revised menus and environments work well; cloudy sky without the ground is a favorite, giving orientation and a comforting background while focusing on the sculpture. The browser preview works well on a laptop. Spherical harmonics is now sufficiently mature for the experimental purpose; freeze its current feature set rather than overoptimizing. The continuous intermediate radial surfaces are a visualization interpolation, not a new family of eigenfunctions. All future XR experiments should support an ordinary browser preview.
+
+### Source and mathematical fidelity
+
+Source: [mobile Gamma landscape](https://github.com/equalsharepress/special-functions/blob/e351e47f0fd2b33eb3d3f2c2ebc5e820abcbafad/explorations/gamma-landscape.html), blob `fbd89c87de1674f2166a5b9468a78b0d0984e326`. The original HTML remains unchanged. The isolated gamma-model.js is snapshot-derived: reflection/Lanczos evaluation of Euler Gamma, Hadamard's entire interpolation via the digamma expression and recurrence, the original rectangular domain, uncompressed magnitude height, adaptive radial patches around the nine Euler poles, continuous cyclic phase shader, matte stone shading, fade from height 15 to 25, and magnitude/phase contours derived from the rendered triangles. Explicit exact-pole evaluation returns infinity/undefined phase; the reciprocal Gamma at poles is zero. Hadamard's high wings fade for visualization; they are not poles. Contours are retained but off by default to provide an isolated baseline for performance comparisons; generate them on demand.
+
+### Interaction design
+
+- The desktop preview opens in a conventional orbitable overview (drag, scroll/pinch, click to inspect). Start on surface uses the source's start coordinates and look direction; drag to look around. Click a visible point to inspect its exact function value, then Go to point to switch to its surface viewpoint.
+- In XR, Overview is a miniature at 0.105 meters per mathematical unit. Start on surface uses the source start coordinates with equal horizontal and vertical scale, one meter per unit; the selected point is placed at the tracked physical floor beneath the viewer. The headset's natural tracking controls looking and small positional movements. No artificial continuous movement, rolling camera, or automatic terrain-following.
+- Trigger on the visible landscape selects a point (raycasting only on explicit selection, not every frame). Mathematical evaluation reports the complex input/output, magnitude and phase. Go to point performs a discrete relocation of the terrain relative to the viewer; the orientation remains fixed. Height >15, nonfinite and boundary points cannot be travel targets. Relocation is not physical navigation or collision detection; stay seated or stationary. Steep surfaces may intersect the viewer if they physically move around.
+- Grip on either controller summons the same shared SpatialPanel to the current viewing direction and expands it; × minimizes, Exit to browser ends the session. No two-handed manipulation is necessary, and no device-specific button combinations are introduced.
+- The spatial panel and sky texture reuse existing XR modules. The terrain-specific adapter and viewpoint transformation are separate (`gamma.js`, `gamma-navigation.js`), rather than modifying sculpture manipulation or the established spherical harmonics runtime. Clouds and the coordinate reference plane default to On; either can be changed independently. No new publication registry entries or changes to existing mobile explorations.
+
+### Performance comparison
+
+| Surface | Standard mesh triangles | High mesh triangles |
+|---|---:|---:|
+| Euler | 80,756 | 279,946 |
+| Hadamard | 49,238 | 195,218 |
+
+High restores the mobile source's 348 × 278 regular grid, 80 pole azimuth subdivisions and 16/46 outer/inner rings. Standard uses 174 × 139, 48 and 10/28 respectively. Actual counts include clipping and the adaptive pole patches. Only the current terrain is held in memory, and previous geometry/materials are disposed when switching. Building a new mesh or the first instance of a contour layer is synchronous after a short loading indication, so a brief hitch is possible; compare on actual devices before considering workers or precomputation. Select diagnostic On to compare mesh triangle and contour segment counts, measured animation callback rate (not GPU time or a guaranteed refresh-rate measurement), and mesh construction duration. No automatic headset-specific settings, and no standalone performance claims.
+
+### Headset test checklist
+
+1. Enter Overview and inspect the miniature. Select a lower, visually accessible point and verify coordinate/value readout and white marker; Go to point should put that point under the viewer without automatic motion. Try Start on surface and Overview several times. Stay stationary/seated; no real-world walking is required.
+2. Turn away from the menu, squeeze either grip to summon it, collapse/reopen, and exit gracefully. Check menu visibility against a tall pole.
+3. Toggle phase/stone and Euler/Hadamard. Compare the pole fade to the entire-function wings; ensure high and boundary travel selections remain disabled. Try both contour layers, plane/sky combinations, and inspect different parts of the terrain.
+4. Compare Standard and High on Quest 3 and Quest 2, with contours off then on. Record visible seams/triangulation, perceived smoothness, diagnostic callback rate, first-switch hitch and whether the one-meter landscape feels appropriately scaled. Compare the tabletop and full-scale views. Check that travel and exit remain comfortable.
+5. Compare with the desktop browser preview. The numerical tests and published preview are not substitutes for real XR testing.
+
+`node experimental/xr/gamma-smoke.mjs` checks integer values, conjugation, Euler recurrence and simple pole residue magnitude, exact singularities, mesh attributes/indices, alpha, contours, disposal and the mathematical mapping of tracked viewer pose to miniature and surface viewpoints. Both original spherical harmonic/interaction regression suites also still pass.
