@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import {evaluateGamma,buildGammaLandscape,travelAllowed,QUALITY} from './gamma-model.js';
-import {horizontalForward,yawOf,terrainPlacement,scaleAbout,turnAbout,SURFACE_SCALES,SNAP_ANGLE,snapTurnInput,isDoubleSelection} from './gamma-navigation.js';
+import {horizontalForward,yawOf,terrainPlacement,scaleAbout,turnAbout,SURFACE_SCALES,SNAP_ANGLE,snapTurnInput,isDoubleSelection,planGlide,glideSample,GLIDE_SPEED} from './gamma-navigation.js';
 const close=(a,b,t=1e-10)=>assert.ok(Math.abs(a-b)<t*Math.max(1,Math.abs(b)),a+' vs '+b);
 for(const kind of ['euler','hadamard']){
  for(let n=1;n<=5;n++){
@@ -92,4 +92,44 @@ assert.ok(!isDoubleSelection(tap,hit('right',1300,vector(0,0,0)),true));
 assert.ok(!isDoubleSelection(tap,hit('left',1501,vector(0,0,0)),true));
 assert.ok(!isDoubleSelection(tap,hit('left',1300,vector(1,0,0))));
 assert.ok(!isDoubleSelection(null,hit('left',1300,vector(0,0,0))));
+// Glide: a nontrivial 3D slope, independent of frame rate, physical scale,
+ // smooth endpoints, bounded speed and no passage through a forbidden region.
+assert.deepEqual(SURFACE_SCALES,[1,2,4,8,16]);
+const evaluate=(re,im)=>({re,im,magnitude:re*re+im*im});
+const allowed=p=>Number.isFinite(p.magnitude)&&p.magnitude<=15;
+const a={re:0,im:0,height:0},b=evaluate(1,.1);
+for(const scale of SURFACE_SCALES){
+ const path=planGlide(a,b,scale,evaluate,allowed);
+ assert.ok(path);assert.ok(path.length>Math.hypot(1,.1)*scale);
+ assert.ok(glideSample(path,0).distanceTo(vector(0,0,0))<1e-10);
+ assert.ok(glideSample(path,path.duration).distanceTo(vector(1,1.01,.1))<1e-10);
+ let last=glideSample(path,0);
+ const dt=path.duration/1000;
+ for(let k=1;k<=1000;k++){
+  const next=glideSample(path,k*dt);
+  close(next.y,evaluate(next.x,next.z).magnitude);
+  assert.ok(next.distanceTo(last)*scale/dt<GLIDE_SPEED*1.04);
+  last=next;
+ }
+}
+const euler=(re,im)=>evaluateGamma('euler',re,im);
+const hadamard=(re,im)=>evaluateGamma('hadamard',re,im);
+for(const e of [euler,hadamard]){
+ const p=e(-4.2,.9),dst=e(-3.8,1.1);
+ const plan=planGlide({...p,height:p.magnitude},dst,16,e,travelAllowed,[-8,-7,-6,-5,-4,-3,-2,-1,0]);
+ assert.ok(plan&&plan.length>0);
+ close(glideSample(plan,plan.duration).y,dst.magnitude);
+}
+const left=euler(-8.1,0),right=euler(-7.9,0);
+assert.ok(travelAllowed(left)&&travelAllowed(right));
+assert.equal(planGlide({...left,height:left.magnitude},right,16,euler,travelAllowed,[-8]),null);
+const bad=euler(0,0);
+assert.equal(planGlide({...left,height:left.magnitude},bad,1,euler,travelAllowed,[0]),null);
+assert.equal(planGlide({...a,height:3},b,1,evaluate,allowed),null);
+const offset=planGlide({...a,height:.03},b,16,evaluate,allowed);
+assert.ok(offset);close(glideSample(offset,0).y,.03);close(glideSample(offset,offset.duration).y,b.magnitude);
+const closePole=euler(-.07,.04),basePole=euler(-.4,.35);
+const climbing=planGlide({...basePole,height:basePole.magnitude},closePole,8,euler,travelAllowed,[0]);
+assert.ok(climbing&&climbing.length>8*(closePole.magnitude-basePole.magnitude));
+console.log('Glide path tests passed (all scales, steep ascent, exact surface endpoints, restricted poles, speed and offset).');
 console.log('Gamma numerical, mesh, contour, viewpoint, scale, snap-turn and double-selection tests passed:',counts);
