@@ -406,8 +406,38 @@ async function loadDataset(){
     setStatus(`Could not load ${ASSET_DIR}${datasets[key].file}. Check that the TSV exists at this location.${local} (${error.message})`,true);}
 }
 function paddedLog(lo,hi){return hi>lo?[lo,hi]:[lo-.5,hi+.5];}
-function tickLabel(v){return v>=1e6?`${v/1e6}M`:v>=1e3?`${v/1e3}k`:String(+v.toPrecision(3));}
-function zoomTicks(lo,hi){const step=hi-lo<.7?.1:hi-lo<2?.25:1;const ticks=[];for(let i=Math.ceil((lo-1e-10)/step);i<=Math.floor((hi+1e-10)/step);i++)ticks.push(10**(i*step));return ticks;}
+// Generate tick VALUES in the ordinary integer domain, then project them
+// logarithmically. Rounding just the text of a fractional log tick would
+// leave the label at a slightly incorrect mathematical position.
+function tickLabel(v,axis){
+  if(axis==='x'||v<10000)return String(v);
+  const unit=v>=1e6?1e6:1e3,suffix=unit===1e6?'M':'k';
+  const tenths=10*v/unit;
+  // Compact notation only where it exactly represents the integer value;
+  // otherwise use the full integer. Never expose floating-point tails.
+  return Number.isInteger(tenths)?(tenths/10).toFixed(1).replace(/\.0$/,'')+suffix:String(v);
+}
+function axisTicks(lo,hi,pixels,axis,zoomed){
+  const min=Math.max(1,10**lo),max=10**hi;
+  const inRange=v=>v>=min*(1-1e-10)&&v<=max*(1+1e-10);
+  const ticks=[];
+  if(!zoomed||hi-lo>=1.5){
+    const multipliers=zoomed?[1,2,5]:[1];
+    for(let i=Math.max(0,Math.floor(Math.log10(min)));i<=Math.floor(Math.log10(max)+1e-10);i++)
+      for(const m of multipliers){const v=Math.round(m*10**i);if(inRange(v))ticks.push(v);}
+  }else{
+    // In a narrow zoomed window, choose a nice 1-2-5 integer interval
+    // in the original data units so even zoomed rank/count ticks are exact.
+    const count=Math.max(2,Math.floor(pixels/(axis==='x'?60:28)));
+    const raw=Math.max(1,(max-min)/count),base=10**Math.floor(Math.log10(raw));
+    const step=Math.max(1,Math.round(base*[1,2,5,10].find(n=>n*base>=raw*(1-1e-12))));
+    for(let i=Math.ceil(min/step-1e-10);i<=Math.floor(max/step+1e-10);i++){
+      const v=i*step;if(inRange(v))ticks.push(v);
+    }
+  }
+  if(!ticks.length){const v=Math.max(1,Math.round(Math.sqrt(min*max)));if(inRange(v))ticks.push(v);}
+  return ticks;
+}
 function draw(){
   if(!state||canvas.hidden)return;
   const W=canvas.clientWidth;if(W<10)return;
@@ -419,7 +449,7 @@ function draw(){
   centerY=Math.max(by0+ySpan/2,Math.min(by1-ySpan/2,centerY??(by0+by1)/2));
   const lx0=centerX-xSpan/2,lx1=centerX+xSpan/2,ly0=centerY-ySpan/2,ly1=centerY+ySpan/2;
   resetZoom.hidden=zoom===1;
-  const margin={l:W<350?55:61,r:17,t:15,b:47};
+  const margin={l:W<350?64:69,r:23,t:15,b:47};
   // Exact same CSS pixels per log10 unit on both axes; no stretching.
   const innerW=W-margin.l-margin.r;
   const k=innerW/(lx1-lx0),innerH=k*(ly1-ly0);
@@ -435,9 +465,19 @@ function draw(){
   layout={L,R,T,B,W,H,k,lx0,lx1,ly0,ly1};
   ctx.font='12px system-ui,sans-serif';ctx.lineWidth=1;ctx.strokeStyle='#34414e';ctx.fillStyle='#a6b6c2';
   ctx.textAlign='center';ctx.textBaseline='top';
-  for(const v of zoomTicks(lx0,lx1)){const x=X(v);ctx.beginPath();ctx.moveTo(x,T);ctx.lineTo(x,B);ctx.stroke();ctx.fillText(tickLabel(v),x,B+7);}
+  let lastX=-Infinity;
+  for(const v of axisTicks(lx0,lx1,innerW,'x',zoom>1)){
+    const x=X(v),label=tickLabel(v,'x'),half=ctx.measureText(label).width/2;
+    ctx.beginPath();ctx.moveTo(x,T);ctx.lineTo(x,B);ctx.stroke();
+    if(x-half>=2&&x+half<=W-2&&x-half>=lastX+8){ctx.fillText(label,x,B+7);lastX=x+half;}
+  }
   ctx.textAlign='right';ctx.textBaseline='middle';
-  for(const v of zoomTicks(ly0,ly1)){const y=Y(v);ctx.beginPath();ctx.moveTo(L,y);ctx.lineTo(R,y);ctx.stroke();ctx.fillText(tickLabel(v),L-7,y);}
+  let lastY=-Infinity;
+  for(const v of axisTicks(ly0,ly1,innerH,'y',zoom>1).reverse()){
+    const y=Y(v),label=tickLabel(v,'y');
+    ctx.beginPath();ctx.moveTo(L,y);ctx.lineTo(R,y);ctx.stroke();
+    if(y>=lastY+19&&ctx.measureText(label).width<=L-22){ctx.fillText(label,L-7,y);lastY=y;}
+  }
   ctx.strokeStyle='#526171';ctx.strokeRect(L,T,innerW,innerH);
   ctx.fillStyle='#d6dfe6';ctx.font='13px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(config.xLabel,(L+R)/2,H-11);
   ctx.save();ctx.translate(12,(T+B)/2);ctx.rotate(-Math.PI/2);ctx.fillText(config.yLabel,0,0);ctx.restore();

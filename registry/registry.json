@@ -215,10 +215,10 @@
         {
           "id": "integral-transforms-001",
           "description": "Move the integral equation, e.g.,  \"F(s) = ∫ f(x)K(x,s) dx\" from the bottom to the title line above the final plot replacing \"F(s)\"",
-          "status": "pending",
+          "status": "ready-for-review",
           "created": "2026-12-16",
-          "resolution": "",
-          "pullRequest": ""
+          "resolution": "2026-12-18 — Moved the dynamically updated integral equation into the heading of the final transform plot, replacing the separate F(s) heading and removing the bottom duplicate. Preserved transform-specific kernels, limits, and the finite plot-window qualification; the heading wraps the descriptor/readout onto another line as needed. Review the longest equation on a narrow phone display. JavaScript syntax check passed; proposed in PR #17.",
+          "pullRequest": "https://github.com/equalsharepress/special-functions/pull/17"
         }
       ]
     },
@@ -309,10 +309,10 @@
         {
           "id": "complex-multiplication-001",
           "description": "Remove the header \"Complex...exploration\"\nChange the font to the title to match conformal-microscope.html",
-          "status": "pending",
+          "status": "ready-for-review",
           "created": "2026-12-16",
-          "resolution": "",
-          "pullRequest": ""
+          "resolution": "2026-12-18 — Removed the exploration eyebrow and matched the Conformal Microscope heading to its system-ui sans-serif family, 23–29 px responsive size, 650 weight, −0.042 em tracking, and 1.2 line height. Kept mathematical typography and controls unchanged. Review visual consistency on phone. JavaScript syntax check passed; proposed in PR #17.",
+          "pullRequest": "https://github.com/equalsharepress/special-functions/pull/17"
         }
       ]
     },
@@ -450,10 +450,10 @@
         {
           "id": "riemann-surfaces-003",
           "description": "Relabel the button \"Principal\" to \"Principal Branch\"",
-          "status": "pending",
+          "status": "ready-for-review",
           "created": "2026-12-16",
-          "resolution": "",
-          "pullRequest": ""
+          "resolution": "2026-12-18 — Changed the button label from Principal to Principal Branch without changing the branch selection logic, palette choices, or defaults. Review that the wider label fits the control row on a phone. JavaScript syntax check passed; proposed in PR #17.",
+          "pullRequest": "https://github.com/equalsharepress/special-functions/pull/17"
         }
       ]
     },
@@ -634,10 +634,10 @@
         {
           "id": "euler-mascheroni-constant-001",
           "description": "Remove the header \"Special functions....exploration\"\nChange the font to match the font in conformal-microscope.html\nChange the title to \"Euler-Mascheroni constant\" with the subtitle \"A constant between a sum and an integral\"",
-          "status": "pending",
+          "status": "ready-for-review",
           "created": "2026-12-16",
-          "resolution": "",
-          "pullRequest": ""
+          "resolution": "2026-12-18 — Removed the exploration eyebrow; set title to Euler-Mascheroni constant and subtitle to A constant between a sum and an integral. Matched the Conformal Microscope system-ui heading typography and used a 13 px sans-serif subtitle; preserved mathematical typography. Review heading wrapping on phone. JavaScript syntax check passed; proposed in PR #17.",
+          "pullRequest": "https://github.com/equalsharepress/special-functions/pull/17"
         }
       ]
     },
@@ -677,10 +677,10 @@
         {
           "id": "fractional-derivatives-001",
           "description": "Remove the header \"Gamma function...exploration\"\nChange \"Riemann–Liouville definition · lower terminal 0 · x ≥ 0 where defined\" to sanserif font",
-          "status": "pending",
+          "status": "ready-for-review",
           "created": "2026-12-16",
-          "resolution": "",
-          "pullRequest": ""
+          "resolution": "2026-12-18 — Removed the Gamma function exploration eyebrow and changed the Riemann–Liouville definition note to the page's sans-serif font. Mathematical formulas and calculations are unchanged. JavaScript syntax check passed; proposed in PR #17.",
+          "pullRequest": "https://github.com/equalsharepress/special-functions/pull/17"
         }
       ]
     },
@@ -819,10 +819,10 @@
         {
           "id": "zeta-analytic-landscape-001",
           "description": "Remove the axes dimensions overlay text on the display. \nRemove the text \"True height...coordinates\" below the display.",
-          "status": "pending",
+          "status": "ready-for-review",
           "created": "2026-12-16",
-          "resolution": "",
-          "pullRequest": ""
+          "resolution": "2026-12-18 — Removed the axes-dimensions overlay and the True height explanatory paragraph, including obsolete styles. Confirmed the embedded numerical data is byte-for-byte identical; rendering calculations are unchanged. Review the display in a WebGL-capable browser on phone. JavaScript syntax check passed; proposed in PR #17.",
+          "pullRequest": "https://github.com/equalsharepress/special-functions/pull/17"
         }
       ]
     },
@@ -1256,10 +1256,10 @@
         {
           "id": "spherical-harmonics-explorer-002",
           "description": "Remove the overlay \"Real/complex Harmonic * n = , m = \" that appears on the display.\nRemove the text \"red and blue distinguish the sign\"",
-          "status": "pending",
+          "status": "ready-for-review",
           "created": "2026-12-16",
-          "resolution": "",
-          "pullRequest": ""
+          "resolution": "2026-12-18 — Removed the dynamic Real/Complex harmonic n,m label and its JavaScript update, and removed the red and blue distinguish the sign phrase. Preserved the mode controls, n/m sliders, sign legend, and rendering. Review the resulting overlay on phone. JavaScript syntax check passed; proposed in PR #17.",
+          "pullRequest": "https://github.com/equalsharepress/special-functions/pull/17"
         }
       ]
     },
@@ -1576,10 +1576,10 @@
         {
           "id": "zipf-law-002",
           "description": "When zooming in on the plot, the axis labels no longer remain integers. This is perhaps an artifact of using a log-log axis. However, numbers above 1000 can quite distracting---like 1.0389228k---causing them to no longer fit on the page or overlap on top of one another. One simple fix might be to fix non-integer numbers to one decimal position (or to write out the entire number rather than using the thousands k when zooming in---particularly on the x-axis---where rank is always an integer and for these data sets always less than 10k).",
-          "status": "pending",
+          "status": "ready-for-review",
           "created": "2026-12-16",
-          "resolution": "",
-          "pullRequest": ""
+          "resolution": "2026-12-18 — Replaced fractional logarithmic tick generation with integer-domain ticks projected to their exact log10 positions. Initial views retain decades; broad zoom uses 1–2–5 multiples, narrow zoom uses adaptive nice integer intervals. Rank labels are full integers; larger count labels use k/M only when exact to one decimal, otherwise full integers. Label-spacing and clipping checks suppress crowding, with modestly larger margins. Preserved data, fit, equal log-unit scale, and gesture code. Tested 300 mocked plot draws across five viewport widths and five zoom levels, checking 4,161 integer tick values, exact logarithmic placement, and rank label spacing. Real touch/pinch and visual review on phone remain. JavaScript syntax check passed; proposed in PR #17.",
+          "pullRequest": "https://github.com/equalsharepress/special-functions/pull/17"
         }
       ]
     },
