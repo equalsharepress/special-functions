@@ -149,9 +149,31 @@ export function stickMoveInput(gamepad,ready){
  if(Math.abs(x)<=.25&&Math.abs(y)<=.25)return {ready:true,amount:0};
  if(!ready||Math.abs(y)<=.25||Math.abs(y)<=Math.abs(x))return {ready,amount:0};
  const t=THREE.MathUtils.clamp((Math.abs(y)-.25)/.75,0,1);
- return {ready,amount:-Math.sign(y)*t*t};
+ return {ready,amount:-Math.sign(y)*t**1.7};
 }
-export function stickSpeed(scale){return 2.5*Math.sqrt(scale);}
+export function stickSpeed(scale){return 3*Math.sqrt(scale);}
+export const SMOOTH_TURN_SPEED=Math.PI/3; // 60 degrees/s at full horizontal deflection
+function stickAxis(value,power){
+ const t=THREE.MathUtils.clamp((Math.abs(value)-.25)/.75,0,1);
+ return t?Math.sign(value)*t**power:0;
+}
+// Both axes remain independent in smooth seated mode: a diagonal input
+// can drive and steer on the same controller. Require neutral after a
+// mode/pose change; no drift when either axis is released.
+export function steeringInput(gamepad,ready){
+ if(gamepad?.mapping!=='xr-standard'||gamepad.axes.length<4)return {ready:false,move:0,turn:0};
+ const [x,y]=gamepad.axes.slice(2,4);
+ if(Math.abs(x)<=.25&&Math.abs(y)<=.25)return {ready:true,move:0,turn:0};
+ if(!ready)return {ready:false,move:0,turn:0};
+ return {ready,move:stickAxis(-y,1.7),turn:stickAxis(x,1.7)};
+}
+// Short onset ramp; immediate stop or direction change on release/reversal.
+export function rampAxis(current,target,maxSpeed,dt){
+ if(!target)return 0;
+ if(Math.sign(current)!==Math.sign(target))current=0;
+ const limit=4*maxSpeed*Math.max(0,dt);
+ return current+THREE.MathUtils.clamp(target-current,-limit,limit);
+}
 export function surfaceStep(start,dir,budget,scale,evaluate,allowed,poles=[]){
  if(!(budget>0)||!(scale>0))return null;
  const a=evaluate(start.re,start.im);
