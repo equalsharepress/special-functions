@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import {evaluateGamma,buildGammaLandscape,travelAllowed,QUALITY} from './gamma-model.js';
-import {horizontalForward,yawOf,terrainPlacement,scaleAbout,turnAbout,SURFACE_SCALES,SNAP_ANGLE,snapTurnInput,isDoubleSelection,planGlide,glideSample,GLIDE_SPEED} from './gamma-navigation.js';
+import {horizontalForward,yawOf,terrainPlacement,scaleAbout,turnAbout,SURFACE_SCALES,SNAP_ANGLE,snapTurnInput,isDoubleSelection,planGlide,glideSample,glidePeakSpeed,GLIDE_MAX_SPEED,markerRayHit,stickMoveInput,stickSpeed,surfaceStep} from './gamma-navigation.js';
 const close=(a,b,t=1e-10)=>assert.ok(Math.abs(a-b)<t*Math.max(1,Math.abs(b)),a+' vs '+b);
 for(const kind of ['euler','hadamard']){
  for(let n=1;n<=5;n++){
@@ -108,7 +108,7 @@ for(const scale of SURFACE_SCALES){
  for(let k=1;k<=1000;k++){
   const next=glideSample(path,k*dt);
   close(next.y,evaluate(next.x,next.z).magnitude);
-  assert.ok(next.distanceTo(last)*scale/dt<GLIDE_SPEED*1.04);
+  assert.ok(next.distanceTo(last)*scale/dt<glidePeakSpeed(path.length)*1.04);
   last=next;
  }
 }
@@ -131,5 +131,47 @@ assert.ok(offset);close(glideSample(offset,0).y,.03);close(glideSample(offset,of
 const closePole=euler(-.07,.04),basePole=euler(-.4,.35);
 const climbing=planGlide({...basePole,height:basePole.magnitude},closePole,8,euler,travelAllowed,[0]);
 assert.ok(climbing&&climbing.length>8*(closePole.magnitude-basePole.magnitude));
+// Long glides reach a substantially higher peak; short glides are still
+// gentle near their endpoints. Smootherstep has zero endpoint acceleration.
+assert.ok(glidePeakSpeed(100)>glidePeakSpeed(1)*3);
+assert.equal(glidePeakSpeed(1e5),GLIDE_MAX_SPEED);
+const long=planGlide({re:0,im:0,height:0},{re:10,im:0,magnitude:0},16,(re,im)=>({re,im,magnitude:0}),()=>true);
+assert.ok(long.duration<20);
+assert.ok(glideSample(long,long.duration*.01).x<.001);
+assert.ok(glideSample(long,long.duration*.99).x>9.999);
+// Expanded ray tolerance works even when the ray misses the rendered marker;
+// never match a marker behind the controller or beyond ray range.
+const ray=new THREE.Ray(vector(0,0,0),vector(0,0,-1));
+assert.ok(markerRayHit(ray,vector(.14,0,-3),.1,1,800));
+assert.ok(markerRayHit(ray,vector(2,0,-100),.8,16,800));
+assert.ok(!markerRayHit(ray,vector(8,0,-100),.8,16,800));
+assert.ok(!markerRayHit(ray,vector(0,0,3),.1,1,800));
+assert.ok(!markerRayHit(ray,vector(0,0,-900),.8,16,800));
+assert.ok(isDoubleSelection(tap,hit('left',1300,vector(3,0,0),100),false,16));
+assert.ok(!isDoubleSelection(tap,hit('left',1300,vector(3,0,0),100),false,1));
+assert.ok(!isDoubleSelection(tap,hit('right',1300,vector(0,0,0),100),true,16));
+const pad=(x,y)=>({mapping:'xr-standard',axes:[0,0,x,y]});
+assert.deepEqual(stickMoveInput(pad(0,-1),false),{ready:false,amount:0});
+assert.deepEqual(stickMoveInput(pad(0,0),false),{ready:true,amount:0});
+assert.deepEqual(stickMoveInput(pad(0,-1),true),{ready:true,amount:1});
+assert.deepEqual(stickMoveInput(pad(0,1),true),{ready:true,amount:-1});
+assert.deepEqual(stickMoveInput(pad(.9,.5),true),{ready:true,amount:0});
+assert.ok(stickMoveInput(pad(0,-.5),true).amount<.2);
+assert.equal(stickSpeed(16),10);
+for(const scale of SURFACE_SCALES){
+ const budget=stickSpeed(scale)/72;
+ const pt=surfaceStep({re:0,im:0,height:.01},{re:1,im:1},budget,scale,evaluate,allowed);
+ assert.ok(pt&&pt.re>0&&pt.im>0&&pt.distance<=budget*1.001);
+ close(pt.height,evaluate(pt.re,pt.im).magnitude+.01);
+}
+const peak=surfaceStep({...basePole,height:basePole.magnitude},{re:1,im:-1},.2,16,euler,travelAllowed,[0]);
+assert.ok(peak&&peak.distance<=.201&&travelAllowed(euler(peak.re,peak.im)));
+assert.equal(surfaceStep({re:0,im:0,height:0},{re:1,im:0},1,1,euler,travelAllowed,[0]),null);
+assert.equal(surfaceStep({...a,height:3},{re:1,im:0},1,1,evaluate,allowed),null);
+const back=surfaceStep({re:0,im:0,height:0},{re:-1,im:0},.2,1,evaluate,allowed);
+assert.ok(back&&back.re<0&&back.distance<=.201);
+const across=surfaceStep({...left,height:left.magnitude},{re:1,im:0},.5,1,euler,travelAllowed,[-8]);
+assert.ok(across&&across.re<-8&&travelAllowed(euler(across.re,across.im)));
+console.log('Scaled marker, smoother glide and stick motion tests passed.');
 console.log('Glide path tests passed (all scales, steep ascent, exact surface endpoints, restricted poles, speed and offset).');
 console.log('Gamma numerical, mesh, contour, viewpoint, scale, snap-turn and double-selection tests passed:',counts);

@@ -4,10 +4,10 @@ import {THREE,SpatialPanel} from './xr-lab.js?v=0.3';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {createCloudSkyTexture} from './sky-texture.js';
 import {buildGammaLandscape,evaluateGamma,travelAllowed} from './gamma-model.js?v=0.1';
-import {horizontalForward,yawOf,terrainPlacement,scaleAbout,turnAbout,SURFACE_SCALES,SNAP_ANGLE,snapTurnInput,isDoubleSelection,planGlide,glideSample} from './gamma-navigation.js?v=0.3';
+import {horizontalForward,yawOf,terrainPlacement,scaleAbout,turnAbout,SURFACE_SCALES,SNAP_ANGLE,snapTurnInput,isDoubleSelection,planGlide,glideSample,markerRayHit,stickMoveInput,stickSpeed,surfaceStep} from './gamma-navigation.js?v=0.4';
 const $=id=>document.getElementById(id);
 const stage=$('stage'),enter=$('enter'),status=$('status'),canvasHint=$('hint');
-const state={kind:'euler',quality:'high',color:'phase',ground:true,sky:'clouds',view:'overview',stats:false,magLines:false,phaseLines:false,seated:false,surfaceScale:1,travelMode:"hop"};
+const state={kind:'euler',quality:'high',color:'phase',ground:true,sky:'clouds',view:'overview',stats:false,magLines:false,phaseLines:false,seated:false,surfaceScale:1,travelMode:"hop",stickMove:true};
 const start={re:-7.709,im:5.4232};
 const scene=new THREE.Scene();scene.background=new THREE.Color('#18232e');
 scene.fog=new THREE.FogExp2('#2b3b4c',.022);
@@ -43,6 +43,8 @@ let landscape=null,selection=null,selectedLocal=null,buildMs=0,busy=false,sessio
 let viewer=null,groundAt=start,groundYaw=-.8024,groundPitch=.3240,terrainYaw=0;
 let frameCount=0,statsStart=0,callbackHz=0;
 let lastTap=null,optionsSection='navigation',glide=null,travelMessage='';
+let stickVelocity=0,lastMotionTime=null;const desktopKeys=new Set();
+const eulerPoles=[-8,-7,-6,-5,-4,-3,-2,-1,0];
 const clamp=THREE.MathUtils.clamp;
 const fmt=(n,d=3)=>Number.isFinite(n)?(Math.abs(n)<10**(-d-1)?0:n).toFixed(d):'—';
 const valFmt=n=>Number.isFinite(n)&&n!==0&&(Math.abs(n)<.001||Math.abs(n)>=1e5)?n.toExponential(2):fmt(n);
@@ -57,12 +59,12 @@ function updateMarker(){
  marker.visible=true;marker.updateMatrixWorld(true);
 }
 function sizeMarker(){
- const size=renderer.xr.isPresenting?(state.view==='overview'?.022:clamp((viewer?.pos.distanceTo(marker.position)||0)*.008,.065,.065*state.surfaceScale)):.07;
+ const size=renderer.xr.isPresenting?(state.view==='overview'?.022:clamp((viewer?.pos.distanceTo(marker.position)||0)*.012,.065,.10*state.surfaceScale)):.07;
  marker.scale.setScalar(size);marker.updateMatrixWorld(true);
 }
 function sync(){
  for(const [id,on] of Object.entries({euler:state.kind==='euler',hadamard:state.kind==='hadamard',phase:state.color==='phase',stone:state.color==='stone',overview:state.view==='overview',surface:state.view==='surface',
- 'ground-toggle':state.ground,'sky-toggle':state.sky==='clouds','mesh-toggle':state.quality==='high','stats-toggle':state.stats,'mag-lines':state.magLines,'phase-lines':state.phaseLines,standing:!state.seated,seated:state.seated,'scale-1':state.surfaceScale===1,'scale-2':state.surfaceScale===2,'scale-4':state.surfaceScale===4,'scale-8':state.surfaceScale===8,'scale-16':state.surfaceScale===16,'travel-hop':state.travelMode==='hop','travel-glide':state.travelMode==='glide'})){
+ 'ground-toggle':state.ground,'sky-toggle':state.sky==='clouds','mesh-toggle':state.quality==='high','stats-toggle':state.stats,'mag-lines':state.magLines,'phase-lines':state.phaseLines,standing:!state.seated,seated:state.seated,'scale-1':state.surfaceScale===1,'scale-2':state.surfaceScale===2,'scale-4':state.surfaceScale===4,'scale-8':state.surfaceScale===8,'scale-16':state.surfaceScale===16,'travel-hop':state.travelMode==='hop','travel-glide':state.travelMode==='glide','stick-on':state.stickMove,'stick-off':!state.stickMove})){
   $(id).setAttribute('aria-pressed',String(on));
  }
  $('ground-toggle').textContent='Plane: '+(state.ground?'On':'Off');
@@ -78,7 +80,7 @@ function sync(){
  $('function-note').textContent=state.kind==='euler'?'Euler Γ: pole tips fade above height 15.':'Hadamard H is entire; high wings fade for display.';
  $('readout').textContent=selection?'z = '+zText(selection)+'\n'+(state.kind==='euler'?'Γ':'H')+' ≈ '+zText({re:selection.real,im:selection.imag},valFmt)+'\nMagnitude '+valFmt(selection.magnitude)+' · phase '+fmt(selection.phase)+' rad':'Select a point on the surface to inspect it.';
  $('travel-note').textContent=travelMessage||(selection&&!validSelection()?'Travel unavailable at high or boundary points.':'');
- canvasHint.textContent=state.view==='overview'?'Drag to orbit · Scroll/pinch to zoom · Double-click to travel':glide?'Gliding · Click to stop':'Drag to look · Click to inspect · Double-click to '+(state.travelMode==='glide'?'glide':'travel');
+ canvasHint.textContent=state.view==='overview'?'Drag to orbit · Scroll/pinch to zoom · Double-click to travel':glide?'Gliding · Click to stop':'Drag to look · '+(state.stickMove?'W/S to move · ':'')+'Double-click to '+(state.travelMode==='glide'?'glide':'travel');
  $('stats').hidden=!state.stats;
  updateStatsText();panel.redraw();
 }
@@ -139,7 +141,7 @@ function updateXRView(align=false){
  sync();
 }
 function setView(mode,p=start){
- stopGlide();travelMessage='';lastTap=null;state.view=mode;groundAt=p;
+ stopGlide();resetStick();travelMessage='';lastTap=null;state.view=mode;groundAt=p;
  if(renderer.xr.isPresenting){if(anchored)updateXRView(mode==='overview'||p===start);}
  else updateDesktopView(p===start);
 }
@@ -149,13 +151,13 @@ function applyPlacement(p){
  world.updateMatrixWorld(true);updateMarker();
 }
 function setSeated(seated){
- stopGlide();state.seated=seated;lastTap=null;
+ stopGlide();resetStick();state.seated=seated;lastTap=null;
  for(const c of controllers)c.turnLatched=true;
  sync();
 }
 function setScale(scale){
  if(!SURFACE_SCALES.includes(scale)||scale===state.surfaceScale)return;
- stopGlide();state.surfaceScale=scale;lastTap=null;
+ stopGlide();resetStick();state.surfaceScale=scale;lastTap=null;
  if(state.view==='surface'){
   if(renderer.xr.isPresenting&&anchored&&viewer){
    applyPlacement(scaleAbout(placementNow(),v(viewer.pos.x,0,viewer.pos.z),scale));scene.fog.density=.022/scale;sky.scale.setScalar(Math.max(1,scale/4));
@@ -165,14 +167,21 @@ function setScale(scale){
 }
 function turnView(direction){
  if(!state.seated||state.view!=='surface')return;
- stopGlide();lastTap=null;const delta=direction*SNAP_ANGLE;
+ stopGlide();resetStick();lastTap=null;const delta=direction*SNAP_ANGLE;
  if(renderer.xr.isPresenting&&anchored&&viewer){
   // Inverse view rotation: turn the world about the viewer's own vertical axis.
   applyPlacement(turnAbout(placementNow(),viewer.pos,delta));terrainYaw+=delta;sky.rotation.y+=delta;
  }else if(!renderer.xr.isPresenting){groundYaw+=delta;lookGround();}
 }
 function setTravelMode(mode){
- stopGlide();travelMessage='';state.travelMode=mode;lastTap=null;sync();
+ stopGlide();resetStick();travelMessage='';state.travelMode=mode;lastTap=null;sync();
+}
+function resetStick(){
+ stickVelocity=0;desktopKeys.clear();
+ for(const c of controllers)c.moveReady=false;
+}
+function setStickMove(enabled){
+ resetStick();state.stickMove=enabled;travelMessage='';lastTap=null;sync();
 }
 function stopGlide(message=''){
  if(!glide)return false;
@@ -181,7 +190,7 @@ function stopGlide(message=''){
 function travel(){
  if(stopGlide('Travel stopped.'))return;
  if(busy||!validSelection())return;
- const target={re:selection.re,im:selection.im};
+ resetStick();const target={re:selection.re,im:selection.im};
  if(state.travelMode==='hop'||state.view!=='surface'){
   setView('surface',target);return;
  }
@@ -189,7 +198,7 @@ function travel(){
  if(xr&&(!viewer||!anchored))return;
  const local=xr?world.worldToLocal(v(viewer.pos.x,0,viewer.pos.z)):camera.position.clone().sub(v(0,.65/state.surfaceScale,0));
  const plan=planGlide({re:local.x,im:local.z,height:local.y},selection,state.surfaceScale,
-  (re,im)=>actualPoint({re,im}),travelAllowed,state.kind==='euler'?[-8,-7,-6,-5,-4,-3,-2,-1,0]:[]);
+  (re,im)=>actualPoint({re,im}),travelAllowed,state.kind==='euler'?eulerPoles:[]);
  if(!plan){
   travelMessage='Glide blocked or too short. Use Hop or choose another point.';sync();return;
  }
@@ -216,9 +225,49 @@ function advanceGlide(time){
  g.point.copy(next);groundAt={re:next.x,im:next.z};
  if(g.elapsed>=g.plan.duration)stopGlide('Arrived.');
 }
+function updateStick(time,tracked){
+ const dt=lastMotionTime===null?0:clamp((time-lastMotionTime)/1000,0,.05);lastMotionTime=time;
+ const xr=renderer.xr.isPresenting;
+ if(!state.stickMove||state.view!=='surface'||busy||ending||(xr&&(!tracked||!anchored||panel.mesh.visible))){
+  resetStick();return;
+ }
+ let amount=0;
+ if(xr){
+  for(const c of controllers){
+   if(!c.connected)continue;
+   const input=stickMoveInput(c.source?.gamepad,c.moveReady);c.moveReady=input.ready;
+   if(Math.abs(input.amount)>Math.abs(amount))amount=input.amount;
+  }
+ }else amount=(desktopKeys.has('w')?1:0)-(desktopKeys.has('s')?1:0);
+ if(!amount){stickVelocity=0;return;}
+ if(!dt)return;
+ stopGlide();lastTap=null;
+ const target=amount*stickSpeed(state.surfaceScale);
+ if(Math.sign(stickVelocity)!==Math.sign(target))stickVelocity=0;
+ // A short acceleration ramp, immediate stop when the stick is released.
+ stickVelocity+=clamp(target-stickVelocity,-dt*stickSpeed(state.surfaceScale)*4,dt*stickSpeed(state.surfaceScale)*4);
+ const local=xr?world.worldToLocal(v(viewer.pos.x,0,viewer.pos.z)):camera.position.clone().sub(v(0,.65/state.surfaceScale,0));
+ const direction=xr?horizontalForward(viewer).applyQuaternion(world.quaternion.clone().invert()):v(Math.cos(groundYaw),0,Math.sin(groundYaw));
+ const sign=Math.sign(stickVelocity);
+ const next=surfaceStep({re:local.x,im:local.z,height:local.y},{re:sign*direction.x,im:sign*direction.z},
+  Math.abs(stickVelocity)*dt,state.surfaceScale,(re,im)=>actualPoint({re,im}),travelAllowed,state.kind==='euler'?eulerPoles:[]);
+ if(!next){
+  stickVelocity=0;
+  if(travelMessage!=='Movement blocked. Try Hop or another direction.'){
+   travelMessage='Movement blocked. Try Hop or another direction.';sync();
+  }
+  return;
+ }
+ if(travelMessage){travelMessage='';sync();}
+ if(xr){
+  world.position.add(local.clone().sub(v(next.re,next.height,next.im)).multiplyScalar(world.scale.x).applyQuaternion(world.quaternion));
+  world.updateMatrixWorld(true);updateMarker();
+ }else{camera.position.set(next.re,next.height+.65/state.surfaceScale,next.im);lookGround();}
+ groundAt={re:next.re,im:next.im};
+}
 function changeMesh(kind,quality){
  if(busy||(kind===state.kind&&quality===state.quality&&landscape))return;
- stopGlide();busy=true;sync();statusText('Building landscape…');panel.redraw();
+ stopGlide();resetStick();busy=true;sync();statusText('Building landscape…');panel.redraw();
  // Allow the loading indication to be rendered before the synchronous build.
  setTimeout(()=>{
   try{
@@ -239,7 +288,7 @@ function changeMesh(kind,quality){
 }
 function toggleContour(type){
  if(busy||!landscape)return;
- stopGlide();const name=type==='mag'?'magLines':'phaseLines';state[name]=!state[name];
+ stopGlide();resetStick();const name=type==='mag'?'magLines':'phaseLines';state[name]=!state[name];
  busy=true;sync();
  setTimeout(()=>{
   try{landscape.setContour(type,state[name]);}
@@ -251,11 +300,18 @@ function inspect(ray,source){
  if(!landscape||busy){lastTap=null;return;}
  travelMessage='';
  const time=performance.now();
- // The visible marker is deliberately selectable too; it may be over another triangle.
+ // Second activation uses the marker's pointing cone, not its exact
+ // rendered triangles. This is important on large, distant landscapes.
+ const scale=renderer.xr.isPresenting?world.scale.x:1;
+ if(marker.visible&&validSelection()&&markerRayHit(ray.ray,marker.position,marker.scale.x,scale,ray.far)){
+  const next={source,time,point:marker.position.clone(),distance:ray.ray.origin.distanceTo(marker.position)};
+  if(isDoubleSelection(lastTap,next,true,scale)){lastTap=null;travel();return;}
+ }
+ // A first activation on the visible marker remains an ordinary inspection.
  const sphereHit=marker.visible&&ray.intersectObject(marker,false)[0];
  if(sphereHit&&selection){
   const next={source,time,point:marker.position.clone(),distance:sphereHit.distance};
-  if(validSelection()&&isDoubleSelection(lastTap,next,true)){lastTap=null;travel();return;}
+  if(validSelection()&&isDoubleSelection(lastTap,next,true,scale)){lastTap=null;travel();return;}
   lastTap=next;return;
  }
  world.updateMatrixWorld(true);
@@ -266,7 +322,7 @@ function inspect(ray,source){
   const p=actualPoint({re:local.x,im:local.z});
   if(!Number.isFinite(p.magnitude)||p.magnitude>=25)continue;
   const next={source,time,point:hit.point.clone(),distance:hit.distance};
-  if(validSelection()&&travelAllowed(p)&&isDoubleSelection(lastTap,next)){lastTap=null;travel();return;}
+  if(validSelection()&&travelAllowed(p)&&isDoubleSelection(lastTap,next,false,scale)){lastTap=null;travel();return;}
   selection=p;selectedLocal=local;lastTap=next;updateMarker();sync();return;
  }
  lastTap=null;
@@ -291,26 +347,28 @@ panel.configure(p=>{
   p.button('turn-right','30° →',780,650,190,90,()=>turnView(1));
  }else p.button('travel',glide?'Stop travel':'Go to point',54,650,916,90,travel,{disabled:busy||!validSelection()});
  row('mag-lines','Magnitude lines','phase-lines','Phase lines',750,()=>toggleContour('mag'),()=>toggleContour('phase'),state.magLines,state.phaseLines,busy);
- p.text(travelMessage.startsWith('Glide blocked')?'Glide blocked; choose Hop or another point.':travelMessage||(selection&&!validSelection()?'High or edge point; choose another.':'Grip: show/hide menu   ·   Double trigger: travel'),54,869,30,'#bdd4db');
+ p.text(travelMessage.startsWith('Glide blocked')?'Glide blocked; choose Hop or another point.':travelMessage||(selection&&!validSelection()?'High or edge point; choose another.':(state.stickMove?'Grip: menu · Stick ↑↓ · Double trigger: travel':'Grip: menu · Double trigger: travel')),54,869,30,'#bdd4db');
 });
 panel.configureOptions(p=>{
  p.text('Options',54,59,50,'#f1f8fa',700);
  p.button('navigation-options','Navigation',54,108,445,75,()=>{optionsSection='navigation';panel.redraw();},{active:optionsSection==='navigation'});
  p.button('display-options','Display',525,108,445,75,()=>{optionsSection='display';panel.redraw();},{active:optionsSection==='display'});
  if(optionsSection==='navigation'){
-  p.text('Exploration posture',54,236,38,'#e6f4f4',600);
-  p.button('standing','Standing',54,273,445,82,()=>setSeated(false),{active:!state.seated});
-  p.button('seated','Seated',525,273,445,82,()=>setSeated(true),{active:state.seated});
-  p.text('Relative landscape size',54,415,38,'#e6f4f4',600);
+  p.text('Exploration posture',54,224,36,'#e6f4f4',600);
+  p.button('standing','Standing',54,256,445,74,()=>setSeated(false),{active:!state.seated});
+  p.button('seated','Seated',525,256,445,74,()=>setSeated(true),{active:state.seated});
+  p.text('Relative landscape size · '+state.surfaceScale+' m/unit',54,374,36,'#e6f4f4',600);
   for(const [i,scale] of SURFACE_SCALES.entries()){
-   p.button('scale-'+scale,scale+'×',54+i*185,455,176,82,()=>setScale(scale),{active:state.surfaceScale===scale});
+   p.button('scale-'+scale,scale+'×',54+i*185,408,176,74,()=>setScale(scale),{active:state.surfaceScale===scale});
   }
-  p.text(state.surfaceScale+' m per mathematical unit on surface',54,572,35,'#bdd4db');
-  p.text('Travel on surface',54,630,38,'#e6f4f4',600);
-  p.button('travel-hop','Hop',54,668,445,82,()=>setTravelMode('hop'),{active:state.travelMode==='hop'});
-  p.button('travel-glide','Glide',525,668,445,82,()=>setTravelMode('glide'),{active:state.travelMode==='glide'});
-  p.text(state.travelMode==='glide'?'Smooth travel · trigger or grip to stop.':'Double trigger to hop directly to a point.',54,789,32,'#bdd4db');
-  p.text(state.seated?'Thumbstick: 30° turns · Grip: show/hide menu.':'Grip: show/hide menu.',54,835,32,'#bdd4db');
+  p.text('Double-trigger travel',54,523,36,'#e6f4f4',600);
+  p.button('travel-hop','Hop',54,557,445,74,()=>setTravelMode('hop'),{active:state.travelMode==='hop'});
+  p.button('travel-glide','Glide',525,557,445,74,()=>setTravelMode('glide'),{active:state.travelMode==='glide'});
+  p.text('Thumbstick movement',54,671,36,'#e6f4f4',600);
+  p.button('stick-on','On',54,704,445,74,()=>setStickMove(true),{active:state.stickMove});
+  p.button('stick-off','Off',525,704,445,74,()=>setStickMove(false),{active:!state.stickMove});
+  p.text(state.stickMove?'Hide menu; stick ↑↓ to move, release to stop.':'Thumbstick movement disabled.',54,820,31,'#bdd4db');
+  p.text(state.seated?'Left/right: 30° turns · Grip: show/hide menu.':'Grip: show/hide menu.',54,864,31,'#bdd4db');
  }else{
   const pair=(label,y,a,b,active,fn,off=false)=>{
    p.text(label,54,y+40,34,'#e6f4f4',600);
@@ -333,17 +391,17 @@ for(let i=0;i<2;i++){
  const ray=renderer.xr.getController(i),grip=renderer.xr.getControllerGrip(i);
  const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints([v(0,0,-.025),v(0,0,-1)]),new THREE.LineBasicMaterial({color:0x9fefe5,transparent:true,opacity:.72}));
  ray.add(line);grip.add(new THREE.Mesh(new THREE.SphereGeometry(.027,32,24),new THREE.MeshStandardMaterial({color:0xa3c9d8})));
- scene.add(ray,grip);const c={ray,grip,line,connected:false,source:null,turnLatched:true};controllers.push(c);
- ray.addEventListener('connected',e=>{c.connected=true;c.source=e.data;c.turnLatched=true;});
- ray.addEventListener('disconnected',()=>{c.connected=false;c.source=null;c.turnLatched=true;if(lastTap?.source===c)lastTap=null;});
+ scene.add(ray,grip);const c={ray,grip,line,connected:false,source:null,turnLatched:true,moveReady:false};controllers.push(c);
+ ray.addEventListener('connected',e=>{c.connected=true;c.source=e.data;c.turnLatched=true;c.moveReady=false;});
+ ray.addEventListener('disconnected',()=>{c.connected=false;c.source=null;c.turnLatched=true;c.moveReady=false;stickVelocity=0;if(lastTap?.source===c)lastTap=null;});
  ray.addEventListener('squeezestart',()=>{if(anchored){
-  stopGlide('Travel stopped.');lastTap=null;
+  stopGlide('Travel stopped.');resetStick();lastTap=null;
   if(panel.mesh.visible){panel.mesh.visible=false;panel.setHover(null);}
   else{panel.setCollapsed(false);placeMenu();panel.redraw();}
  }});
  ray.addEventListener('selectstart',()=>{
   if(!anchored)return;
-  if(stopGlide('Travel stopped.'))return;
+  resetStick();if(stopGlide('Travel stopped.'))return;
   setRay(raycaster,c);
   const hit=panel.mesh.visible?raycaster.intersectObject(panel.mesh,false)[0]:null;
   if(hit){lastTap=null;panel.hit(hit.uv)?.action();panel.redraw();}else inspect(raycaster,c);
@@ -357,7 +415,9 @@ function updateSnapTurns(){
  let direction=0;
  for(const c of controllers){
   if(!c.connected)continue;
-  const step=snapTurnInput(c.source?.gamepad,c.turnLatched);c.turnLatched=step.latched;
+  const gp=c.source?.gamepad;
+  if(state.stickMove&&gp?.mapping==='xr-standard'&&gp.axes.length>=4&&Math.abs(gp.axes[3])>Math.abs(gp.axes[2])){if(Math.abs(gp.axes[2])>.35)c.turnLatched=true;continue;}
+  const step=snapTurnInput(gp,c.turnLatched);c.turnLatched=step.latched;
   if(!direction&&step.direction)direction=step.direction;
  }
  if(direction&&state.seated&&state.view==='surface')turnView(direction);
@@ -374,8 +434,14 @@ function updateRays(){
 }
 let pointerDown=null;
 const canvas=renderer.domElement;
+canvas.tabIndex=0;canvas.setAttribute('aria-label','Interactive Gamma landscape; click and use W or S to move on surface.');
+canvas.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(!renderer.xr.isPresenting&&state.stickMove&&state.view==='surface'&&(k==='w'||k==='s')){e.preventDefault();desktopKeys.add(k);}});
+window.addEventListener('keyup',e=>desktopKeys.delete(e.key.toLowerCase()));
+canvas.addEventListener('blur',()=>{desktopKeys.clear();stickVelocity=0;});
+window.addEventListener('blur',()=>{desktopKeys.clear();stickVelocity=0;});
 canvas.addEventListener('pointerdown',e=>{
  if(renderer.xr.isPresenting||e.button!==0)return;
+ canvas.focus({preventScroll:true});desktopKeys.clear();stickVelocity=0;
  if(stopGlide('Travel stopped.')){pointerDown=null;return;}
  if(pointerDown){pointerDown.drag=true;lastTap=null;return;}
  pointerDown={id:e.pointerId,x:e.clientX,y:e.clientY,lastX:e.clientX,lastY:e.clientY,drag:false};
@@ -404,6 +470,7 @@ $('phase').onclick=()=>setColor('phase');$('stone').onclick=()=>setColor('stone'
 $('overview').onclick=()=>setView('overview');$('surface').onclick=()=>setView('surface');$('travel').onclick=travel;
 $('standing').onclick=()=>setSeated(false);$('seated').onclick=()=>setSeated(true);
 for(const scale of SURFACE_SCALES)$('scale-'+scale).onclick=()=>setScale(scale);
+$('stick-on').onclick=()=>setStickMove(true);$('stick-off').onclick=()=>setStickMove(false);
 $('travel-hop').onclick=()=>setTravelMode('hop');$('travel-glide').onclick=()=>setTravelMode('glide');
 $('turn-left').onclick=()=>turnView(-1);$('turn-right').onclick=()=>turnView(1);
 $('ground-toggle').onclick=()=>{state.ground=!state.ground;environment();};
@@ -424,11 +491,11 @@ async function checkSupport(){
 }
 async function exitVR(){
  if(!session||ending)return;
- ending=true;panel.exitPending=true;panel.exitLabel='Exiting…';panel.redraw();
+ ending=true;resetStick();panel.exitPending=true;panel.exitLabel='Exiting…';panel.redraw();
  try{await session.end();}catch(e){ending=false;panel.exitPending=false;panel.exitLabel='Exit failed · retry';panel.redraw();statusText(e.message);}
 }
 function restore(){
- stopGlide();travelMessage='';session=null;starting=ending=anchored=false;viewer=null;lastTap=null;sky.rotation.y=0;panel.mesh.visible=false;panel.exitPending=false;panel.exitLabel='Exit to browser';
+ stopGlide();resetStick();lastMotionTime=null;travelMessage='';session=null;starting=ending=anchored=false;viewer=null;lastTap=null;sky.rotation.y=0;panel.mesh.visible=false;panel.exitPending=false;panel.exitLabel='Exit to browser';
  panel.setCollapsed(false);panel.setPage('main');panel.setHover(null);
  updateDesktopView();resize();enter.disabled=!supported;enter.textContent=supported?'Enter VR':'VR unavailable';statusText('VR ended. Desktop preview restored.');
 }
@@ -439,7 +506,7 @@ enter.onclick=async()=>{
  try{
   session=await navigator.xr.requestSession('immersive-vr',{requiredFeatures:['local-floor']});
   controls.enabled=false;camera.position.set(0,0,0);camera.quaternion.identity();camera.fov=48;camera.far=1200;camera.updateProjectionMatrix();
-  anchored=false;await renderer.xr.setSession(session);renderer.xr.setFoveation(.1);
+  anchored=false;resetStick();lastMotionTime=null;await renderer.xr.setSession(session);renderer.xr.setFoveation(.1);
   enter.textContent='Exit VR';enter.disabled=false;statusText('Immersive session active.');
  }catch(e){console.error(e);if(session)try{await session.end();}catch{}restore();statusText('Could not enter VR: '+e.message);}
  finally{starting=false;}
@@ -452,10 +519,10 @@ renderer.setAnimationLoop((time,frame)=>{
    anchored=true;lastTap=null;optionsSection='navigation';panel.setCollapsed(false);panel.setPage('main');panel.exitPending=false;panel.exitLabel='Exit to browser';
    updateXRView(true);placeMenu(false);
   }
-  if(anchored){updateSnapTurns();if(tracked)advanceGlide(time);updateRays();if(marker.visible)sizeMarker();}
+  if(anchored){updateSnapTurns();updateStick(time,tracked);if(tracked)advanceGlide(time);updateRays();if(marker.visible)sizeMarker();}
   if(viewer)sky.position.copy(viewer.pos);
  }else{
-  advanceGlide(time);if(controls.enabled)controls.update();
+  updateStick(time,null);advanceGlide(time);if(controls.enabled)controls.update();
   sky.position.copy(camera.position);
  }
  renderer.render(scene,camera);
