@@ -43,7 +43,7 @@ function sphericalHarmonicsExplorer(THREE) {
       .stage canvas:active {cursor:grabbing;}
       .stage-info {position:absolute;left:14px;top:12px;z-index:2;pointer-events:none;
         max-width:calc(100% - 28px);text-shadow:0 1px 6px #08111fc7;}
-      .stage-info .label {font-size:15px;font-weight:670;letter-spacing:-.015em;color:#f1f6fa;}
+
       .stage-info .hint {font-size:11px;color:#c6d0dc;margin-top:3px;}
       .legend {position:absolute;bottom:12px;left:12px;z-index:2;pointer-events:none;
         display:flex;gap:12px;align-items:center;font-size:11px;color:#d6e0e9;
@@ -94,7 +94,6 @@ function sphericalHarmonicsExplorer(THREE) {
     <section class="explorer" aria-label="Interactive spherical harmonics explorer">
       <div class="stage" data-background="drum">
         <div class="stage-info">
-          <div class="label" id="title">Real harmonic · n = 3, m = 2</div>
           <div class="hint">Drag to rotate · pinch or scroll to zoom</div>
         </div>
         <div class="legend" id="real-legend"><span><i class="swatch positive"></i>Positive</span><span><i class="swatch negative"></i>Negative</span></div>
@@ -349,7 +348,6 @@ function sphericalHarmonicsExplorer(THREE) {
     surface=next;scene.add(surface);
     $("#n-value").textContent=n;
     $("#m-value").textContent=m;
-    $("#title").textContent=`${complex?"Complex":"Real"} harmonic · n = ${n}, m = ${m}`;
     $("#real-legend").hidden=complex;
     $("#complex-legend").hidden=!complex;
     const angular=k===0?"axisymmetric":m>0?`cos(${k}φ)`: `sin(${k}φ)`;
@@ -359,7 +357,7 @@ function sphericalHarmonicsExplorer(THREE) {
         : `Radius = 1; hue = arg(Y), fading to pale at |Y| = 0. Phase winds ${m} time${Math.abs(m)===1?"":"s"} azimuthally.`;
     }else {
       $("#caption").textContent=mode==="radial"
-        ? `Real ${angular} harmonic. Radius = |S| / max|S|; red and blue distinguish the sign.`
+        ? `Real ${angular} harmonic. Radius = |S| / max|S|.`
         : `Real ${angular} harmonic. Radius = 1; pale curves show where S = 0.`;
     }
     requestRender();
