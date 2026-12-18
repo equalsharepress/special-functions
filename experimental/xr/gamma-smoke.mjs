@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import {evaluateGamma,buildGammaLandscape,travelAllowed,QUALITY} from './gamma-model.js';
-import {horizontalForward,yawOf,terrainPlacement,scaleAbout,turnAbout,SURFACE_SCALES,SNAP_ANGLE,snapTurnInput,isDoubleSelection,planGlide,glideSample,glidePeakSpeed,GLIDE_MAX_SPEED,markerRayHit,stickMoveInput,stickSpeed,surfaceStep} from './gamma-navigation.js';
+import {horizontalForward,yawOf,terrainPlacement,scaleAbout,turnAbout,SURFACE_SCALES,SNAP_ANGLE,snapTurnInput,isDoubleSelection,planGlide,glideSample,glidePeakSpeed,GLIDE_MAX_SPEED,markerRayHit,stickMoveInput,stickSpeed,surfaceStep,steeringInput,rampAxis,SMOOTH_TURN_SPEED} from './gamma-navigation.js';
 const close=(a,b,t=1e-10)=>assert.ok(Math.abs(a-b)<t*Math.max(1,Math.abs(b)),a+' vs '+b);
 for(const kind of ['euler','hadamard']){
  for(let n=1;n<=5;n++){
@@ -157,7 +157,7 @@ assert.deepEqual(stickMoveInput(pad(0,-1),true),{ready:true,amount:1});
 assert.deepEqual(stickMoveInput(pad(0,1),true),{ready:true,amount:-1});
 assert.deepEqual(stickMoveInput(pad(.9,.5),true),{ready:true,amount:0});
 assert.ok(stickMoveInput(pad(0,-.5),true).amount<.2);
-assert.equal(stickSpeed(16),10);
+assert.equal(stickSpeed(16),12);
 for(const scale of SURFACE_SCALES){
  const budget=stickSpeed(scale)/72;
  const pt=surfaceStep({re:0,im:0,height:.01},{re:1,im:1},budget,scale,evaluate,allowed);
@@ -172,6 +172,45 @@ const back=surfaceStep({re:0,im:0,height:0},{re:-1,im:0},.2,1,evaluate,allowed);
 assert.ok(back&&back.re<0&&back.distance<=.201);
 const across=surfaceStep({...left,height:left.magnitude},{re:1,im:0},.5,1,euler,travelAllowed,[-8]);
 assert.ok(across&&across.re<-8&&travelAllowed(euler(across.re,across.im)));
+// Continuous seated steering: independent axes, intentional neutral
+// activation, both directions, independent release and a bounded yaw ramp.
+assert.deepEqual(steeringInput(pad(.7,-.7),false),{ready:false,move:0,turn:0});
+assert.deepEqual(steeringInput(pad(0,0),false),{ready:true,move:0,turn:0});
+const diagonal=steeringInput(pad(.7,-.7),true);
+assert.ok(diagonal.move>0&&diagonal.turn>0);
+close(diagonal.move,diagonal.turn);
+assert.ok(steeringInput(pad(-.7,.7),true).move<0&&steeringInput(pad(-.7,.7),true).turn<0);
+assert.deepEqual(steeringInput(pad(1,0),true),{ready:true,move:0,turn:1});
+assert.deepEqual(steeringInput(pad(0,-1),true),{ready:true,move:1,turn:0});
+assert.deepEqual(steeringInput(pad(.1,-.2),true),{ready:true,move:0,turn:0});
+assert.deepEqual(steeringInput({mapping:'',axes:[0,0,1,-1]},true),{ready:false,move:0,turn:0});
+assert.ok(steeringInput(pad(0,-.5),true).move*stickSpeed(4)>(1/3)**2*5);
+assert.equal(stickSpeed(1),3);close(SMOOTH_TURN_SPEED*180/Math.PI,60);
+let velocity=0,omega=0;
+for(let i=0;i<60;i++){
+ velocity=rampAxis(velocity,diagonal.move*stickSpeed(16),stickSpeed(16),1/60);
+ omega=rampAxis(omega,diagonal.turn*SMOOTH_TURN_SPEED,SMOOTH_TURN_SPEED,1/60);
+}
+close(velocity,diagonal.move*stickSpeed(16));close(omega,diagonal.turn*SMOOTH_TURN_SPEED);
+assert.equal(rampAxis(velocity,0,stickSpeed(16),1/60),0);
+assert.equal(rampAxis(omega,0,SMOOTH_TURN_SPEED,1/60),0);
+assert.ok(rampAxis(omega,-SMOOTH_TURN_SPEED,SMOOTH_TURN_SPEED,1/60)<0);
+// Turning around the tracked head keeps floor coordinates invariant while
+// the next move follows the new heading rather than the old one.
+let pose=terrainPlacement(viewer,'surface',yaw,p,16);
+const floor=vector(viewer.pos.x,0,viewer.pos.z);
+const before=inverse(floor.clone(),pose);
+const dir0=horizontalForward(viewer).applyQuaternion(pose.quaternion.clone().invert());
+pose=turnAbout(pose,viewer.pos,SMOOTH_TURN_SPEED/60);
+assert.ok(inverse(floor.clone(),pose).distanceTo(before)<1e-10);
+const dir1=horizontalForward(viewer).applyQuaternion(pose.quaternion.clone().invert());
+assert.ok(dir1.distanceTo(dir0)>0);
+const move=surfaceStep({re:before.x,im:before.z,height:before.y},{re:dir1.x,im:dir1.z},.1,16,euler,travelAllowed,[-8,-7,-6,-5,-4,-3,-2,-1,0]);
+assert.ok(move&&Math.hypot(move.re-before.x,move.im-before.z)>0);
+const delta=before.clone().sub(vector(move.re,move.height,move.im)).multiplyScalar(pose.scale).applyQuaternion(pose.quaternion);
+pose={...pose,position:pose.position.clone().add(delta)};
+assert.ok(inverse(floor.clone(),pose).distanceTo(vector(move.re,move.height,move.im))<1e-10);
+console.log('Continuous steering, simultaneous motion, floor pivot, and independent stop tests passed.');
 console.log('Scaled marker, smoother glide and stick motion tests passed.');
 console.log('Glide path tests passed (all scales, steep ascent, exact surface endpoints, restricted poles, speed and offset).');
 console.log('Gamma numerical, mesh, contour, viewpoint, scale, snap-turn and double-selection tests passed:',counts);
