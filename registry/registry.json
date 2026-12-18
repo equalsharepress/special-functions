@@ -131,7 +131,7 @@
         {
           "id": "harmonic-twins-001",
           "description": "Use Roman instead of italicized text for log and exp in f(z) = log z and f(z) = exp z\nMove the explicit mathematical definitions for the Equipotential function and the Stream function above the plot and below the mathematical definition of the function f(z). \nIn the Equipotential function for log z, use log r instead of ln r. Include a space  after log, arg, cos, sin.\nIncrease the font size of the numerical readouts for u and v slightly and center each under their respective legend terms (Equipotential u constant and Streamline v constant). Include the x and y values with each (to two decimals to match the readouts): e.g., u(0.34,-1.23) = 0.38\nKeep the definitions for r (when they appear): e.g., r^2 = x^2 + y^2 at the very bottom of the page.",
-          "status": "ready-for-review",
+          "status": "accepted",
           "created": "2026-12-15",
           "resolution": "2026-12-15 — Replaced the function expression with native MathML; log, exp, arg, cos and sin render upright with explicit spacing. Uses log r rather than ln r. Moved equipotential/stream equations below f(z) and above the plot, with radius definitions last. Each enlarged two-decimal u(x,y), v(x,y) readout is centered under its matching legend entry and updates with marker location. Verified formula generation, spacing, coordinate formatting and content order in focused programmatic tests; mobile layout review pending.",
           "pullRequest": "https://github.com/equalsharepress/special-functions/pull/7"
@@ -210,7 +210,17 @@
       "releaseVersion": "",
       "releasePath": "",
       "publicationUrl": "",
-      "backlog": ""
+      "backlog": "",
+      "changeRequests": [
+        {
+          "id": "integral-transforms-001",
+          "description": "Move the integral equation, e.g.,  \"F(s) = ∫ f(x)K(x,s) dx\" from the bottom to the title line above the final plot replacing \"F(s)\"",
+          "status": "pending",
+          "created": "2026-12-16",
+          "resolution": "",
+          "pullRequest": ""
+        }
+      ]
     },
     {
       "id": "complex-contour-integral-explorer",
@@ -256,7 +266,7 @@
         {
           "id": "complex-contour-integral-explorer-001",
           "description": "Move the Background selection to an options/settings menu in the top right corner. Set the default background to both.",
-          "status": "ready-for-review",
+          "status": "accepted",
           "created": "2026-12-15",
           "resolution": "2026-12-15 — Moved the existing Background select into the upper-right ellipsis Options menu next to the title and set Both as the default. Function selection and Closed path remain visible. Preserved the existing background event wiring and integration code; source checks passed. Review actual combined-background rendering and startup responsiveness on phone.",
           "pullRequest": "https://github.com/equalsharepress/special-functions/pull/7"
@@ -294,7 +304,17 @@
       "releaseVersion": "",
       "releasePath": "",
       "publicationUrl": "",
-      "backlog": ""
+      "backlog": "",
+      "changeRequests": [
+        {
+          "id": "complex-multiplication-001",
+          "description": "Remove the header \"Complex...exploration\"\nChange the font to the title to match conformal-microscope.html",
+          "status": "pending",
+          "created": "2026-12-16",
+          "resolution": "",
+          "pullRequest": ""
+        }
+      ]
     },
     {
       "id": "conformal-grids",
@@ -422,10 +442,18 @@
         {
           "id": "riemann-surfaces-002",
           "description": "Add a title to the Exploration (and move the options menu up to align with the new title).",
-          "status": "ready-for-review",
+          "status": "accepted",
           "created": "2026-12-15",
           "resolution": "2026-12-15 — Added the visible title Riemann Surfaces in the compact heading style, moved the ellipsis Options control alongside it above the plot card, and retained function/principal branch controls below. Placing the menu outside the plot card also avoids clipping by its overflow rule. Deep Charcoal remains selected; previous surface and shader math unchanged. Browser/phone layout review pending.",
           "pullRequest": "https://github.com/equalsharepress/special-functions/pull/7"
+        },
+        {
+          "id": "riemann-surfaces-003",
+          "description": "Relabel the button \"Principal\" to \"Principal Branch\"",
+          "status": "pending",
+          "created": "2026-12-16",
+          "resolution": "",
+          "pullRequest": ""
         }
       ]
     },
@@ -481,7 +509,7 @@
         {
           "id": "gamma-landscape-003",
           "description": "Use \"Euler \\Gamma\" instead of \"Euler Gamma\"",
-          "status": "ready-for-review",
+          "status": "accepted",
           "created": "2026-12-15",
           "resolution": "2026-12-15 — Changed both initial and switched Euler selector labels to Euler Γ. Hadamard H, selector styling and numerical behavior unchanged. Syntax check passed.",
           "pullRequest": "https://github.com/equalsharepress/special-functions/pull/7"
@@ -601,7 +629,17 @@
       "releaseVersion": "",
       "releasePath": "",
       "publicationUrl": "",
-      "backlog": ""
+      "backlog": "",
+      "changeRequests": [
+        {
+          "id": "euler-mascheroni-constant-001",
+          "description": "Remove the header \"Special functions....exploration\"\nChange the font to match the font in conformal-microscope.html\nChange the title to \"Euler-Mascheroni constant\" with the subtitle \"A constant between a sum and an integral\"",
+          "status": "pending",
+          "created": "2026-12-16",
+          "resolution": "",
+          "pullRequest": ""
+        }
+      ]
     },
     {
       "id": "fractional-derivatives",
@@ -634,7 +672,17 @@
       "releaseVersion": "",
       "releasePath": "",
       "publicationUrl": "",
-      "backlog": ""
+      "backlog": "",
+      "changeRequests": [
+        {
+          "id": "fractional-derivatives-001",
+          "description": "Remove the header \"Gamma function...exploration\"\nChange \"Riemann–Liouville definition · lower terminal 0 · x ≥ 0 where defined\" to sanserif font",
+          "status": "pending",
+          "created": "2026-12-16",
+          "resolution": "",
+          "pullRequest": ""
+        }
+      ]
     },
     {
       "id": "zeros-and-contours",
@@ -766,7 +814,17 @@
       "releaseVersion": "",
       "releasePath": "",
       "publicationUrl": "",
-      "backlog": ""
+      "backlog": "",
+      "changeRequests": [
+        {
+          "id": "zeta-analytic-landscape-001",
+          "description": "Remove the axes dimensions overlay text on the display. \nRemove the text \"True height...coordinates\" below the display.",
+          "status": "pending",
+          "created": "2026-12-16",
+          "resolution": "",
+          "pullRequest": ""
+        }
+      ]
     },
     {
       "id": "riemann-explicit-formula",
@@ -1190,10 +1248,18 @@
         {
           "id": "spherical-harmonics-explorer-001",
           "description": "Add a title and subtitle (similar format as bessel-drum.html). \nMove the background choices to a option menu in the top right.",
-          "status": "ready-for-review",
+          "status": "accepted",
           "created": "2026-12-15",
           "resolution": "2026-12-15 — Added Spherical Harmonics title and subtitle in Bessel Drum heading style. Moved background choices into top-right ellipsis Options menu without changing default sky or mathematical controls. Browser/physical-phone review pending.\n2026-12-15 — Re-reviewed reopened request: merged PR #6 already implements the requested title, subtitle and top-right background menu. On the deployed GitHub Pages exploration, verified the heading/subtitle and menu visually, selected Quiet slate and observed the sky change, then restored Drum sky. No duplicate source edit required. Original implementation retained in PR #6; resolution history restored and review documented in PR #7. Physical-phone review remains pending.",
           "pullRequest": "https://github.com/equalsharepress/special-functions/pull/6"
+        },
+        {
+          "id": "spherical-harmonics-explorer-002",
+          "description": "Remove the overlay \"Real/complex Harmonic * n = , m = \" that appears on the display.\nRemove the text \"red and blue distinguish the sign\"",
+          "status": "pending",
+          "created": "2026-12-16",
+          "resolution": "",
+          "pullRequest": ""
         }
       ]
     },
@@ -1418,7 +1484,7 @@
         {
           "id": "gecko-002",
           "description": "Change the title to \"Complex Mappings\"\nMove the overlay text on the axis (e.g. z-plane, Drag the gecko, etc.) slightly down and slightly inward to avoid the plot outline.",
-          "status": "ready-for-review",
+          "status": "accepted",
           "created": "2026-12-15",
           "resolution": "2026-12-15 — Renamed visible heading, browser title, registry display title and exploration-index entry to Complex Mappings; permanent ID gecko and filename gecko.html unchanged. Moved overlaid captions inward and down (21 px from figure edges) to clear the plot outline; unchanged mapping and equal axis scaling. Review spacing particularly on narrow phones.",
           "pullRequest": "https://github.com/equalsharepress/special-functions/pull/7"
@@ -1506,6 +1572,14 @@
           "created": "2026-12-15",
           "resolution": "2026-12-15 — Added midpoint-anchored two-finger pinch zoom, one-finger panning while zoomed, keyboard zoom/reset, and contextual Reset button. Both axes share one pixels-per-decade scale and fixed viewport. Plot selection and fitting retained. Renamed datasets Words in Sherlock Holmes, Words in Moby-Dick, and Words in Flatland for consistent wording. Mocked-canvas pinch, equal-scale, stable viewport and reset checks passed. Browser/physical-phone review pending.",
           "pullRequest": "https://github.com/equalsharepress/special-functions/pull/6"
+        },
+        {
+          "id": "zipf-law-002",
+          "description": "When zooming in on the plot, the axis labels no longer remain integers. This is perhaps an artifact of using a log-log axis. However, numbers above 1000 can quite distracting---like 1.0389228k---causing them to no longer fit on the page or overlap on top of one another. One simple fix might be to fix non-integer numbers to one decimal position (or to write out the entire number rather than using the thousands k when zooming in---particularly on the x-axis---where rank is always an integer and for these data sets always less than 10k).",
+          "status": "pending",
+          "created": "2026-12-16",
+          "resolution": "",
+          "pullRequest": ""
         }
       ]
     },
