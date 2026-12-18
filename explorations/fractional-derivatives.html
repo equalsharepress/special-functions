@@ -65,7 +65,7 @@ function mountFractionalDerivatives(mount) {
     .clip-hint{font-size:10px;color:#b7cad5;padding:0 3px;display:none}
     .clip-hint.visible{display:inline}
     .math-foot{margin-top:12px;font-size:11px;color:#90a7ba;display:flex;justify-content:space-between;gap:6px 15px;flex-wrap:wrap}
-    .math-foot .gamma{font:15px Georgia,'Times New Roman',serif;color:#c7dde7}
+    .math-foot .gamma{font:13px/1.45 system-ui,-apple-system,'Segoe UI',sans-serif;color:#c7dde7}
     :focus-visible{outline:2px solid #86e4f2;outline-offset:3px}
     @media(max-width:630px){.intro{margin-bottom:14px}.formula{font-size:15px}.control{padding:12px}
       .select-wrap{min-width:100%}.orderinfo{text-align:left}.controls-top{gap:10px}
@@ -75,7 +75,6 @@ function mountFractionalDerivatives(mount) {
   `;
   root.innerHTML = `<style>${css}</style>
   <section class="fd" aria-label="Fractional differentiation exploration">
-    <div class="eyebrow">Gamma function · interactive exploration</div>
     <div class="intro"><div><h2>Fractional derivatives</h2>
       <p class="subtitle">Move continuously from two integrations to four derivatives.</p></div>
       <div class="formula" aria-label="Fractional derivative of x to the beta equals Gamma of beta plus one over Gamma of beta plus one minus alpha times x to beta minus alpha">D<sup>α</sup>x<sup>β</sup> = <span style="display:inline-grid;vertical-align:middle;text-align:center;line-height:1.06;font-size:.78em"><span style="padding:0 3px 2px;border-bottom:1px solid #b5cbd9">Γ(β+1)</span><span style="padding-top:2px">Γ(β+1−α)</span></span> x<sup>β−α</sup></div></div>
