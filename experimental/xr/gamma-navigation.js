@@ -44,12 +44,13 @@ export function snapTurnInput(gamepad,latched){
 }
 // Explicit second activation must be rapid, from the same input, and near the
 // previous hit (or hit its visible marker). Tolerances use physical scene units.
-export function isDoubleSelection(previous,next,markerHit=false){
+export function isDoubleSelection(previous,next,markerHit=false,scale=1){
  if(!previous||!next||previous.source!==next.source)return false;
  const dt=next.time-previous.time;
  if(dt<0||dt>500)return false;
  if(markerHit)return true;
- const tolerance=THREE.MathUtils.clamp(next.distance*.045,.12,.65);
+ const s=Math.max(1,scale);
+ const tolerance=THREE.MathUtils.clamp(next.distance*.045,.12*Math.sqrt(s),.65*s);
  return previous.point.distanceTo(next.point)<=tolerance;
 }
 
@@ -58,7 +59,11 @@ export function isDoubleSelection(previous,next,markerHit=false){
 // by approximate 3D arc length (physical meters), not horizontal distance,
 // so climbs and descents are not accelerated by steep slopes. The caller
 // supplies the mathematical evaluator and visible-surface travel predicate.
-export const GLIDE_SPEED=2; // maximum nominal meters/second
+// A longer journey is more like an express train: low speed for short
+// trips, a much higher cruising speed for long trips, smooth zero-speed
+// and zero-acceleration endpoints. Physical units, independent of scale.
+export const GLIDE_MAX_SPEED=20;
+export function glidePeakSpeed(length){return Math.min(GLIDE_MAX_SPEED,2.5+1.5*Math.sqrt(Math.max(0,length)));}
 export function planGlide(start,target,scale,evaluate,allowed,poles=[]){
  const origin=evaluate(start.re,start.im);
  if(!allowed(origin)||!allowed(target)||!Number.isFinite(start.height))return null;
@@ -109,13 +114,13 @@ export function planGlide(start,target,scale,evaluate,allowed,poles=[]){
   a=b;pa=pb;
  }
  if(length<.025)return null;
- // Cubic smoothstep has maximum derivative 1.5; adjust duration accordingly.
- const duration=Math.max(.35,1.5*length/GLIDE_SPEED);
+ // Quintic smootherstep has maximum derivative 1.875.
+ const duration=Math.max(.65,1.875*length/glidePeakSpeed(length));
  return {nodes,length,duration,at};
 }
 export function glideSample(plan,elapsed){
  const u=THREE.MathUtils.clamp(elapsed/plan.duration,0,1);
- const distance=plan.length*u*u*(3-2*u),nodes=plan.nodes;
+ const distance=plan.length*u*u*u*(10+u*(-15+6*u)),nodes=plan.nodes;
  let lo=0,hi=nodes.length-1;
  while(hi-lo>1){
   const m=(lo+hi)>>1;
@@ -124,4 +129,58 @@ export function glideSample(plan,elapsed){
  const a=nodes[lo],b=nodes[hi];
  const f=b.length>a.length?(distance-a.length)/(b.length-a.length):0;
  return plan.at(a.t+(b.t-a.t)*f);
+}
+
+
+// Analytic second-trigger target. A ray may miss the small rendered mesh
+// or strike a distant surface behind it. Pick against its center in the
+// pointing cone first, using an angular tolerance and scaled physical cap.
+export function markerRayHit(ray,center,radius,scale,far){
+ const distance=center.clone().sub(ray.origin).dot(ray.direction);
+ if(distance<=0||distance>far)return false;
+ const tolerance=Math.max(radius*1.9,Math.min(.65*Math.max(1,scale),.045+distance*.025));
+ return ray.distanceSqToPoint(center)<=tolerance*tolerance;
+}
+// Either controller uses the standard primary thumbstick. Vertical
+// deflection is forward/back, with a dead zone and precision near center.
+export function stickMoveInput(gamepad,ready){
+ if(gamepad?.mapping!=='xr-standard'||gamepad.axes.length<4)return {ready:false,amount:0};
+ const [x,y]=gamepad.axes.slice(2,4);
+ if(Math.abs(x)<=.25&&Math.abs(y)<=.25)return {ready:true,amount:0};
+ if(!ready||Math.abs(y)<=.25||Math.abs(y)<=Math.abs(x))return {ready,amount:0};
+ const t=THREE.MathUtils.clamp((Math.abs(y)-.25)/.75,0,1);
+ return {ready,amount:-Math.sign(y)*t*t};
+}
+export function stickSpeed(scale){return 2.5*Math.sqrt(scale);}
+export function surfaceStep(start,dir,budget,scale,evaluate,allowed,poles=[]){
+ if(!(budget>0)||!(scale>0))return null;
+ const a=evaluate(start.re,start.im);
+ if(!allowed(a)||!Number.isFinite(start.height)||Math.abs(start.height-a.magnitude)*scale>1)return null;
+ const norm=Math.hypot(dir.re,dir.im);
+ if(norm<1e-9)return null;
+ const dx=dir.re/norm,dz=dir.im/norm;
+ // Try a full flat-ground step, shorten it until its sampled 3D arc
+ // fits the physical speed budget and avoids forbidden regions.
+ let h=budget/scale;
+ for(let attempt=0;attempt<24;attempt++){
+  if(h<1e-12)return null;
+  const ts=[.25,.5,.75,1];
+  for(const pole of poles){
+   const t=((pole-a.re)*dx-a.im*dz)/h;
+   if(t>0&&t<1)ts.push(t);
+  }
+  ts.sort((a,b)=>a-b);
+  let prev=a,distance=0,end=null,valid=true;
+  for(const t of ts){
+   const p=evaluate(a.re+dx*h*t,a.im+dz*h*t);
+   if(!allowed(p)){valid=false;break;}
+   distance+=Math.hypot(p.re-prev.re,p.im-prev.im,p.magnitude-prev.magnitude)*scale;
+   prev=p;end=p;
+  }
+  if(!valid){h*=.5;continue;}
+  if(distance>budget*1.001){h*=Math.max(.05,.98*budget/distance);continue;}
+  // Preserve the current tracked floor offset; no abrupt vertical re-anchor.
+  return {re:end.re,im:end.im,height:start.height+end.magnitude-a.magnitude,distance};
+ }
+ return null;
 }
