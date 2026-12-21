@@ -10,16 +10,16 @@ class El {
  setPointerCapture(){} hasPointerCapture(){return false}
  closest(){return null}
 }
-function harness(saved,withAudio=false){
+function harness(saved,withAudio=false,session={}){
  class FakeAudio{constructor(){this.paused=true;this.src='';this.volume=1;this.loop=false}play(){this.paused=false;return Promise.resolve()}pause(){this.paused=true}}
 
  const all=new Map(),get=id=>{if(!all.has(id))all.set(id,new El());return all.get(id)};
  const store=saved?{'fox-and-fern.high-lake.v1':JSON.stringify(saved)}:{};
  const canvasCtx=new Proxy({getImageData(){return {data:new Uint8ClampedArray(144*144*4)}} , createLinearGradient(){return {addColorStop(){}}}}, {get(t,p){return p in t?t[p]:()=>{}},set(t,p,v){t[p]=v;return true}});
  const doc={hidden:false,getElementById:get,querySelectorAll:()=>[],createElement(tag){const e=new El();if(tag==='canvas'){e.getContext=()=>canvasCtx;e.toDataURL=()=>'data:image/png;base64,abc'}return e}};
- const ctx=vm.createContext({document:doc,localStorage:{getItem:k=>store[k],setItem:(k,v)=>store[k]=v},Path2D:class{},console,clearTimeout(){},setTimeout(){},window:{scrollTo(){},Audio:withAudio?FakeAudio:undefined},confirm:()=>true});
+ const ctx=vm.createContext({document:doc,localStorage:{getItem:k=>store[k],setItem:(k,v)=>store[k]=v},sessionStorage:{getItem:k=>session[k],setItem:(k,v)=>session[k]=v,removeItem:k=>delete session[k]},Path2D:class{},console,clearTimeout(){},setTimeout(){},window:{scrollTo(){},Audio:withAudio?FakeAudio:undefined},confirm:()=>true});
  vm.runInContext(source,ctx);
- return{all,get,store,run:s=>vm.runInContext(s,ctx)}
+ return{all,get,store,session,run:s=>vm.runInContext(s,ctx)}
 }
 const {all,get,store,run}=harness();
 for(let i=0;i<1000;i++){
@@ -53,7 +53,7 @@ assert.equal(get('haven-world').querySelectorAll('.map-marker').length,5);
 assert.equal(get('haven-progress').textContent,'2 / 7 built');
 assert.equal(JSON.parse(store['fox-and-fern.high-lake.v1']).leaves,6);
 run('renderJournal()');
-assert.equal(get('journal-progress').textContent,'6 / 59');
+assert.equal(get('journal-progress').textContent,'6 / 60');
 run('document.getElementById("new-round").onclick()');
 assert.equal(run('state.round.found.length'),0);
 assert.equal(run('state.leaves'),6);
@@ -101,8 +101,8 @@ resumed=harness(JSON.parse(store['fox-and-fern.high-lake.v1']));
 assert.equal(resumed.run('state.sound'),true);
 assert.equal(resumed.run('state.activeTrail'),'shore');
 assert.equal(resumed.run('state.round.found[0]'),wildlifeId);
-run('renderTrails()');assert.equal(get('trail-list').children.length,7);
-assert.equal(get('trail-list').children.filter(b=>b.disabled).length,3);
+run('renderTrails()');assert.equal(get('trail-list').children.length,9);
+assert.equal(get('trail-list').children.filter(b=>b.disabled).length,5);
 assert.equal(run('switchTrail("winter")'),false);
 // All three new habitats purchase and show visitors only after purchase.
 run('state.leaves=500;renderHaven()');
@@ -146,7 +146,7 @@ resumed=harness(JSON.parse(store['fox-and-fern.high-lake.v1']));
 assert.equal(resumed.run('state.season'),'winter');assert.equal(resumed.run('state.activeTrail'),'spring');
 assert.equal(resumed.run('gardenAge()'),2);
 assert.equal(run('data.scarf.name'),'Fleece scarf');
-assert(run('observe.has("ghostplant") && observe.has("ramps") && observe.has("goose") && !observe.has("mittens")'));
+assert(run('observe.has("ghostplant") && !observe.has("ramps") && observe.has("goose") && !observe.has("mittens")'));
 
 // Camera math: preserve focal point, enforce boundaries, and depth increases toward foreground.
 assert(run('(()=>{const c=zoomAbout({z:1,x:0,y:0},2,.25,.65);return c.z===2 && Math.abs(c.x+.25)<1e-9 && Math.abs(c.y+.65)<1e-9})()'));
@@ -161,7 +161,7 @@ assert(run('forestCamera.get().z>1.9'));
 scene.onpointerup(event(2,300,100));scene.onpointerup(event(1,100,100));
 const before=run('forestCamera.get().x');scene.onpointerdown(event(3,180,200));scene.onpointermove(event(3,110,200));scene.onpointerup(event(3,110,200));
 assert(run('forestCamera.get().x')<before);
-console.log('7,000 randomized walks across seven trails, seasons and seasonal habitats, garden growth, unlocks, scoring, habitat visibility, flora/wildlife sightings, journal, sound and legacy/multi-trail saves, camera bounds, pinch and drag passed (mock DOM/canvas).');
+console.log('9,000 randomized walks across nine trails, seasons and seasonal habitats, garden growth, unlocks, scoring, habitat visibility, flora/wildlife sightings, journal, sound and legacy/multi-trail saves, camera bounds, pinch and drag passed (mock DOM/canvas).');
 
 // Cottage kitchen, pantry migration, garden harvests and repeatable recipes.
 const k=harness(),kr=k.run,kg=k.get;
@@ -189,7 +189,7 @@ assert.equal(kr('state.cooked.crumble'),1);assert.equal(kr('state.leaves'),12);
 assert.equal(kr('served.first'),true);
 kr('chooseRecipe("crumble");addIngredient("berries");addIngredient("berries");addIngredient("staples");stir();stir();stir()');
 assert.equal(kr('state.pantry.berries'),0);assert.equal(kr('state.cooked.crumble'),2);
-assert.equal(kr('state.leaves'),12);assert.equal(kr('served.first'),false);
+assert.equal(kr('state.leaves'),16);assert.equal(kr('served.first'),false);
 assert.equal(kr('chooseRecipe("soup")'),false);
 // From a new garden, two walks mature it; winter neither creates nor consumes harvest credits.
 kr('state.leaves=100;openTab("haven")');kg('buildings').children.find(el=>el.id==='build-vegetables').children[2].onclick();
@@ -211,7 +211,7 @@ const older=JSON.parse(k.store['fox-and-fern.high-lake.v1']);
 delete older.pantry;delete older.cooked;delete older.harvestReady;older.discoveries=['morel','chanterelle','blueberry','apple','ghostplant','winterberry','ramps','goose'];
 const migrated=harness(older);
 assert.equal(migrated.run('state.pantry.mushrooms'),2);assert.equal(migrated.run('state.pantry.apples'),1);assert.equal(migrated.run('state.pantry.berries'),1);assert.equal(migrated.run('state.harvestReady'),1);
-assert.equal(migrated.run('state.pantry.greens'),0);
+assert.equal(migrated.run('state.pantry.greens'),1);
 migrated.run('save()');
 assert.equal(harness(JSON.parse(migrated.store['fox-and-fern.high-lake.v1'])).run('state.pantry.mushrooms'),2);
 kr('document.getElementById("reset").onclick()');
@@ -276,7 +276,7 @@ or('openTab("journal")');assert.equal(or('soundtrack()'),null);
 og('ambient-toggle').onclick();assert.equal(or('state.ambient'),false);
 og('ambient-toggle').onclick();assert.equal(or('state.ambient'),true);
 assert.equal(harness(JSON.parse(o.store['fox-and-fern.high-lake.v1'])).run('state.ambient'),true);
-assert.equal(harness().run('state.ambient'),false);
+assert.equal(harness().run('state.ambient'),true);
 console.log('Clued finds, persisted hints, all-clue completion bonus, orchard unlock and guaranteed apple/Badger, Table Top, picnic availability and freely shared cooked recipes, chat, save migration, soundtrack routing and toggle passed.');
 
 // Simulated browser media element: no autoplay, scene changes, background pause and journal silence.
@@ -312,7 +312,7 @@ assert(vr('!state.round.items.some(x=>x.id==="badger")'));
 vr('state.built=["cottage","vegetables","garden","turtleshore"];state.woodlandFinds.pinecone=1;state.discoveries.push("frog","hummingbird");setSeason("winter")');
 assert(vr('seasonalHabitat(upgrades.find(x=>x.id==="vegetables")).visitors[0].note.includes("snow")'));
 vg('haven-world').children.find(x=>x.dataset.build==='squirrel').onclick();
-const gift=vg('haven-message').children[1].children[2];assert.equal(gift.textContent,'Share a pinecone · +6 leaves ›');const beforeGift=vr('state.leaves');gift.onclick();assert.equal(vr('state.woodlandFinds.pinecone'),0);assert.equal(vr('state.leaves'),beforeGift+6);
+const gift=vg('haven-message').children[1].children[2];assert.equal(gift.textContent,'Share a pinecone · +4 leaves ›');const beforeGift=vr('state.leaves');gift.onclick();assert.equal(vr('state.woodlandFinds.pinecone'),0);assert.equal(vr('state.leaves'),beforeGift+4);
 assert.equal(harness(JSON.parse(v7.store['fox-and-fern.high-lake.v1'])).run('state.woodlandFinds.pinecone'),0);
 vr('setSeason("summer")');assert(vg('haven-world').children.some(x=>x.dataset.build==='frog'));assert(vg('haven-world').children.some(x=>x.dataset.build==='hummingbird'));
 assert(vr('seasonalHabitat(upgrades.find(x=>x.id==="vegetables")).visitors[0].flip===-1'));
@@ -325,9 +325,9 @@ console.log('500 additional randomized v0.7 orchard/winter layouts, size/depth l
 
 // 0.8: settings, upgrades, gifts, deferred painted artwork, revised orchard + Table Top migrations.
 const h8=harness(),r8=h8.run,g8=h8.get;
-assert(r8('state.sound&&!state.motion&&!state.ambient'));
-assert.equal(g8('forest-world').dataset.motion,'off');
-g8('motion-toggle').onclick();assert(r8('state.motion'));assert.equal(g8('haven-world').dataset.motion,'on');
+assert(r8('state.sound&&state.motion&&state.ambient'));
+assert.equal(g8('forest-world').dataset.motion,'on');
+g8('motion-toggle').onclick();assert(!r8('state.motion'));g8('motion-toggle').onclick();assert(r8('state.motion'));assert.equal(g8('haven-world').dataset.motion,'on');
 assert(harness(JSON.parse(h8.store['fox-and-fern.high-lake.v1'])).run('state.motion'));
 g8('motion-toggle').onclick();assert(!r8('state.motion'));
 assert(r8('(()=>{artPending.add("fern-summer");const el=image("fern-summer");const unsourced=!el.src;artPending.delete("fern-summer");setSprite(el,"fern-summer");return unsourced&&!!el.src})()'));
@@ -349,10 +349,10 @@ r8('setSeason("winter")');assert.equal(g8('haven-world').children.find(el=>el.da
 assert(harness(JSON.parse(h8.store['fox-and-fern.high-lake.v1'])).run('state.renovations.cottage&&state.renovations.vegetables&&state.harvestReady===3'));
 r8('setSeason("summer");state.woodlandFinds={acorn:1,pinecone:1};renderHaven()');
 const beforeGifts=r8('state.leaves');g8('haven-world').children.find(el=>el.dataset.build==='squirrel').onclick();
-const hazel8=g8('haven-message').children[1].children[2];assert(hazel8.textContent.includes('pinecone'));hazel8.onclick();hazel8.onclick();assert.equal(r8('state.leaves'),beforeGifts+6);
+const hazel8=g8('haven-message').children[1].children[2];assert(hazel8.textContent.includes('pinecone'));hazel8.onclick();hazel8.onclick();assert.equal(r8('state.leaves'),beforeGifts+4);
 assert.equal(r8('state.woodlandFinds.acorn'),1);assert.equal(r8('state.woodlandFinds.pinecone'),0);
 g8('haven-world').children.find(el=>el.dataset.build==='chipmunk').onclick();const chip8=g8('haven-message').children[1].children[2];assert(chip8.textContent.includes('acorn'));chip8.onclick();
-assert.equal(r8('state.leaves'),beforeGifts+12);assert.equal(r8('state.woodlandFinds.acorn'),0);
+assert.equal(r8('state.leaves'),beforeGifts+8);assert.equal(r8('state.woodlandFinds.acorn'),0);
 assert(r8('!document.getElementById("haven-world").querySelectorAll(".shimmer").length'));
 r8('state.picnicUnlocked=true;state.cooked={soup:1,crumble:1,pie:1,cider:1};openPicnic()');
 for(const [dish,needle] of [['soup','garden greens'],['crumble','oat topping'],['pie','pot pie'],['cider','spiced cider']]){assert(r8('choosePicnicDish("'+dish+'")'));assert(g8('picnic-note').textContent.includes(needle));r8('chatBadger()');assert(g8('picnic-note').textContent.includes(needle))}
@@ -361,3 +361,54 @@ assert(r8('(()=>{const old=freshRound("tabletop",true);delete old.layoutVersion;
 assert(r8('(()=>{const old=freshRound("tabletop",true);delete old.layoutVersion;const target=old.targets[0];old.items.find(x=>x.id===target).id="badger";old.targets[0]="badger";old.hinted=["badger"];const normalized=normalizeRound(old,"tabletop");return validRound(normalized,"tabletop")&&!normalized.targets.includes("badger")&&normalized.hinted[0]===normalized.targets[0]})()'));
 assert(r8('(()=>{const old=freshRound("orchard");delete old.layoutVersion;old.items.forEach(x=>x.y=36);old.found=["apple"];const next=normalizeRound(old,"orchard");return next.found[0]==="apple"&&next.items.every(x=>x.y>=51.899)&&next.items.find(x=>x.id==="badger").y<=54.101})()'));
 console.log('v0.8: default chimes, optional motion, deferred painted sprite, cottage and garden upgrade unlocks, prices, season art, persistent renovations, doubled future harvests, exact-once gifts, food-specific dialogue, no shimmer and legacy layout migration passed.');
+
+// v0.9: spring/summer/autumn produce, greenhouse, sustainable ramps and extra trails.
+const n9=harness(),r9=n9.run,g9=n9.get;
+assert(r9('state.sound&&state.motion&&state.ambient'));
+assert(!r9('switchTrail("hammocktrail")'));r9('state.trips=12');assert(r9('switchTrail("hammocktrail")'));assert(!r9('switchTrail("canoe")'));
+r9('state.trips=16');assert(r9('switchTrail("canoe")'));assert.equal(g9('forest-bg').src,'canoe-trail.webp');
+assert(r9('state.round.targets.includes("blueflag")&&observe.has("blueflag")&&state.round.items.every(i=>i.x<34||i.x>66)'));
+assert(r9('foodMap.ramps==="greens"&&!observe.has("ramps")&&data.ramps.note.includes("Leave bulbs")'));
+r9('state.built=["cottage","vegetables","garden","clinic"];state.builtAt={cottage:0,vegetables:0,garden:0,clinic:0};state.trips=18;state.leaves=1000;state.round=freshRound("canoe");setSeason("spring");renderHaven()');
+assert(r9('renovationAvailable("vegetables")&&renovationAvailable("garden")&&renovationAvailable("clinic")'));
+assert.equal(g9('haven-world').children.find(el=>el.dataset.build==='clinic').children[0].dataset.sprite,'clinic');
+r9('setSeason("winter")');assert.equal(g9('haven-world').children.find(el=>el.dataset.build==='clinic').children[0].dataset.sprite,'winter-refuge');
+assert(r9('renovate("vegetables")&&renovate("garden")&&renovate("clinic")'));
+assert.equal(r9('state.leaves'),530);assert.equal(g9('haven-world').children.find(el=>el.dataset.build==='clinic').children[0].dataset.sprite,'winter-expanded-clinic');
+r9('state.round.targets.forEach(id=>gather(id,{classList:{add(){},remove(){}}}))');
+assert.equal(r9('state.greenhouseReady'),1);assert(r9('canHarvest()'));const greensBefore=r9('state.pantry.greens');
+assert(r9('collectHarvest()'));assert.equal(r9('state.pantry.greens'),greensBefore+1);assert.equal(r9('state.greenhouseReady'),0);assert(!r9('canGatherFlowers()'));
+for(const [season,crop,dish] of [['spring','peas','peasoup'],['summer','tomatoes','tomatotart'],['autumn','squash','squashroast']]){
+ r9('setSeason("'+season+'");state.round=freshRound("canoe");state.round.targets.forEach(id=>gather(id,{classList:{remove(){},add(){}}}))');
+ assert.equal(r9('state.harvestReady'),2);assert(r9('collectHarvest()'));assert.equal(r9('state.pantry.'+crop),2);
+ assert.equal(r9('state.flowerReady'),2);assert(r9('collectFlowers()'));assert.equal(r9('state.flowerReady'),0);
+ const before=r9('state.leaves');r9('chooseRecipe("'+dish+'");addIngredient("'+crop+'");addIngredient("staples");stir();stir();stir()');assert.equal(r9('state.leaves'),before+8);
+ r9('chooseRecipe("'+dish+'");addIngredient("'+crop+'");addIngredient("staples");stir();stir();stir()');assert.equal(r9('state.leaves'),before+12);
+}
+assert(r9('Object.values(state.flowers).reduce((a,b)=>a+b,0)>=6'));r9('openTab("refuge")');assert.equal(g9('refuge').hidden,false);
+r9('state.flowers={violet:3,susan:3,clover:3,aster:3};addFlower("violet");addFlower("susan");removeFlower(0)');
+assert.equal(r9('state.flowers.violet'),3);assert(!r9('finishBouquet()'));
+r9('addFlower("clover");addFlower("aster");addFlower("violet")');assert.equal(r9('arrangement.length'),4);
+const preBouquet=r9('state.leaves');assert(r9('finishBouquet()'));assert.equal(r9('state.leaves'),preBouquet+8);
+assert.equal(r9('state.flowers.violet'),2);assert.equal(r9('state.lastBouquet.length'),4);assert(!r9('finishBouquet()'));
+g9('new-bouquet').onclick();r9('addFlower("violet");addFlower("susan");addFlower("clover");addFlower("aster");finishBouquet()');
+assert.equal(r9('state.leaves'),preBouquet+12);assert.equal(r9('state.bouquets'),2);
+const n9saved=harness(JSON.parse(n9.store['fox-and-fern.high-lake.v1']));
+assert(n9saved.run('state.renovations.clinic&&state.renovations.garden&&state.renovations.vegetables&&state.bouquets===2&&state.lastBouquet.length===4'));
+n9saved.run('openTab("refuge")');assert(n9saved.run('bouquetServed'));assert.equal(n9saved.get('new-bouquet').hidden,false);
+// God mode opens all trails, matures gardens, fills inventory, safely survives a same-tab reload,
+// and never writes sandbox points, ingredients or builds into the real save.
+const god=harness(),gr=god.run,gg=god.get;
+gr('state.leaves=27;save()');const norm=god.store['fox-and-fern.high-lake.v1'];
+assert(gr('toggleTestMode()'));assert(!gg('test-indicator').hidden);
+assert(gr('state.leaves>=10000&&trails.every(trailUnlocked)&&state.picnicUnlocked&&Object.values(state.pantry).every(n=>n===99)&&Object.values(state.flowers).every(n=>n===99)'));
+gr('openTab("haven")');gg('buildings').children.find(el=>el.id==='build-vegetables').children[2].onclick();
+assert(gr('gardenAge()>=2&&canHarvest()&&renovate("vegetables")'));assert.equal(god.store['fox-and-fern.high-lake.v1'],norm);
+gr('switchTrail("canoe");save()');
+const reloadedGod=harness(JSON.parse(norm),false,god.session);
+assert(reloadedGod.run('testMode&&state.activeTrail==="canoe"&&state.renovations.vegetables'));
+reloadedGod.run('document.getElementById("reset").onclick()');
+assert(reloadedGod.run('testMode&&state.leaves>=10000'));assert.equal(reloadedGod.store['fox-and-fern.high-lake.v1'],norm);
+assert.equal(reloadedGod.run('toggleTestMode()'),false);assert.equal(reloadedGod.run('state.leaves'),27);assert.equal(reloadedGod.run('state.built.length'),0);
+assert.equal(reloadedGod.store['fox-and-fern.high-lake.v1'],norm);assert.equal(Object.keys(god.session).length,0);
+console.log('v0.9: new trail unlocks/iris and shoreline positions, default settings, seasonal crops and recipes, greenhouse and flower yields, all habitat upgrades, bouquet consume-on-finish and persistence, reversible isolated testing sandbox passed.');
