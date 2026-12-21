@@ -158,7 +158,7 @@ nav button[aria-selected=true]{background:none;color:#3d573e;box-shadow:inset 0 
 </section>
 <section id="haven" class="panel" aria-label="High Lake Haven" hidden>
 <div class="scene-heading haven-heading"><div><h2>High Lake Haven</h2><p id="haven-progress">0 / 7 built</p></div><button type="button" class="trail-sign season-sign" id="choose-season"><img id="seasonmark" alt=""><span id="season-title">Summer ›</span></button></div>
-<div class="scene haven" id="haven-map" tabindex="0" aria-label="Your woodland haven"><div class="scene-world" id="haven-world"><img id="haven-bg" class="background" src="haven-v2.webp" alt="Rolling meadows, paths and a quiet lake" onerror="this.style.display='none'"></div></div><div class="haven-message" id="haven-message" role="status" aria-live="polite"></div>
+<div class="scene haven" id="haven-map" tabindex="0" aria-label="Your woodland haven"><div class="scene-world" id="haven-world"><img id="haven-bg" class="background" src="haven-pond-summer.webp" alt="Rolling meadows, paths and a quiet lake" onerror="this.style.display='none'"></div></div><div class="haven-message" id="haven-message" role="status" aria-live="polite"></div>
 <div class="buildings" id="buildings"></div><p class="build-note">Forage on the trail to earn leaves for new habitats.</p>
 </section>
 <section id="journal" class="panel" aria-label="Journal" hidden>
@@ -166,7 +166,7 @@ nav button[aria-selected=true]{background:none;color:#3d573e;box-shadow:inset 0 
 <p class="journal-intro">A little field journal of treasures and wildlife sightings. Leave plenty behind, and enjoy the woods.</p>
 <details class="journal-settings"><summary>Trail &amp; game settings</summary><button class="secondary" id="sound-toggle" aria-pressed="false">Sound effects: off</button><p>Pinch to zoom and drag to explore. On a computer, use Ctrl/⌘ + scroll or double-click an empty part of the painting; keyboard +, −, 0 and arrow keys also work with the scene focused.</p><button class="secondary" id="reset">Reset game progress</button></details>
 <div class="journal-grid" id="journal-grid"></div>
-<div class="about"><p>Fox &amp; Fern · Prototype 0.4 · Progress stays in this browser. The illustrations are not a guide to identifying or eating wild plants or fungi.</p></div>
+<div class="about"><p>Fox &amp; Fern · Prototype 0.4.1 · Progress stays in this browser. The illustrations are not a guide to identifying or eating wild plants or fungi.</p></div>
 </section>
 </main>
 <nav aria-label="Game areas" role="tablist"><button role="tab" aria-selected="true" data-tab="forage"><img id="nav-forage" alt="">Forage</button><button role="tab" aria-selected="false" data-tab="haven"><img id="nav-haven" alt="">Haven</button><button role="tab" aria-selected="false" data-tab="journal"><img id="nav-journal" alt="">Journal</button></nav>
@@ -363,7 +363,7 @@ const treasures=[
  ['cardinal','Northern cardinal','A splash of red in the winter branches.'],
  ['mittens','Knitted mittens','Fern seems to have misplaced a favorite pair.'],
  ['skates','Ice skates','A little reminder of winter adventures.'],
- ['scarf','Wool scarf','A soft scarf to wrap around Fern’s neck.'],
+ ['scarf','Fleece scarf','A soft scarf to wrap around Fern’s neck.'],
  ['snowshoes','Snowshoes','Wooden frames and woven lacing for snowy walks.'],
  ['spruce','Evergreen sprig','A sprig of winter green beneath the snow.'],
  ['winterberry','Winterberries','Bright red berries against a white landscape.'],
@@ -374,10 +374,10 @@ const treasures=[
 const wildlife=new Set(['turtle','squirrel','chipmunk','dragonfly','goose','goslings','monarch','cardinal','hare']);
 const observe=new Set([...wildlife,'ghostplant','ramps','milkweed','milkweedpod','trillium','cattail']);
 const seasons=[
- {id:'spring',name:'Spring',image:'haven-spring.webp',icon:'trillium',desc:'Fresh buds and little beginnings.'},
- {id:'summer',name:'Summer',image:'haven-v2.webp',icon:'susan',desc:'Long sunny days at the lake.'},
- {id:'autumn',name:'Autumn',image:'haven-autumn.webp',icon:'maple',desc:'Golden leaves and harvest colors.'},
- {id:'winter',name:'Winter',image:'haven-winter.webp',icon:'icecrystal',desc:'Snow, still water and warm windows.'}
+ {id:'spring',name:'Spring',image:'haven-pond-spring.webp',icon:'trillium',desc:'Fresh buds and little beginnings.'},
+ {id:'summer',name:'Summer',image:'haven-pond-summer.webp',icon:'susan',desc:'Long sunny days at the lake.'},
+ {id:'autumn',name:'Autumn',image:'haven-pond-autumn.webp',icon:'maple',desc:'Golden leaves and harvest colors.'},
+ {id:'winter',name:'Winter',image:'haven-pond-winter.webp',icon:'icecrystal',desc:'Snow, still water and warm windows.'}
 ];
 const seasonById=id=>seasons.find(s=>s.id===id);
 const data=Object.fromEntries(treasures.map(([id,name,note])=>[id,{id,name,note}]));
@@ -477,7 +477,7 @@ function makeAmbient(world,season,isHaven=false){
  const seed=(i,n)=>((i*73+n*37)%101)/101;
  if(season==='winter')for(let i=0;i<18;i++){const flake=document.createElement('span');flake.className='flake';flake.style.setProperty('--x',(4+seed(i,1)*91)+'%');flake.style.setProperty('--y',(seed(i,2)*88)+'%');flake.style.setProperty('--w',(1+seed(i,3)*2.1)+'px');flake.style.setProperty('--time',(10+seed(i,4)*10)+'s');flake.style.setProperty('--delay',(-seed(i,5)*18)+'s');layer.append(flake)}
  if(season==='autumn')for(let i=0;i<5;i++){const leaf=image('maple');leaf.className='fall-leaf';leaf.style.setProperty('--x',(4+seed(i,1)*87)+'%');leaf.style.setProperty('--y',(3+seed(i,3)*60)+'%');leaf.style.setProperty('--time',(12+seed(i,4)*9)+'s');leaf.style.setProperty('--delay',(-seed(i,5)*18)+'s');layer.append(leaf)}
- if(isHaven&&(season==='spring'||season==='summer'||season==='autumn'))for(let i=0;i<12;i++){const glint=document.createElement('span');glint.className='shimmer';glint.style.setProperty('--x',(23+seed(i,1)*50)+'%');glint.style.setProperty('--y',(13+seed(i,2)*6)+'%');glint.style.setProperty('--w',(1+seed(i,3)*2.3)+'%');glint.style.setProperty('--time',(4+seed(i,4)*5)+'s');glint.style.setProperty('--delay',(-seed(i,5)*10)+'s');layer.append(glint)}
+ if(isHaven&&(season==='spring'||season==='summer'||season==='autumn'))for(let i=0;i<12;i++){const glint=document.createElement('span');glint.className='shimmer';glint.style.setProperty('--x',(i<8?41+seed(i,1)*33:12+seed(i,1)*10)+'%');glint.style.setProperty('--y',(i<8?17+seed(i,2)*3:23+seed(i,2)*4)+'%');glint.style.setProperty('--w',(1+seed(i,3)*2.3)+'%');glint.style.setProperty('--time',(4+seed(i,4)*5)+'s');glint.style.setProperty('--delay',(-seed(i,5)*10)+'s');layer.append(glint)}
  world.append(layer);
 }
 
@@ -532,7 +532,7 @@ function gardenAge(){return state.built.includes('vegetables')?Math.max(0,state.
 // Stable purchased IDs; the artwork and story change with the season.
 function seasonalHabitat(u,season=state.season){
  let result={...u,art:u.id,visitors:u.visitors.map(v=>({...v}))};
- if(u.id==='cottage'){result.visitors[0].art='fern-'+season;result.visitors[0].base=12;result.visitors[0].note=({spring:'I found my rain jacket! Let’s look for signs of spring.',summer:'My basket is ready. Shall we go for a walk?',autumn:'The leaves are turning! My scarf is ready for a crisp little walk.',winter:'Mittens, scarf and a thermos — I’m ready for a snowy adventure.'})[season]}
+ if(u.id==='cottage'){result.visitors[0].art='fern-'+season;result.visitors[0].base=12;result.visitors[0].note=({spring:'I found my rain jacket! Let’s look for signs of spring.',summer:'My basket is ready. Shall we go for a walk?',autumn:'The leaves are turning! My fleece scarf is ready for a crisp little walk.',winter:'Mittens, fleece scarf and a thermos — I’m ready for a snowy adventure.'})[season]}
  if(u.id==='hammock'){
   if(season==='spring'){result.art='spring-hammock';result.name='Spring reading nook';result.desc='A little garden bench among the first spring blossoms.'}
   if(season==='autumn'){result.art='autumn-hammock';result.name='Autumn hammock';result.desc='A golden place to watch the leaves fall.'}
