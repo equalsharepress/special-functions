@@ -10,12 +10,14 @@ class El {
  setPointerCapture(){} hasPointerCapture(){return false}
  closest(){return null}
 }
-function harness(saved){
+function harness(saved,withAudio=false){
+ class FakeAudio{constructor(){this.paused=true;this.src='';this.volume=1;this.loop=false}play(){this.paused=false;return Promise.resolve()}pause(){this.paused=true}}
+
  const all=new Map(),get=id=>{if(!all.has(id))all.set(id,new El());return all.get(id)};
  const store=saved?{'fox-and-fern.high-lake.v1':JSON.stringify(saved)}:{};
  const canvasCtx=new Proxy({getImageData(){return {data:new Uint8ClampedArray(144*144*4)}} , createLinearGradient(){return {addColorStop(){}}}}, {get(t,p){return p in t?t[p]:()=>{}},set(t,p,v){t[p]=v;return true}});
- const doc={getElementById:get,querySelectorAll:()=>[],createElement(tag){const e=new El();if(tag==='canvas'){e.getContext=()=>canvasCtx;e.toDataURL=()=>'data:image/png;base64,abc'}return e}};
- const ctx=vm.createContext({document:doc,localStorage:{getItem:k=>store[k],setItem:(k,v)=>store[k]=v},Path2D:class{},console,clearTimeout(){},setTimeout(){},window:{scrollTo(){}},confirm:()=>true});
+ const doc={hidden:false,getElementById:get,querySelectorAll:()=>[],createElement(tag){const e=new El();if(tag==='canvas'){e.getContext=()=>canvasCtx;e.toDataURL=()=>'data:image/png;base64,abc'}return e}};
+ const ctx=vm.createContext({document:doc,localStorage:{getItem:k=>store[k],setItem:(k,v)=>store[k]=v},Path2D:class{},console,clearTimeout(){},setTimeout(){},window:{scrollTo(){},Audio:withAudio?FakeAudio:undefined},confirm:()=>true});
  vm.runInContext(source,ctx);
  return{all,get,store,run:s=>vm.runInContext(s,ctx)}
 }
@@ -51,7 +53,7 @@ assert.equal(get('haven-world').querySelectorAll('.map-marker').length,5);
 assert.equal(get('haven-progress').textContent,'2 / 7 built');
 assert.equal(JSON.parse(store['fox-and-fern.high-lake.v1']).leaves,6);
 run('renderJournal()');
-assert.equal(get('journal-progress').textContent,'6 / 48');
+assert.equal(get('journal-progress').textContent,'6 / 57');
 run('document.getElementById("new-round").onclick()');
 assert.equal(run('state.round.found.length'),0);
 assert.equal(run('state.leaves'),6);
@@ -99,8 +101,8 @@ resumed=harness(JSON.parse(store['fox-and-fern.high-lake.v1']));
 assert.equal(resumed.run('state.sound'),true);
 assert.equal(resumed.run('state.activeTrail'),'shore');
 assert.equal(resumed.run('state.round.found[0]'),wildlifeId);
-run('renderTrails()');assert.equal(get('trail-list').children.length,5);
-assert.equal(get('trail-list').children.filter(b=>b.disabled).length,1);
+run('renderTrails()');assert.equal(get('trail-list').children.length,7);
+assert.equal(get('trail-list').children.filter(b=>b.disabled).length,3);
 assert.equal(run('switchTrail("winter")'),false);
 // All three new habitats purchase and show visitors only after purchase.
 run('state.leaves=500;renderHaven()');
@@ -159,7 +161,7 @@ assert(run('forestCamera.get().z>1.9'));
 scene.onpointerup(event(2,300,100));scene.onpointerup(event(1,100,100));
 const before=run('forestCamera.get().x');scene.onpointerdown(event(3,180,200));scene.onpointermove(event(3,110,200));scene.onpointerup(event(3,110,200));
 assert(run('forestCamera.get().x')<before);
-console.log('5,000 randomized walks across five trails, seasons and seasonal habitats, garden growth, unlocks, scoring, habitat visibility, flora/wildlife sightings, journal, sound and legacy/multi-trail saves, camera bounds, pinch and drag passed (mock DOM/canvas).');
+console.log('7,000 randomized walks across seven trails, seasons and seasonal habitats, garden growth, unlocks, scoring, habitat visibility, flora/wildlife sightings, journal, sound and legacy/multi-trail saves, camera bounds, pinch and drag passed (mock DOM/canvas).');
 
 // Cottage kitchen, pantry migration, garden harvests and repeatable recipes.
 const k=harness(),kr=k.run,kg=k.get;
@@ -216,3 +218,76 @@ kr('document.getElementById("reset").onclick()');
 assert.equal(kr('Object.values(state.pantry).reduce((a,b)=>a+b,0)'),0);
 assert.equal(kr('state.cooked.soup||0'),0);
 console.log('Cottage entry, food targets, exact-once ingredient credit, optional cooking, no spend until completion, first/repeat rewards, garden harvest and season behavior, pantry/cook save migration and reset passed.');
+
+// Clues are per-find, kept in the save, with no loss to discoveries, pantry or finish bonus.
+const h=harness(),hr=h.run,hg=h.get;
+hr('state.round.targets.sort((a,b)=>Number(!foodMap[a])-Number(!foodMap[b]));renderForest()');
+let firstClue=hr('state.round.targets[0]');
+hg('hint').onclick();hg('hint').onclick();
+assert.equal(hr('state.round.hinted.length'),1);
+assert.equal(hr('state.leaves'),0);
+let clueResume=harness(JSON.parse(h.store['fox-and-fern.high-lake.v1']));
+assert.equal(clueResume.run('state.round.hinted[0]'),firstClue);
+clueResume.run('gather(state.round.targets[0],{classList:{remove(){},add(){}}})');
+assert.equal(clueResume.run('state.leaves'),0);
+assert.equal(clueResume.run('Object.values(state.pantry).reduce((a,b)=>a+b,0)'),1);
+assert.equal(clueResume.run('state.discoveries.length'),1);
+clueResume.run('state.round.targets.forEach(id=>gather(id,{classList:{remove(){},add(){}}}))');
+assert.equal(clueResume.run('state.leaves'),26);assert(clueResume.get('rewardtext').textContent.startsWith('26 leaves'));
+clueResume.run('state.round=freshRound();renderForest();for(let i=0;i<6;i++){document.getElementById("hint").onclick();gather(state.round.targets.find(id=>!state.round.found.includes(id)),{classList:{remove(){},add(){}}})}');
+assert.equal(clueResume.run('state.leaves'),32);assert.equal(clueResume.run('roundLeaves(state.round)'),6);
+assert(clueResume.get('rewardtext').textContent.startsWith('6 leaves'));
+assert.equal(clueResume.run('state.trips'),2);
+const oldClue=JSON.parse(clueResume.store['fox-and-fern.high-lake.v1']);delete oldClue.round.hinted;delete oldClue.rounds.mosswood.hinted;
+assert.equal(harness(oldClue).run('state.leaves'),32);
+assert.equal(harness(oldClue).run('state.round.hinted.length'),0);
+
+// Two community-inspired outings, guaranteed friend sighting and apples, then an optional picnic.
+const o=harness(),or=o.run,og=o.get;
+assert.equal(or('switchTrail("orchard")'),false);assert.equal(or('switchTrail("tabletop")'),false);
+assert.equal(or('openPicnic()'),false);
+or('state.trips=7;state.round=freshRound();state.round.targets.forEach(id=>gather(id,{classList:{remove(){},add(){}}}))');
+assert.equal(or('state.round.newTrail'),'orchard');assert(or('switchTrail("orchard")'));
+assert(or('state.round.targets.includes("badger") && state.round.targets.includes("apple")'));
+assert(or('wildlife.has("badger") && observe.has("appleblossom")'));
+or('gather("badger",{classList:{remove(){},add(){}}});openTab("haven")');assert(or('metBadger()'));assert.equal(og('friend-outing').hidden,false);
+og('buildings').children[0].children[2].onclick();
+assert(og('haven-world').children.some(el=>el.dataset.build==='badger'));
+or('gather("apple",{classList:{remove(){},add(){}}});state.round.targets.forEach(id=>gather(id,{classList:{remove(){},add(){}}}));state.round=freshRound("orchard");state.round.targets.forEach(id=>gather(id,{classList:{remove(){},add(){}}}))');
+assert.equal(or('state.trips'),10);assert.equal(or('state.round.newTrail'),'tabletop');
+assert(or('switchTrail("tabletop")'));assert.equal(or('openPicnic()'),false);
+or('state.round.targets.forEach(id=>gather(id,{classList:{remove(){},add(){}}}))');
+assert(or('state.picnicUnlocked'));assert.equal(og('to-picnic').hidden,false);
+const beforePicnic=or('JSON.stringify([state.leaves,state.pantry,state.cooked])');
+assert(or('openPicnic()'));assert.equal(og('picnic').hidden,false);assert(or('state.picnicVisited'));
+assert.equal(og('picnic-menu').children.length,1);
+assert.equal(or('choosePicnicDish("cider")'),false);or('chatBadger()');
+assert(og('picnic-note').textContent.includes('lovely spot'));
+assert.equal(or('JSON.stringify([state.leaves,state.pantry,state.cooked])'),beforePicnic);
+or('state.cooked.cider=1;choosePicnicDish("cider")');assert.equal(og('picnic-menu').children.length,2);
+const storedPicnic=harness(JSON.parse(o.store['fox-and-fern.high-lake.v1']));
+assert(storedPicnic.run('state.picnicUnlocked && state.picnicVisited'));assert.equal(storedPicnic.run('state.picnicDish'),'cider');
+assert(or('walkTableTop()'));assert.equal(or('state.round.found.length'),0);assert.equal(og('forage').hidden,false);
+or('state.ambient=true;openTab("haven");setSeason("winter")');assert.equal(or('soundtrack()'),'winter');
+or('setSeason("summer")');assert.equal(or('soundtrack()'),'shore');
+or('openTab("kitchen")');assert.equal(or('soundtrack()'),'hearth');
+or('openPicnic()');assert.equal(or('soundtrack()'),'woods');
+or('openTab("journal")');assert.equal(or('soundtrack()'),null);
+og('ambient-toggle').onclick();assert.equal(or('state.ambient'),false);
+og('ambient-toggle').onclick();assert.equal(or('state.ambient'),true);
+assert.equal(harness(JSON.parse(o.store['fox-and-fern.high-lake.v1'])).run('state.ambient'),true);
+assert.equal(harness().run('state.ambient'),false);
+console.log('Clued finds, persisted hints, all-clue completion bonus, orchard unlock and guaranteed apple/Badger, Table Top, picnic availability and freely shared cooked recipes, chat, save migration, soundtrack routing and toggle passed.');
+
+// Simulated browser media element: no autoplay, scene changes, background pause and journal silence.
+const a=harness(undefined,true),ar=a.run,ag=a.get;
+ar('state.ambient=true;syncAmbient()');assert.equal(ar('ambientPlayer'),null);
+ar('syncAmbient(true)');assert.equal(ar('ambientPlayer.src'),'ambience-woods.mp3');assert.equal(ar('ambientPlayer.paused'),false);
+ar('openTab("haven")');assert.equal(ar('ambientPlayer.src'),'ambience-shore.mp3');
+ar('setSeason("winter")');assert.equal(ar('ambientPlayer.src'),'ambience-winter.mp3');
+ar('document.hidden=true;syncAmbient()');assert.equal(ar('ambientPlayer.paused'),true);
+ar('document.hidden=false;syncAmbient()');assert.equal(ar('ambientPlayer.paused'),false);
+ar('openTab("journal")');assert.equal(ar('ambientPlayer.paused'),true);
+ag('ambient-toggle').onclick();assert.equal(ar('state.ambient'),false);
+ar('openTab("forage")');assert.equal(ar('ambientPlayer.paused'),true);
+console.log('Optional audio waits for a gesture, follows area and season, pauses when hidden or in the journal, and disables cleanly (mock media element).');
