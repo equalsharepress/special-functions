@@ -51,17 +51,19 @@ assert.equal(get('haven-world').querySelectorAll('.map-marker').length,5);
 assert.equal(get('haven-progress').textContent,'2 / 7 built');
 assert.equal(JSON.parse(store['fox-and-fern.high-lake.v1']).leaves,6);
 run('renderJournal()');
-assert.equal(get('journal-progress').textContent,'6 / 31');
+assert.equal(get('journal-progress').textContent,'6 / 48');
 run('document.getElementById("new-round").onclick()');
 assert.equal(run('state.round.found.length'),0);
 assert.equal(run('state.leaves'),6);
 assert.equal(run('valid(state)'),true);
 // v0.1 saves with an already-built paid habitat are valid with v0.2 too.
-const legacy=JSON.parse(store['fox-and-fern.high-lake.v1']);legacy.built=['garden'];legacy.leaves=17;delete legacy.rounds;delete legacy.activeTrail;delete legacy.sound;delete legacy.round.trail;
+const legacy=JSON.parse(store['fox-and-fern.high-lake.v1']);legacy.built=['garden'];legacy.leaves=17;delete legacy.rounds;delete legacy.activeTrail;delete legacy.sound;delete legacy.round.trail;delete legacy.season;delete legacy.builtAt;
+legacy.round=JSON.parse(run('JSON.stringify((()=>{const r=freshRound();const ids=treasures.slice(0,15).map(t=>t[0]);r.items.forEach((v,i)=>v.id=ids[i]);r.targets=ids.slice(0,6);r.found=[];return r})())'));delete legacy.round.trail;legacy.discoveries=legacy.round.targets.slice();
 const old=harness(legacy);
 assert.equal(old.run('state.leaves'),17);
 assert.equal(old.run('state.built[0]'),'garden');
 assert.equal(old.run('state.discoveries.length'),6);
+assert.equal(old.run('state.season'),'summer');
 // Unlock trails, keep unfinished walks when moving between trails, and persist them.
 assert.equal(run('switchTrail("meadow")'),false);
 run('state.round.targets.forEach(id=>gather(id,{classList:{add(){},remove(){}}}))');
@@ -97,8 +99,9 @@ resumed=harness(JSON.parse(store['fox-and-fern.high-lake.v1']));
 assert.equal(resumed.run('state.sound'),true);
 assert.equal(resumed.run('state.activeTrail'),'shore');
 assert.equal(resumed.run('state.round.found[0]'),wildlifeId);
-run('renderTrails()');assert.equal(get('trail-list').children.length,3);
-assert(get('trail-list').children.every(b=>!b.disabled));
+run('renderTrails()');assert.equal(get('trail-list').children.length,5);
+assert.equal(get('trail-list').children.filter(b=>b.disabled).length,1);
+assert.equal(run('switchTrail("winter")'),false);
 // All three new habitats purchase and show visitors only after purchase.
 run('state.leaves=500;renderHaven()');
 for (const id of ['hammock','vegetables','turtleshore']) {
@@ -107,6 +110,41 @@ for (const id of ['hammock','vegetables','turtleshore']) {
  row.children[2].onclick();assert(get('haven-world').children.some(el=>el.dataset.build===id));
 }
 assert.equal(run('state.leaves'),320);
+// Season options are free and preserve ownership, score, and the active walk.
+const beforeSeason=run('JSON.stringify([state.built,state.leaves,state.round])');
+run('renderSeasons()');assert.equal(get('season-grid').children.length,4);
+run('setSeason("winter")');
+assert.equal(get('haven-bg').src,'haven-winter.webp');
+assert.equal(get('haven-world').children.find(el=>el.dataset.build==='hammock').children[0].dataset.sprite,'winter-hammock');
+assert.equal(get('haven-world').children.find(el=>el.dataset.build==='fox').children[0].dataset.sprite,'fern-winter');
+assert(!get('haven-world').children.some(el=>['turtle','goose','goslings','chipmunk','monarch','butterflies'].includes(el.dataset.build)));
+assert.equal(get('buildings').children.find(el=>el.id==='build-hammock').children[1].children[0].textContent,'Winter resting nook');
+assert.equal(run('JSON.stringify([state.built,state.leaves,state.round])'),beforeSeason);
+run('setSeason("spring")');
+assert.equal(get('haven-bg').src,'haven-spring.webp');
+assert(get('haven-world').children.some(el=>el.dataset.build==='goslings'));
+assert.equal(get('haven-world').children.find(el=>el.dataset.build==='hammock').children[0].dataset.sprite,'spring-hammock');
+assert.equal(get('haven-world').children.find(el=>el.dataset.build==='vegetables').children[0].dataset.sprite,'spring-vegetables');
+run('setSeason("autumn")');assert.equal(get('haven-bg').src,'haven-autumn.webp');
+assert.equal(get('haven-world').children.find(el=>el.dataset.build==='hammock').children[0].dataset.sprite,'autumn-hammock');
+run('setSeason("summer")');assert.equal(get('haven-world').children.find(el=>el.dataset.build==='hammock').children[0].dataset.sprite,'hammock');
+assert.equal(get('haven-world').children.find(el=>el.dataset.build==='vegetables').children[0].dataset.sprite,'spring-vegetables');
+assert.equal(run('gardenAge()'),0);
+run('state.round.targets.forEach(id=>gather(id,{classList:{add(){},remove(){}}}));state.round=freshRound(state.activeTrail);state.round.targets.forEach(id=>gather(id,{classList:{add(){},remove(){}}}));renderHaven()');
+assert.equal(run('state.trips'),7);
+assert.equal(run('gardenAge()'),2);
+assert.equal(get('haven-world').children.find(el=>el.dataset.build==='vegetables').children[0].dataset.sprite,'vegetables');
+assert.equal(run('switchTrail("winter")'),true);
+assert.equal(get('forest-bg').src,'winter-trail.webp');
+assert(run('state.round.targets.some(id=>trailById("winter").signature.includes(id))'));
+assert.equal(run('switchTrail("spring")'),true);
+assert.equal(get('forest-bg').src,'spring-trail.webp');
+run('setSeason("winter")');
+resumed=harness(JSON.parse(store['fox-and-fern.high-lake.v1']));
+assert.equal(resumed.run('state.season'),'winter');assert.equal(resumed.run('state.activeTrail'),'spring');
+assert.equal(resumed.run('gardenAge()'),2);
+assert(run('observe.has("ghostplant") && observe.has("ramps") && observe.has("goose") && !observe.has("mittens")'));
+
 // Camera math: preserve focal point, enforce boundaries, and depth increases toward foreground.
 assert(run('(()=>{const c=zoomAbout({z:1,x:0,y:0},2,.25,.65);return c.z===2 && Math.abs(c.x+.25)<1e-9 && Math.abs(c.y+.65)<1e-9})()'));
 assert(run('(()=>{const c=cameraMath(2,1,-5);return c.x===0&&c.y===-1&&c.z===2})()'));
@@ -120,4 +158,4 @@ assert(run('forestCamera.get().z>1.9'));
 scene.onpointerup(event(2,300,100));scene.onpointerup(event(1,100,100));
 const before=run('forestCamera.get().x');scene.onpointerdown(event(3,180,200));scene.onpointermove(event(3,110,200));scene.onpointerup(event(3,110,200));
 assert(run('forestCamera.get().x')<before);
-console.log('3,000 randomized walks across three trails, unlocks, scoring, habitat visibility, wildlife sightings, journal, sound and legacy/multi-trail saves, camera bounds, pinch and drag passed (mock DOM/canvas).');
+console.log('5,000 randomized walks across five trails, seasons and seasonal habitats, garden growth, unlocks, scoring, habitat visibility, flora/wildlife sightings, journal, sound and legacy/multi-trail saves, camera bounds, pinch and drag passed (mock DOM/canvas).');

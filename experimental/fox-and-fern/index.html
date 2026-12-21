@@ -107,6 +107,38 @@ nav button[aria-selected=true]{background:none;color:#3d573e;box-shadow:inset 0 
 .scene-world .item.seen{pointer-events:none}.scene-world .item.seen img{animation:breathe 3s ease-in-out infinite}
 @media(max-width:380px){.scene-heading h2{font-size:21px}.target span{font-size:11px}.target img{height:35px}.trail-sign{font-size:14px}.trail-sign img{width:22px}}
 @media(prefers-reduced-motion:reduce){.scene-world .item.seen img{animation:none}}
+/* Living landscape: animations are small, slow and anchored in the painting. */
+.haven-heading .season-sign{font-style:italic}
+.haven-heading .season-sign img{width:31px;height:31px}
+.season-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.season-choice{border:0;border-radius:10px;background:#eae6d3;overflow:hidden;padding:0;text-align:center;min-height:112px;font:16px Georgia,serif;color:#455a43}
+.season-choice img{display:block;width:100%;height:116px;object-fit:cover;object-position:50% 43%}
+.season-choice span{display:block;padding:9px}
+.season-choice[aria-pressed=true]{box-shadow:inset 0 0 0 2px #7e946a}
+.season-choice[aria-pressed=true] span{font-weight:bold;background:#dce6cf}
+.season-dialog p{font:14px/1.45 Georgia,serif;color:#68715d;margin:0 0 12px}
+.map-marker.visitor{animation:quiet-stroll var(--duration,15s) ease-in-out infinite;animation-delay:var(--delay,0s)}
+.map-marker.visitor.fox{--walk:40%;--rise:-3%;--duration:18s}
+.map-marker.visitor.rabbit{--walk:18%;--rise:-2%;--duration:10s}
+.map-marker.visitor.squirrel,.map-marker.visitor.chipmunk{--walk:26%;--rise:-7%;--duration:11s}
+.map-marker.visitor.butterflies,.map-marker.visitor.monarch{--walk:48%;--rise:-30%;--duration:13s}
+.map-marker.visitor.goose,.map-marker.visitor.goslings{--walk:22%;--rise:-2%;--duration:21s}
+.map-marker.visitor.turtle{--walk:7%;--rise:0%;--duration:25s}
+.map-marker.visitor.bird,.map-marker.visitor.cardinal{--walk:4%;--rise:0%;--duration:9s}
+.map-marker.visitor.hare{--walk:21%;--rise:-3%;--duration:13s}
+@keyframes quiet-stroll{0%,100%{transform:translate(-50%,-90%)}40%{transform:translate(calc(-50% + var(--walk,8%)),calc(-90% + var(--rise,-2%)))}70%{transform:translate(calc(-50% + var(--walk,8%)*.45),-90%)}}
+.map-marker.visitor:is(:focus-visible,:hover){animation-play-state:paused}
+.ambient-layer{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:96}
+.ambient-layer .flake{position:absolute;left:var(--x);top:var(--y);width:var(--w);height:var(--w);border-radius:50%;background:#fff9e8;opacity:0;animation:snow-drift var(--time) linear infinite;animation-delay:var(--delay);box-shadow:0 0 2px #d7e5f277}
+@keyframes snow-drift{0%{opacity:0;transform:translate(0,-6px)}16%{opacity:.65}85%{opacity:.4}100%{opacity:0;transform:translate(16px,100px)}}
+.ambient-layer .fall-leaf{position:absolute;left:var(--x);top:var(--y);width:2.4%;height:auto;opacity:0;animation:leaf-drift var(--time) linear infinite;animation-delay:var(--delay)}
+@keyframes leaf-drift{0%{opacity:0;transform:translate(0,-3px) rotate(0deg)}14%{opacity:.75}75%{opacity:.6}100%{opacity:0;transform:translate(46px,136px) rotate(180deg)}}
+.ambient-layer .shimmer{position:absolute;left:var(--x);top:var(--y);width:var(--w);height:1px;background:#fffae8;box-shadow:0 0 5px #ffe9b3;opacity:0;animation:water-light var(--time) ease-in-out infinite;animation-delay:var(--delay)}
+@keyframes water-light{25%,85%{opacity:0}56%{opacity:.6;transform:scaleX(1.6)}}
+.scene-world .item.seen:not(.animal) img{animation:none}
+#haven-progress{font-size:12px;color:#69725c}
+@media(max-width:380px){.haven-heading h2{font-size:21px}.haven-heading .season-sign img{width:25px;height:25px}.season-choice img{height:100px}}
+@media(prefers-reduced-motion:reduce){.map-marker.visitor,.ambient-layer>*{animation:none!important}.ambient-layer{display:none}}
 </style>
 </head>
 <body>
@@ -125,20 +157,21 @@ nav button[aria-selected=true]{background:none;color:#3d573e;box-shadow:inset 0 
 <div class="reward" id="reward" hidden><h3>A lovely little walk!</h3><p id="rewardtext"></p><div class="actions"><button class="primary" id="to-haven">Visit the haven</button><button class="secondary" id="new-round">Walk again</button><button class="secondary" id="next-trail" hidden></button></div></div>
 </section>
 <section id="haven" class="panel" aria-label="High Lake Haven" hidden>
-<div class="scene-heading"><div><h2>High Lake Haven</h2><p>A little refuge for woodland friends.</p></div><span class="pill" id="haven-progress">0 / 7 built</span></div>
-<div class="scene haven" id="haven-map" tabindex="0" aria-label="Your woodland haven"><div class="scene-world" id="haven-world"><img class="background" src="haven-v2.webp" alt="Rolling meadows, paths and a quiet lake" onerror="this.style.display='none'"></div></div><div class="haven-message" id="haven-message" role="status" aria-live="polite"></div>
+<div class="scene-heading haven-heading"><div><h2>High Lake Haven</h2><p id="haven-progress">0 / 7 built</p></div><button type="button" class="trail-sign season-sign" id="choose-season"><img id="seasonmark" alt=""><span id="season-title">Summer ›</span></button></div>
+<div class="scene haven" id="haven-map" tabindex="0" aria-label="Your woodland haven"><div class="scene-world" id="haven-world"><img id="haven-bg" class="background" src="haven-v2.webp" alt="Rolling meadows, paths and a quiet lake" onerror="this.style.display='none'"></div></div><div class="haven-message" id="haven-message" role="status" aria-live="polite"></div>
 <div class="buildings" id="buildings"></div><p class="build-note">Forage on the trail to earn leaves for new habitats.</p>
 </section>
 <section id="journal" class="panel" aria-label="Journal" hidden>
-<div class="scene-heading"><div><h2>Woodland journal</h2><p>A record of your small discoveries.</p></div><span class="pill" id="journal-progress">0 / 31</span></div>
+<div class="scene-heading"><div><h2>Woodland journal</h2><p>A record of your small discoveries.</p></div><span class="pill" id="journal-progress">0 / 48</span></div>
 <p class="journal-intro">A little field journal of treasures and wildlife sightings. Leave plenty behind, and enjoy the woods.</p>
 <details class="journal-settings"><summary>Trail &amp; game settings</summary><button class="secondary" id="sound-toggle" aria-pressed="false">Sound effects: off</button><p>Pinch to zoom and drag to explore. On a computer, use Ctrl/⌘ + scroll or double-click an empty part of the painting; keyboard +, −, 0 and arrow keys also work with the scene focused.</p><button class="secondary" id="reset">Reset game progress</button></details>
 <div class="journal-grid" id="journal-grid"></div>
-<div class="about"><p>Fox &amp; Fern · Prototype 0.3 · Progress stays in this browser. The illustrations are not a guide to identifying or eating wild plants or fungi.</p></div>
+<div class="about"><p>Fox &amp; Fern · Prototype 0.4 · Progress stays in this browser. The illustrations are not a guide to identifying or eating wild plants or fungi.</p></div>
 </section>
 </main>
 <nav aria-label="Game areas" role="tablist"><button role="tab" aria-selected="true" data-tab="forage"><img id="nav-forage" alt="">Forage</button><button role="tab" aria-selected="false" data-tab="haven"><img id="nav-haven" alt="">Haven</button><button role="tab" aria-selected="false" data-tab="journal"><img id="nav-journal" alt="">Journal</button></nav>
 <dialog class="trail-dialog" id="trail-dialog" aria-labelledby="trail-heading"><header><h2 id="trail-heading">Choose a trail</h2><button class="close-trails" id="close-trails" type="button" aria-label="Close trails">×</button></header><div class="trail-list" id="trail-list"></div></dialog>
+<dialog class="trail-dialog season-dialog" id="season-dialog" aria-labelledby="season-heading"><header><h2 id="season-heading">Seasons at High Lake</h2><button class="close-trails" id="close-season" type="button" aria-label="Close seasons">×</button></header><p>Visit your haven in any season. Your habitats and progress come with you.</p><div class="season-grid" id="season-grid"></div></dialog>
 </div>
 <script>
 'use strict';
@@ -146,6 +179,8 @@ nav button[aria-selected=true]{background:none;color:#3d573e;box-shadow:inset 0 
 const artCache=new Map();
 function sprite(id){
  if(artCache.has(id))return artCache.get(id);
+ const aliases={'fern-summer':'fox','fern-spring':'fox','fern-autumn':'fox','fern-winter':'fox','winter-cottage':'cottage','winter-garden':'garden','winter-nest':'nest','winter-clinic':'clinic','winter-hammock':'hammock','winter-vegetables':'vegetables','winter-turtleshore':'turtleshore','spring-hammock':'hammock','autumn-hammock':'hammock','spring-vegetables':'vegetables'};
+ if(aliases[id])return sprite(aliases[id]);
  const canvas=document.createElement('canvas');canvas.width=canvas.height=144;
  const c=canvas.getContext('2d');c.scale(1.5,1.5);c.lineJoin='round';c.lineCap='round';
  function path(d,fill,stroke='#423e2d',w=1.3){const p=new Path2D(d); if(fill){c.fillStyle=fill;c.fill(p)}if(stroke){c.strokeStyle=stroke;c.lineWidth=w;c.stroke(p)}}
@@ -190,6 +225,22 @@ function sprite(id){
  else if(id==='hammock'){line('M18 82 L18 19 M78 82 L78 19','#86724d',7);oval(19,18,18,13,'#7e9b56');oval(78,18,17,14,'#7e9b56');path('M18 35 Q48 67 78 35 Q50 84 18 35Z','#d6ae81','#947758',1.3)}
  else if(id==='vegetables'){path('M10 55 L48 34 L87 55 L85 75 L48 92 L12 74Z','#b58c57','#816640',1.6);for(let i=0;i<6;i++)leaf(20+i*11,62+(i%2)*9,.65,(i%2?-.7:.6))}
  else if(id==='turtleshore'){oval(48,66,42,20,'#739d92','#668a72');for(let i=0;i<4;i++)oval(18+i*19,54-(i%2)*7,13,11,'#a5a080','#72795e');line('M16 55 L70 37','#97774c',9);for(let i=0;i<4;i++)line('M'+(70+i*4)+' 54 l4 -27','#68864d',2)}
+ else if(id==='ghostplant'){for(let i=0;i<3;i++){const x=24+i*22;line('M'+x+' 83 Q'+(x-5)+' 40 '+(x+5)+' 27 Q'+(x+16)+' 20 '+(x+18)+' 39','#e6e6d5',7);oval(x+18,40,7,10,'#f8f4dc','#b4b7a7',1)}}
+ else if(id==='ramps'){for(let j=0;j<3;j++){line('M48 83 Q'+(30+j*20)+' 47 '+(22+j*27)+' 22','#e5d5ae',4);leaf(37+j*10,62,1.3,(j-1)*.68,'#558247','#b4c57b')}}
+ else if(id==='milkweed'){line('M48 85 L48 40','#6b854e',3);leaf(48,72,.9,-1);leaf(48,72,.9,1);for(let k=0;k<9;k++){let a=k*2.4;bloom(48+18*Math.cos(a),29+13*Math.sin(a),5,'#d2a1b8')}}
+ else if(id==='milkweedpod'){path('M17 57 Q45 8 77 26 Q87 55 22 73Z','#b9a783','#766748',1.5);path('M29 61 Q42 43 83 21 L77 43 Q59 53 29 61Z','#efe5c8','#a99b84');for(let k=0;k<7;k++)line('M45 48 L'+(64+k*3)+' '+(20+k*4),'#f7f3e2',1.5)}
+ else if(id==='goose'||id==='goslings'){const g=(x,y,z,col)=>{c.save();c.translate(x,y);c.scale(z,z);oval(0,6,25,13,col,'#655b43');path('M13 8 Q25 -8 19 -29 Q18 -39 29 -36 Q38 -33 30 -23 L28 3Z',id==='goose'?'#514d42':'#d2bc7c','#655b43',1);oval(28,-27,7,5,'#e8e0c8');oval(30,-33,2,2,'#302e25');c.restore()};if(id==='goose')g(37,56,1,'#a59a80');else{g(27,66,.62,'#d4bb78');g(65,53,.65,'#d4bb78')}}
+ else if(id==='monarch'){for(const x of [-1,1]){oval(48+x*18,39,20,27,'#d98640','#493c30',2,x*.6);oval(48+x*15,63,16,18,'#dba15a','#493c30',2,x*.7);line('M48 45 L'+(48+x*28)+' 26 M48 51 L'+(48+x*26)+' 69','#4f4030',2)}oval(48,49,4,27,'#4f4030')}
+ else if(id==='cardinal'){oval(45,50,23,17,'#b83f30','#793a2f');oval(62,37,14,13,'#c14937','#75372a');path('M51 31 L58 13 L67 29Z','#be4231','#82362b');path('M71 38 L83 42 L70 45Z','#d5a14b');path('M27 55 L10 78 L41 62Z','#9d3d34','#78362d');oval(65,36,2.5,2.5,'#2e2923')}
+ else if(id==='mittens'){for(let k=0;k<2;k++){c.save();c.translate(33+k*30,54);c.rotate((k-.5)*.36);oval(0,-11,12,20,'#a85546','#7d4938',1.3);oval(k? -12:12,-3,6,10,'#a85546','#7d4938');path('M-13 4 L13 4 L12 21 L-12 21Z','#c88b72','#7d4938');c.restore()}}
+ else if(id==='skates'){for(let i=0;i<2;i++){c.save();c.translate(27+i*29,40+i*12);path('M-9 -24 H10 L15 7 L30 14 L26 23 H-12Z','#77543c','#493b30',1.5);line('M-13 34 Q12 38 33 29 M-6 23 V34 M20 23 V34','#a2b0b2',3);c.restore()}}
+ else if(id==='scarf'){path('M12 33 Q37 10 67 25 Q88 42 66 51 L72 79 L53 84 L44 49 Q22 52 12 33Z','#6c9b91','#446d67',2);line('M20 31 Q42 20 66 33 M54 58 L66 55 M60 72 L70 68','#c4d9bf',3)}
+ else if(id==='snowshoes'){for(let i=0;i<2;i++){c.save();c.translate(32+i*29,48);c.rotate((i-.5)*.3);oval(0,0,13,36,'#e5d7b1','#947347',4);for(let y=-24;y<30;y+=9)line('M-10 '+y+' H10','#957c5b',1.5);line('M0 -32 V32','#957c5b',1.5);c.restore()}}
+ else if(id==='spruce'){line('M17 77 L76 24','#9a8057',4);for(let i=0;i<6;i++){let x=25+i*8,y=70-i*7;line('M'+x+' '+y+' L'+(x-14)+' '+(y-20)+' M'+x+' '+y+' L'+(x+19)+' '+(y+2),'#527758',3)}line('M20 66 L71 26','#edeee4',4)}
+ else if(id==='winterberry'){line('M21 78 L75 20','#825c45',3);for(let i=0;i<8;i++){let x=31+(i%4)*11,y=34+Math.floor(i/4)*19;line('M48 53 L'+x+' '+y,'#916d4f',1.7);berry(x,y,6,'#b63a39','#e5806c','#813b31')}}
+ else if(id==='icecrystal'){for(let i=0;i<6;i++){c.save();c.translate(48,48);c.rotate(i*Math.PI/3);line('M0 0 V-34 M0 -24 L-8 -16 M0 -24 L8 -16','#92bbcb',2.7);c.restore()}}
+ else if(id==='thermos'){path('M29 23 H69 L73 76 Q48 86 25 76Z','#6d8d79','#4b6d58',2);path('M31 13 H67 V28 H31Z','#b17f50','#68553e');line('M32 39 H66','#c4d6ba',3)}
+ else if(id==='hare'){oval(45,63,25,19,'#e4e4d9','#b2b4a5');oval(65,43,15,15,'#f1efe3','#b2b4a5');oval(59,22,6,18,'#e0ded0','#a4aa9b',1,-.18);oval(72,21,6,18,'#f2efe3','#a4aa9b',1,.2);oval(70,41,3,3,'#3b3931');oval(23,63,8,8,'#f6f5e7')}
  else if(id==='basket'){path('M15 38 Q48 28 81 38 L72 80 Q48 94 24 80Z',grad(18,38,80,81,['#e5bd75','#a5743b','#d4a465']),'#815c35',1.4);line('M27 39 Q22 5 48 6 Q77 6 69 39','#a77a45',6);for(let i=0;i<5;i++)line('M'+(22+i*11)+' 43 L'+(28+i*9)+' 80','#98653a',1.5);for(let i=0;i<4;i++)line('M21 '+(47+i*10)+' Q48 '+(55+i*9)+' 75 '+(47+i*10),'#f1ca85',1.6);leaf(36,42,.72,-.5);berry(59,37,10,'#4b6490','#8b9fb8','#3d4b67')}
  else if(id==='book'){path('M11 18 Q32 14 48 24 Q65 14 85 18 L85 79 Q65 76 48 87 Q31 76 11 79Z','#71906b','#466044',1.7);path('M17 20 Q32 17 48 27 Q63 17 79 20 L79 73 Q63 71 48 82 Q33 71 17 73Z','#eee3bc','#99946e',1);line('M48 28 V81','#9b8b68',1.4);leaf(32,58,.67,.22);for(let j=0;j<3;j++)line('M55 '+(42+j*9)+' Q64 '+(39+j*9)+' 73 '+(40+j*9),'#9b9674',1.3)}
  // Tiny deterministic flecks soften the hard, clean edges of the hand-painted sprites.
@@ -227,6 +278,10 @@ function loadPaintedArt(){
  load('forage-sprites.webp',a=>Object.fromEntries(forageAtlasIds.map((id,i)=>{const x0=Math.round(i%4*a.naturalWidth/4),y0=Math.round(Math.floor(i/4)*a.naturalHeight/4),x1=Math.round((i%4+1)*a.naturalWidth/4),y1=Math.round((Math.floor(i/4)+1)*a.naturalHeight/4);return[id,[x0,y0,x1-x0,y1-y0]]})));
  load('haven-sprites.webp',()=>habitatAtlasRects);
  load('trail-sprites.webp',a=>Object.fromEntries(trailAtlasIds.map((id,i)=>{const x0=Math.round(i%4*a.naturalWidth/4),y0=Math.round(Math.floor(i/4)*a.naturalHeight/4),x1=Math.round((i%4+1)*a.naturalWidth/4),y1=Math.round((Math.floor(i/4)+1)*a.naturalHeight/4);return[id,[x0,y0,x1-x0,y1-y0]]})));
+ const grid=(ids,cols,rows)=>a=>Object.fromEntries(ids.map((id,i)=>{const x=Math.round(i%cols*a.naturalWidth/cols),y=Math.round(Math.floor(i/cols)*a.naturalHeight/rows),x1=Math.round((i%cols+1)*a.naturalWidth/cols),y1=Math.round((Math.floor(i/cols)+1)*a.naturalHeight/rows);return[id,[x,y,x1-x,y1-y]]}));
+ load('season-discoveries.webp',grid(['ghostplant','ramps','milkweed','milkweedpod','goose','goslings','monarch','cardinal','mittens','skates','scarf','snowshoes','spruce','winterberry','icecrystal','thermos'],4,4));
+ load('winter-habitats.webp',grid(['winter-cottage','winter-garden','winter-nest','winter-clinic','winter-hammock','winter-vegetables','winter-turtleshore','fern-winter','hare'],3,3));
+ load('fern-seasons.webp',grid(['fern-summer','fern-spring','fern-autumn','spring-hammock','autumn-hammock','spring-vegetables'],3,2));
  load('new-habitats.webp',a=>Object.fromEntries(['hammock','vegetables','turtleshore'].map((id,i)=>{let x0=Math.round(i*a.naturalWidth/3),x1=Math.round((i+1)*a.naturalWidth/3);return[id,[x0,0,x1-x0,a.naturalHeight]]})));
 }
 function cameraMath(z,x,y){z=Math.min(3.2,Math.max(1,z));return{z,x:Math.min(0,Math.max(1-z,x)),y:Math.min(0,Math.max(1-z,y))}}
@@ -297,9 +352,34 @@ const treasures=[
  ['turtle','Painted turtle','A quiet neighbor basking by the shore. Watch from a little distance.'],
  ['squirrel','Red squirrel','A quick, curious woodland visitor with a splendid tail.'],
  ['chipmunk','Chipmunk','A tiny striped neighbor, always busy with its own adventures.'],
- ['dragonfly','Dragonfly','A flash of blue and shimmering wings over the water.']
+ ['dragonfly','Dragonfly','A flash of blue and shimmering wings over the water.'],
+ ['ghostplant','Ghost plant','Pale, almost luminous little woodland flowers. A lovely discovery to leave undisturbed.'],
+ ['ramps','Wild ramps','Broad green leaves in the spring woods. Admire the patch without disturbing it.'],
+ ['milkweed','Milkweed','Pink clusters of flowers welcome visiting insects.'],
+ ['milkweedpod','Milkweed pod','Silky seeds catch the breeze.'],
+ ['goose','Canada goose','A graceful neighbor on the lake.'],
+ ['goslings','Goslings','Two fluffy little explorers, best watched from farther away.'],
+ ['monarch','Monarch butterfly','A brilliant orange visitor among the flowers.'],
+ ['cardinal','Northern cardinal','A splash of red in the winter branches.'],
+ ['mittens','Knitted mittens','Fern seems to have misplaced a favorite pair.'],
+ ['skates','Ice skates','A little reminder of winter adventures.'],
+ ['scarf','Wool scarf','A soft scarf to wrap around Fern’s neck.'],
+ ['snowshoes','Snowshoes','Wooden frames and woven lacing for snowy walks.'],
+ ['spruce','Evergreen sprig','A sprig of winter green beneath the snow.'],
+ ['winterberry','Winterberries','Bright red berries against a white landscape.'],
+ ['icecrystal','Ice crystal','A little sixfold winter jewel.'],
+ ['thermos','Thermos','Something warm to carry on a chilly stroll.'],
+ ['hare','Snowshoe hare','A quiet, white-coated winter neighbor.']
 ];
-const wildlife=new Set(['turtle','squirrel','chipmunk','dragonfly']);
+const wildlife=new Set(['turtle','squirrel','chipmunk','dragonfly','goose','goslings','monarch','cardinal','hare']);
+const observe=new Set([...wildlife,'ghostplant','ramps','milkweed','milkweedpod','trillium','cattail']);
+const seasons=[
+ {id:'spring',name:'Spring',image:'haven-spring.webp',icon:'trillium',desc:'Fresh buds and little beginnings.'},
+ {id:'summer',name:'Summer',image:'haven-v2.webp',icon:'susan',desc:'Long sunny days at the lake.'},
+ {id:'autumn',name:'Autumn',image:'haven-autumn.webp',icon:'maple',desc:'Golden leaves and harvest colors.'},
+ {id:'winter',name:'Winter',image:'haven-winter.webp',icon:'icecrystal',desc:'Snow, still water and warm windows.'}
+];
+const seasonById=id=>seasons.find(s=>s.id===id);
 const data=Object.fromEntries(treasures.map(([id,name,note])=>[id,{id,name,note}]));
 
 // Anchors are ground-contact positions in the painting. The perspective factor
@@ -340,21 +420,32 @@ const shoreSlots=[
  [11,75,'stone'],[29,75,'litter'],[49,75,'stone'],[69,75,'litter'],[88,75,'foliage'],
  [11,89,'foliage'],[29,89,'stone'],[49,89,'stone'],[69,89,'litter'],[88,89,'stone']
 ];
+const springSlots=[
+ [11,36,'foliage'],[29,36,'moss'],[49,36,'litter'],[69,36,'wateredge'],[88,36,'wateredge'],
+ [11,49,'moss'],[29,49,'foliage'],[49,49,'litter'],[69,49,'moss'],[88,49,'wateredge'],
+ [11,62,'stone'],[29,62,'litter'],[49,62,'moss'],[69,62,'foliage'],[88,62,'foliage'],
+ [11,75,'foliage'],[29,75,'moss'],[49,75,'litter'],[69,75,'stone'],[88,75,'moss'],
+ [11,89,'foliage'],[29,89,'stone'],[49,89,'litter'],[69,89,'moss'],[88,89,'stone']
+];
+const winterSlots=forestSlots.map(([x,y,zone])=>[x,y,zone==='foliage'?'foliage':zone==='stone'?'stone':'snow']);
 const trails=[
- {id:'mosswood',name:'Mosswood Trail',unlockAt:0,image:'woodland.webp',alt:'Sunlit woodland path beside the lake',desc:'Among the ferns and forest floor.',slots:forestSlots,pool:[...treasures.slice(0,15).map(t=>t[0]),'quartz','trillium','hazelnut','oak','squirrel','chipmunk'],signature:['squirrel','chipmunk','trillium','hazelnut']},
- {id:'meadow',name:'Berry Meadow',unlockAt:2,image:'berry-meadow.webp',alt:'A sunny wildflower meadow with apple trees and a distant lake',desc:'Wildflowers, berries and a little sunshine.',slots:meadowSlots,pool:['blueberry','raspberry','strawberry','blackberry','apple','hazelnut','acorn','maple','oak','violet','susan','clover','aster','feather','pebble','quartz','rosequartz','granite','squirrel','chipmunk','dragonfly'],signature:['susan','clover','aster','blackberry','rosequartz']},
- {id:'shore',name:'Willow Shore',unlockAt:5,image:'willow-shore.webp',alt:'A rocky, fern-lined lakeshore with a winding trail',desc:'Water-worn stones and quiet lakeside neighbors.',slots:shoreSlots,pool:['shell','pebble','quartz','rosequartz','agate','granite','feather','fern','cattail','oak','maple','pinecone','acorn','blueberry','violet','aster','turtle','dragonfly','squirrel','chipmunk'],signature:['turtle','dragonfly','agate','cattail']}
+ {id:'mosswood',name:'Mosswood Trail',season:'autumn',unlockAt:0,image:'woodland.webp',alt:'Sunlit woodland path beside the lake',desc:'Among the ferns and forest floor.',slots:forestSlots,pool:[...treasures.slice(0,15).map(t=>t[0]),'quartz','trillium','hazelnut','oak','squirrel','chipmunk','ghostplant','milkweedpod','cardinal'],signature:['squirrel','chipmunk','trillium','hazelnut','ghostplant','milkweedpod']},
+ {id:'meadow',name:'Berry Meadow',season:'summer',unlockAt:2,image:'berry-meadow.webp',alt:'A sunny wildflower meadow with apple trees and a distant lake',desc:'Wildflowers, berries and a little sunshine.',slots:meadowSlots,pool:['blueberry','raspberry','strawberry','blackberry','apple','hazelnut','acorn','maple','oak','violet','susan','clover','aster','feather','pebble','quartz','rosequartz','granite','squirrel','chipmunk','dragonfly','milkweed','milkweedpod','monarch','goose'],signature:['susan','clover','aster','blackberry','rosequartz','milkweed','monarch']},
+ {id:'shore',name:'Willow Shore',season:'summer',unlockAt:5,image:'willow-shore.webp',alt:'A rocky, fern-lined lakeshore with a winding trail',desc:'Water-worn stones and quiet lakeside neighbors.',slots:shoreSlots,pool:['shell','pebble','quartz','rosequartz','agate','granite','feather','fern','cattail','oak','maple','pinecone','acorn','blueberry','violet','aster','turtle','dragonfly','squirrel','chipmunk','goose','milkweed','monarch'],signature:['turtle','dragonfly','agate','cattail','goose']},
+ {id:'spring',name:'Spring Brook Trail',season:'spring',unlockAt:3,image:'spring-trail.webp',alt:'A fresh green woodland path leading to a lake cove',desc:'New leaves, spring flowers and goslings.',slots:springSlots,pool:['morel','ramps','trillium','violet','fern','acorn','pinecone','feather','pebble','quartz','rosequartz','granite','shell','goose','goslings','squirrel','chipmunk','cardinal','cattail','maple'],signature:['ramps','trillium','goslings','goose','morel']},
+ {id:'winter',name:'Snowshoe Trail',season:'winter',unlockAt:7,image:'winter-trail.webp',alt:'A snowy woodland path toward the frozen lake',desc:'A sparkling winter walk with Fern.',slots:winterSlots,pool:['mittens','skates','scarf','snowshoes','spruce','winterberry','icecrystal','thermos','cardinal','hare','squirrel','pinecone','oak','acorn','feather','quartz','rosequartz','agate','granite','pebble'],signature:['mittens','skates','scarf','snowshoes','hare','cardinal','icecrystal']}
 ];
 const trailById=id=>trails.find(t=>t.id===id);
 const preferred={
  chanterelle:['moss','foliage'],morel:['moss','litter'],oyster:['moss'],blueberry:['foliage'],raspberry:['foliage'],strawberry:['foliage','moss'],violet:['foliage'],fern:['foliage','moss'],pebble:['stone','litter'],shell:['wateredge','stone','litter'],maple:['litter','moss'],acorn:['litter','moss'],pinecone:['litter','moss'],feather:['litter','foliage'],apple:['litter','foliage'],
- quartz:['stone','litter'],rosequartz:['stone','litter'],agate:['stone','wateredge'],granite:['stone','litter'],susan:['foliage'],clover:['foliage'],trillium:['foliage','moss'],aster:['foliage'],blackberry:['foliage'],hazelnut:['litter','foliage'],oak:['litter','moss'],cattail:['wateredge','foliage'],turtle:['wateredge','stone'],squirrel:['litter','foliage'],chipmunk:['stone','litter','moss'],dragonfly:['wateredge','foliage']
+ quartz:['stone','litter'],rosequartz:['stone','litter'],agate:['stone','wateredge'],granite:['stone','litter'],susan:['foliage'],clover:['foliage'],trillium:['foliage','moss'],aster:['foliage'],blackberry:['foliage'],hazelnut:['litter','foliage'],oak:['litter','moss'],cattail:['wateredge','foliage'],turtle:['wateredge','stone'],squirrel:['litter','foliage'],chipmunk:['stone','litter','moss'],dragonfly:['wateredge','foliage'],ghostplant:['moss','foliage'],ramps:['foliage','moss'],milkweed:['foliage'],milkweedpod:['foliage','litter'],goose:['wateredge'],goslings:['wateredge'],monarch:['foliage'],cardinal:['foliage'],mittens:['snow','stone'],skates:['snow','stone'],scarf:['snow','foliage'],snowshoes:['snow','stone'],spruce:['snow','foliage'],winterberry:['foliage','snow'],icecrystal:['snow','stone'],thermos:['snow','stone'],hare:['snow','foliage']
 };
 function freshRound(trailId='mosswood'){
  const t=trailById(trailId),special=shuffle(t.signature)[0],ids=shuffle([special,...shuffle(t.pool.filter(id=>id!==special)).slice(0,14)]),targets=shuffle([special,...shuffle(ids.filter(id=>id!==special)).slice(0,5)]),available=shuffle(t.slots);
  // Allocate narrow habitat preferences first, then the more flexible discoveries.
- const order=shuffle(ids).sort((a,b)=>t.slots.filter(x=>preferred[a].includes(x[2])).length-t.slots.filter(x=>preferred[b].includes(x[2])).length);
- const items=order.map(id=>{let choices=available.map((a,i)=>({a,i})).filter(v=>preferred[id].includes(v.a[2]));if(!choices.length)choices=available.map((a,i)=>({a,i}));
+ const matches=(id,zone)=>preferred[id].includes(zone)||(zone==='snow'&&preferred[id].includes('litter'));
+ const order=shuffle(ids).sort((a,b)=>t.slots.filter(x=>matches(a,x[2])).length-t.slots.filter(x=>matches(b,x[2])).length);
+ const items=order.map(id=>{let choices=available.map((a,i)=>({a,i})).filter(v=>matches(id,v.a[2]));if(!choices.length)choices=available.map((a,i)=>({a,i}));
  const spot=choices[Math.floor(Math.random()*choices.length)],cell=available.splice(spot.i,1)[0];
  const y=cell[1]+(Math.random()-.5)*2.2,x=cell[0]+(Math.random()-.5)*3.6;
  const depth=.69+.36*(y-33)/58;
@@ -363,11 +454,11 @@ function freshRound(trailId='mosswood'){
  });
  return{trail:trailId,targets,found:[],items,rewarded:false};
 }
-function initial(){const round=freshRound();return{leaves:0,discoveries:[],built:[],trips:0,activeTrail:'mosswood',rounds:{mosswood:round},round,sound:false}}
+function initial(){const round=freshRound();return{leaves:0,discoveries:[],built:[],trips:0,activeTrail:'mosswood',rounds:{mosswood:round},round,sound:false,season:'summer',builtAt:{}}}
 function validRound(r,trail='mosswood'){const t=trailById(trail),known=id=>t.pool.includes(id);return !!(r&&(!r.trail||r.trail===trail)&&Array.isArray(r.targets)&&r.targets.length===6&&new Set(r.targets).size===6&&r.targets.every(known)&&Array.isArray(r.found)&&new Set(r.found).size===r.found.length&&r.found.every(id=>r.targets.includes(id))&&Array.isArray(r.items)&&r.items.length===15&&new Set(r.items.map(i=>i.id)).size===15&&r.targets.every(id=>r.items.some(i=>i.id===id))&&r.items.every(i=>known(i.id)&&[i.x,i.y,i.r,i.s].every(Number.isFinite)&&i.x>=0&&i.x<=100&&i.y>=0&&i.y<=100&&i.s>0)&&typeof r.rewarded==='boolean'&&r.rewarded===(r.found.length===6))}
 function valid(s){const known=id=>Object.hasOwn(data,id),t=trailById(s?.activeTrail||'mosswood');return !!(s&&Number.isSafeInteger(s.leaves)&&s.leaves>=0&&Number.isSafeInteger(s.trips)&&s.trips>=0&&Array.isArray(s.discoveries)&&s.discoveries.every(known)&&Array.isArray(s.built)&&s.built.every(id=>upgrades.some(b=>b.id===id))&&t&&t.unlockAt<=s.trips&&validRound(s.round,t.id))}
 function restore(s){if(!valid(s))return null;const activeTrail=s.activeTrail||'mosswood',rounds={};for(const t of trails){if(t.unlockAt<=s.trips&&validRound(s.rounds?.[t.id],t.id))rounds[t.id]={...s.rounds[t.id],trail:t.id}}
- rounds[activeTrail]={...s.round,trail:activeTrail};return{...s,activeTrail,rounds,round:rounds[activeTrail],sound:s.sound===true}}
+ rounds[activeTrail]={...s.round,trail:activeTrail};return{...s,activeTrail,rounds,round:rounds[activeTrail],sound:s.sound===true,season:seasonById(s.season)?s.season:'summer',builtAt:Object.fromEntries(s.built.map(id=>[id,Number.isSafeInteger(s.builtAt?.[id])&&s.builtAt[id]>=-2&&s.builtAt[id]<=s.trips?s.builtAt[id]:s.trips-2]))}}
 let state=initial(),saveOK=true;
 try{let saved=localStorage.getItem(KEY);if(saved){let parsed=restore(JSON.parse(saved));if(parsed)state=parsed}}catch(e){saveOK=false}
 function save(){state.rounds[state.activeTrail]=state.round;try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){saveOK=false}if(!saveOK)$('questline').textContent='Progress is available for this session only.'}
@@ -376,8 +467,20 @@ function playSound(type='find'){if(!state.sound)return;try{const Audio=window.Au
 function renderSound(){$('sound-toggle').textContent='Sound effects: '+(state.sound?'on':'off');$('sound-toggle').setAttribute('aria-pressed',String(state.sound))}
 $('sound-toggle').onclick=()=>{state.sound=!state.sound;renderSound();save();if(state.sound)playSound()};
 function image(id,alt=''){const img=document.createElement('img');img.dataset.sprite=id;img.src=sprite(id);img.alt=alt;img.draggable=false;return img}
-function initArt(){for(const [el,id] of [['foxmark','fox'],['leafmark','leaf'],['nav-forage','basket'],['nav-haven','cottage'],['nav-journal','book'],['trailmark','fern']]){$(el).dataset.sprite=id;$(el).src=sprite(id)}}
+function initArt(){for(const [el,id] of [['foxmark','fern-summer'],['leafmark','leaf'],['nav-forage','basket'],['nav-haven','cottage'],['nav-journal','book'],['trailmark','fern'],['seasonmark','susan']]){$(el).dataset.sprite=id;$(el).src=sprite(id)}}
 let selectedBuilding=null,feedbackTimer;
+function setHeaderFox(season){const el=$('foxmark');el.dataset.sprite='fern-'+season;el.src=sprite(el.dataset.sprite)}
+function makeAmbient(world,season,isHaven=false){
+ world.querySelectorAll('.ambient-layer').forEach(el=>el.remove());
+ const layer=document.createElement('div');layer.className='ambient-layer';layer.setAttribute('aria-hidden','true');
+ // Deterministic small ornaments, no timers or DOM work while the player explores.
+ const seed=(i,n)=>((i*73+n*37)%101)/101;
+ if(season==='winter')for(let i=0;i<18;i++){const flake=document.createElement('span');flake.className='flake';flake.style.setProperty('--x',(4+seed(i,1)*91)+'%');flake.style.setProperty('--y',(seed(i,2)*88)+'%');flake.style.setProperty('--w',(1+seed(i,3)*2.1)+'px');flake.style.setProperty('--time',(10+seed(i,4)*10)+'s');flake.style.setProperty('--delay',(-seed(i,5)*18)+'s');layer.append(flake)}
+ if(season==='autumn')for(let i=0;i<5;i++){const leaf=image('maple');leaf.className='fall-leaf';leaf.style.setProperty('--x',(4+seed(i,1)*87)+'%');leaf.style.setProperty('--y',(3+seed(i,3)*60)+'%');leaf.style.setProperty('--time',(12+seed(i,4)*9)+'s');leaf.style.setProperty('--delay',(-seed(i,5)*18)+'s');layer.append(leaf)}
+ if(isHaven&&(season==='spring'||season==='summer'||season==='autumn'))for(let i=0;i<12;i++){const glint=document.createElement('span');glint.className='shimmer';glint.style.setProperty('--x',(23+seed(i,1)*50)+'%');glint.style.setProperty('--y',(13+seed(i,2)*6)+'%');glint.style.setProperty('--w',(1+seed(i,3)*2.3)+'%');glint.style.setProperty('--time',(4+seed(i,4)*5)+'s');glint.style.setProperty('--delay',(-seed(i,5)*10)+'s');layer.append(glint)}
+ world.append(layer);
+}
+
 function feedback(msg){const el=$('feedback');el.textContent=msg;el.classList.add('show');clearTimeout(feedbackTimer);feedbackTimer=setTimeout(()=>el.classList.remove('show'),1400)}
 function renderWallet(){$('balance').textContent=state.leaves}
 function renderTargets(){
@@ -389,24 +492,24 @@ function renderTargets(){
  if(complete){$('rewardtext').textContent='30 leaves earned for your haven. '+(unlocked?unlocked.name+' is now open!':state.trips===1?'Your first adventure is complete!':state.trips+' adventures completed.');if(unlocked)$('next-trail').textContent='Explore '+unlocked.name+' ›'}
 }
 function renderForest(){
- const t=trailById(state.activeTrail);$('trail-title').textContent=t.name;$('questline').textContent=saveOK?t.desc:'Progress is available for this session only.';
+ const t=trailById(state.activeTrail);setHeaderFox(t.season);$('trail-title').textContent=t.name;$('questline').textContent=saveOK?t.desc:'Progress is available for this session only.';
  $('forest').setAttribute('aria-label',t.name+' hidden object scene');const bg=$('forest-bg');if(bg.dataset.trail!==t.id){bg.dataset.trail=t.id;bg.style.display='';bg.src=t.image;bg.alt=t.alt}
  $('forest-world').querySelectorAll('.item').forEach(el=>el.remove());
  for(const obj of state.round.items){
-  let b=document.createElement('button');b.className='item'+(state.round.found.includes(obj.id)?(wildlife.has(obj.id)?' seen':' found'):'');b.type='button';b.dataset.id=obj.id;
-  b.setAttribute('aria-label',(wildlife.has(obj.id)?'Spot ':'Search ')+data[obj.id].name);b.disabled=state.round.found.includes(obj.id);b.tabIndex=b.disabled?-1:0;
+  let b=document.createElement('button');b.className='item'+(wildlife.has(obj.id)?' animal':'')+(state.round.found.includes(obj.id)?(observe.has(obj.id)?' seen':' found'):'');b.type='button';b.dataset.id=obj.id;
+  b.setAttribute('aria-label',(observe.has(obj.id)?'Spot ':'Search ')+data[obj.id].name);b.disabled=state.round.found.includes(obj.id);b.tabIndex=b.disabled?-1:0;
   b.style.left=obj.x+'%';b.style.top=obj.y+'%';b.style.setProperty('--r',obj.r+'deg');b.style.setProperty('--sprite-size',obj.s+'%');b.append(image(obj.id));b.addEventListener('click',()=>gather(obj.id,b));$('forest-world').append(b);
  }
- renderTargets();
+ makeAmbient($('forest-world'),t.season);renderTargets();
 }
 function gather(id,b){
  if(state.round.found.includes(id)||state.round.rewarded)return;
  b.classList.remove('hinted','wrong');
  if(!state.round.targets.includes(id)){void b.offsetWidth;b.classList.add('wrong');feedback('Leave this one for another walk.');return}
  state.round.found.push(id);state.leaves+=4;const discovery=!state.discoveries.includes(id);if(discovery)state.discoveries.push(id);
- b.classList.add(wildlife.has(id)?'seen':'found');b.disabled=true;b.tabIndex=-1;
+ b.classList.add(observe.has(id)?'seen':'found');b.disabled=true;b.tabIndex=-1;
  if(state.round.found.length===6){state.round.rewarded=true;state.leaves+=6;state.trips++;const unlocked=trails.find(t=>t.unlockAt===state.trips);if(unlocked)state.round.newTrail=unlocked.id;feedback('Walk complete! +6 bonus leaves');playSound('complete')}
- else{feedback((wildlife.has(id)?'Spotted! ':discovery?'New journal discovery! ':'')+'+4 leaves · '+data[id].name);playSound('find')}
+ else{feedback((observe.has(id)?'Spotted! ':discovery?'New journal discovery! ':'')+'+4 leaves · '+data[id].name);playSound('find')}
  renderWallet();renderTargets();save();
 }
 $('hint').addEventListener('click',()=>{let id=state.round.targets.find(id=>!state.round.found.includes(id));if(!id)return;let b=$('forest').querySelector('[data-id="'+id+'"]');$('forest').querySelectorAll('.hinted').forEach(e=>e.classList.remove('hinted'));const obj=state.round.items.find(o=>o.id===id);forestCamera.focus(obj.x/100,obj.y/100,Math.max(1.45,forestCamera.get().z));void b.offsetWidth;b.classList.add('hinted');feedback('Look for the glowing treasure.');setTimeout(()=>b.classList.remove('hinted'),3500)});
@@ -414,34 +517,74 @@ $('new-round').addEventListener('click',()=>{if(!state.round.rewarded)return;sta
 
 function renderTrails(){
  const list=$('trail-list');list.replaceChildren();
- for(const t of trails){const locked=state.trips<t.unlockAt,current=state.activeTrail===t.id,b=document.createElement('button');b.type='button';b.className='trail-card'+(locked?' locked':'')+(current?' current':'');b.disabled=locked;
+ for(const t of [...trails].sort((a,b)=>a.unlockAt-b.unlockAt)){const locked=state.trips<t.unlockAt,current=state.activeTrail===t.id,b=document.createElement('button');b.type='button';b.className='trail-card'+(locked?' locked':'')+(current?' current':'');b.disabled=locked;
  const img=document.createElement('img');img.src=t.image;img.alt='';const body=document.createElement('div'),name=document.createElement('strong'),info=document.createElement('span');name.textContent=t.name;info.textContent=locked?'Unlocks after '+t.unlockAt+' walks · '+state.trips+' completed':current?'You are here':(state.rounds[t.id]&&!state.rounds[t.id].rewarded?'Continue your walk':t.desc);body.append(name,info);b.append(img,body);b.onclick=()=>switchTrail(t.id);list.append(b)}
 }
 function switchTrail(id){const t=trailById(id);if(!t||state.trips<t.unlockAt)return false;if($('trail-dialog').open)$('trail-dialog').close();if(id!==state.activeTrail){state.rounds[state.activeTrail]=state.round;state.activeTrail=id;state.round=state.rounds[id]&&!state.rounds[id].rewarded?state.rounds[id]:freshRound(id);forestCamera.reset();$('feedback').classList.remove('show');save();renderForest()}return true}
 $('choose-trail').onclick=()=>{renderTrails();$('trail-dialog').showModal()};
 $('close-trails').onclick=()=>$('trail-dialog').close();
 $('next-trail').onclick=()=>{if(state.round.newTrail)switchTrail(state.round.newTrail)};
+function renderSeasons(){const list=$('season-grid');list.replaceChildren();for(const season of seasons){const b=document.createElement('button');b.type='button';b.className='season-choice';b.setAttribute('aria-pressed',String(state.season===season.id));b.setAttribute('aria-label',season.name);const pic=document.createElement('img');pic.src=season.image;pic.alt='';const label=document.createElement('span');label.textContent=season.name;b.append(pic,label);b.onclick=()=>setSeason(season.id);list.append(b)}}
+function setSeason(id){if(!seasonById(id))return false;if($('season-dialog').open)$('season-dialog').close();if(state.season!==id){state.season=id;selectedBuilding=null;save()}renderHaven();return true}
+$('choose-season').onclick=()=>{renderSeasons();$('season-dialog').showModal()};
+$('close-season').onclick=()=>$('season-dialog').close();
+function gardenAge(){return state.built.includes('vegetables')?Math.max(0,state.trips-(state.builtAt.vegetables??state.trips-2)):0}
+// Stable purchased IDs; the artwork and story change with the season.
+function seasonalHabitat(u,season=state.season){
+ let result={...u,art:u.id,visitors:u.visitors.map(v=>({...v}))};
+ if(u.id==='cottage'){result.visitors[0].art='fern-'+season;result.visitors[0].base=12;result.visitors[0].note=({spring:'I found my rain jacket! Let’s look for signs of spring.',summer:'My basket is ready. Shall we go for a walk?',autumn:'The leaves are turning! My scarf is ready for a crisp little walk.',winter:'Mittens, scarf and a thermos — I’m ready for a snowy adventure.'})[season]}
+ if(u.id==='hammock'){
+  if(season==='spring'){result.art='spring-hammock';result.name='Spring reading nook';result.desc='A little garden bench among the first spring blossoms.'}
+  if(season==='autumn'){result.art='autumn-hammock';result.name='Autumn hammock';result.desc='A golden place to watch the leaves fall.'}
+  if(season==='winter'){result.art='winter-hammock';result.name='Winter resting nook';result.desc='A snowy bench, a warm blanket and a lantern.'}
+ }
+ if(u.id==='vegetables'){
+  if(season!=='winter'&&gardenAge()<2){result.art='spring-vegetables';result.desc='Young seedlings are starting to grow.'+(state.built.includes('vegetables')&&gardenAge()<2?' '+(2-gardenAge())+' more '+(2-gardenAge()===1?'walk':'walks')+' until the garden matures.':'')}
+  if(season==='autumn'&&gardenAge()>=2)result.desc='A golden autumn harvest of garden vegetables.'
+  if(season==='winter')result.desc='The garden is resting under its blanket of snow.'
+ }
+ if(u.id==='turtleshore'){
+  if(season==='spring')result.visitors.push({id:'goose',name:'Goose',x:29,y:31,base:10,note:'We’re strolling along the spring shoreline.'},{id:'goslings',name:'Goslings',x:34,y:33,base:8,note:'Little explorers staying close to their family.'});
+  if(season==='summer'||season==='autumn')result.visitors.push({id:'goose',name:'Canada goose',x:30,y:32,base:10,note:'A peaceful stroll along the edge of High Lake.'});
+ }
+ if(season==='winter'){
+  result.art='winter-'+u.id;
+  if(u.id==='garden'){result.desc='Dormant flowers and standing seedheads shelter wildlife through winter.';result.visitors=[{id:'hare',name:'Snowshoe hare',x:26,y:60,base:9,note:'My winter coat blends into the snow.'}]}
+  if(u.id==='nest'){result.visitors=[{id:'cardinal',name:'Ruby',x:54,y:35,base:7,note:'Even the snowy days have a splash of color.'}]}
+  if(u.id==='clinic')result.visitors=[]; // shelter is quiet
+  if(u.id==='hammock')result.visitors=[];
+  if(u.id==='turtleshore'){result.desc='A quiet, frozen shoreline while the turtles rest out of sight.';result.visitors=[]}
+ }
+ if(season==='summer'&&u.id==='garden'){result.visitors=result.visitors.map(v=>v.id==='butterflies'?{...v,id:'monarch',name:'Monarch',note:'The flowers are a lovely place to pause.'}:v)}
+ if(season==='autumn'&&u.id==='garden')result.visitors=result.visitors.filter(v=>v.id!=='butterflies');
+ return result;
+}
 function depthWidth(base,y){return base*(.33+.01*y)}
 function showHavenMessage(id,title,note){const box=$('haven-message');box.replaceChildren();if(id)box.append(image(id));const copy=document.createElement('div'),name=document.createElement('strong'),text=document.createElement('span');name.textContent=title;text.textContent=note;copy.append(name,text);box.append(copy)}
 function marker(obj,isVisitor=false,arriving=false){
  const b=document.createElement('button');b.type='button';b.className='map-marker'+(isVisitor?' visitor '+obj.id:'')+(arriving?' arriving':'');b.style.left=obj.x+'%';b.style.top=obj.y+'%';
  b.style.setProperty('--marker-width',depthWidth(obj.base,obj.y)+'%');b.style.setProperty('--depth',Math.round(obj.y)+2);
  b.dataset.build=obj.id;b.setAttribute('aria-label',isVisitor?'Meet '+obj.name:obj.name);b.setAttribute('aria-pressed',String(selectedBuilding===obj.id));b.title=isVisitor?'Meet '+obj.name:obj.name;
- b.append(image(obj.id));b.onclick=()=>{selectedBuilding=obj.id;showHavenMessage(obj.id,obj.name,isVisitor?obj.note:obj.desc);$('haven-world').querySelectorAll('.map-marker').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.build===obj.id)));$('buildings').querySelectorAll('.build-row').forEach(el=>el.classList.toggle('selected',el.id==='build-'+obj.id))};return b;
+ b.style.setProperty('--delay',(-((obj.x+obj.y)%13))+'s');b.append(image(obj.art||obj.id));b.onclick=()=>{selectedBuilding=obj.id;showHavenMessage(obj.art||obj.id,obj.name,isVisitor?obj.note:obj.desc);$('haven-world').querySelectorAll('.map-marker').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.build===obj.id)));$('buildings').querySelectorAll('.build-row').forEach(el=>el.classList.toggle('selected',el.id==='build-'+obj.id))};return b;
 }
 function renderHaven(arriving=null,keepMessage=false){
- const m=$('haven-world');m.querySelectorAll('.map-marker').forEach(el=>el.remove());$('buildings').replaceChildren();$('haven-progress').textContent=state.built.length+' / '+upgrades.length+' built';
- if(!keepMessage){if(!state.built.length)showHavenMessage(null,'A place to begin','Choose your first habitat below. Fern’s cottage is free.');else if(arriving){const u=upgrades.find(v=>v.id===arriving);showHavenMessage(u.id,u.name+' is ready!',u.visitors.map(v=>v.name).join(' & ')+' '+(u.visitors.length===1?'has':'have')+' arrived. Tap a visitor to say hello.')}else showHavenMessage('fox','Welcome to your haven','Tap a habitat or a woodland visitor to say hello.')}
- for(const u of upgrades){const built=state.built.includes(u.id),ready=!built&&state.leaves>=u.cost;
- // Never draw placeholders. Only built habitats and their actual visitors are on the landscape.
+ const season=seasonById(state.season),m=$('haven-world'),skins=upgrades.map(u=>seasonalHabitat(u));
+ setHeaderFox(season.id);$('season-title').textContent=season.name+' ›';$('seasonmark').dataset.sprite=season.icon;$('seasonmark').src=sprite(season.icon);
+ const bg=$('haven-bg');if(bg.dataset.season!==season.id){bg.dataset.season=season.id;bg.style.display='';bg.src=season.image;bg.alt='High Lake Haven in '+season.name.toLowerCase()}
+ $('haven-map').setAttribute('aria-label','High Lake Haven in '+season.name);
+ m.querySelectorAll('.map-marker').forEach(el=>el.remove());$('buildings').replaceChildren();$('haven-progress').textContent=state.built.length+' / '+upgrades.length+' built';
+ if(!keepMessage){if(!state.built.length)showHavenMessage(null,'A place to begin','Choose your first habitat below. Fern’s cottage is free.');else if(arriving){const u=skins.find(v=>v.id===arriving);showHavenMessage(u.art,u.name+' is ready!',u.visitors.length?u.visitors.map(v=>v.name).join(' & ')+' '+(u.visitors.length===1?'has':'have')+' arrived. Tap a visitor to say hello.':u.desc)}else showHavenMessage('fern-'+season.id,season.name+' at High Lake',season.desc+' Tap a habitat or woodland visitor to say hello.')}
+ for(const u of skins){const built=state.built.includes(u.id),ready=!built&&state.leaves>=u.cost;
+ // Only purchased habitats and season-appropriate visitors appear on the landscape.
  if(built){m.append(marker(u,false,arriving===u.id));for(const v of u.visitors)m.append(marker(v,true,arriving===u.id))}
- const row=document.createElement('div');row.id='build-'+u.id;row.className='build-row'+(selectedBuilding===u.id?' selected':'');row.append(image(u.id));const copy=document.createElement('div');copy.className='build-copy';const title=document.createElement('strong');title.textContent=u.name;const p=document.createElement('p');p.textContent=u.desc;copy.append(title,p);row.append(copy);
- if(built){const done=document.createElement('span');done.className='built-label';done.textContent='✓ Built';row.append(done)}else{const b=document.createElement('button');b.type='button';b.textContent=u.cost===0?'Build · Free':'Build · '+u.cost;b.disabled=!ready;b.setAttribute('aria-label',u.cost===0?'Build '+u.name+' for free':'Build '+u.name+' for '+u.cost+' leaves');b.onclick=()=>{if(state.built.includes(u.id)||state.leaves<u.cost)return;state.leaves-=u.cost;state.built.push(u.id);selectedBuilding=u.id;playSound('build');save();renderWallet();renderHaven(u.id);havenCamera.focus(u.x/100,Math.max(0,u.y-5)/100,1.6);$('haven-map').scrollIntoView({behavior:'smooth',block:'nearest'})};row.append(b)}
+ const row=document.createElement('div');row.id='build-'+u.id;row.className='build-row'+(selectedBuilding===u.id?' selected':'');row.append(image(u.art));const copy=document.createElement('div');copy.className='build-copy';const title=document.createElement('strong');title.textContent=u.name;const p=document.createElement('p');p.textContent=u.desc;copy.append(title,p);row.append(copy);
+ if(built){const done=document.createElement('span');done.className='built-label';done.textContent='✓ Built';row.append(done)}else{const b=document.createElement('button');b.type='button';b.textContent=u.cost===0?'Build · Free':'Build · '+u.cost;b.disabled=!ready;b.setAttribute('aria-label',u.cost===0?'Build '+u.name+' for free':'Build '+u.name+' for '+u.cost+' leaves');b.onclick=()=>{if(state.built.includes(u.id)||state.leaves<u.cost)return;state.leaves-=u.cost;state.built.push(u.id);state.builtAt[u.id]=state.trips;selectedBuilding=u.id;playSound('build');save();renderWallet();renderHaven(u.id);havenCamera.focus(u.x/100,Math.max(0,u.y-5)/100,1.6);$('haven-map').scrollIntoView({behavior:'smooth',block:'nearest'})};row.append(b)}
  $('buildings').append(row);
  }
+ makeAmbient(m,season.id,true);
 }
-function renderJournal(){$('journal-progress').textContent=state.discoveries.length+' / '+treasures.length;$('journal-grid').replaceChildren();for(const [id,name,note] of treasures){let known=state.discoveries.includes(id);let el=document.createElement('article');el.className='entry'+(known?'':' unknown');el.append(image(id));let title=document.createElement('strong');title.textContent=known?name:'Undiscovered';let p=document.createElement('p');p.textContent=known?note:(wildlife.has(id)?'Spot it along the trail.':'Find it on the trail.');el.append(title,p);$('journal-grid').append(el)}}
-function openTab(id){for(const tab of ['forage','haven','journal'])$(tab).hidden=tab!==id;document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===id)));if(id==='haven')renderHaven();if(id==='journal'){renderJournal();renderSound()}window.scrollTo({top:0,behavior:'instant'})}
+function renderJournal(){$('journal-progress').textContent=state.discoveries.length+' / '+treasures.length;$('journal-grid').replaceChildren();for(const [id,name,note] of treasures){let known=state.discoveries.includes(id);let el=document.createElement('article');el.className='entry'+(known?'':' unknown');el.append(image(id));let title=document.createElement('strong');title.textContent=known?name:'Undiscovered';let p=document.createElement('p');p.textContent=known?note:(observe.has(id)?'Spot it along the trail.':'Find it on the trail.');el.append(title,p);$('journal-grid').append(el)}}
+function openTab(id){for(const tab of ['forage','haven','journal'])$(tab).hidden=tab!==id;document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===id)));if(id==='haven')renderHaven();if(id==='forage')setHeaderFox(trailById(state.activeTrail).season);if(id==='journal'){renderJournal();renderSound()}window.scrollTo({top:0,behavior:'instant'})}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>openTab(b.dataset.tab));$('to-haven').onclick=()=>openTab('haven');
 $('reset').onclick=()=>{if(confirm('Start a new High Lake adventure? This clears your leaves, discoveries and buildings on this device.')){state=initial();selectedBuilding=null;forestCamera.reset();havenCamera.reset();save();renderWallet();renderForest();openTab('forage')}};
 initArt();renderWallet();renderForest();renderSound();save();loadPaintedArt();
