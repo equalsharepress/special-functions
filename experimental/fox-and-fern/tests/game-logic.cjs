@@ -3,7 +3,7 @@ const html=fs.readFileSync(require('path').join(__dirname,'..','index.html'),'ut
 const source=html.match(/<script>([\s\S]*?)<\/script>/)[1];
 class El {
  constructor(){this.children=[];this.classList={add(){},remove(){},toggle(){}};this.style={setProperty(){}};this.dataset={};this.attrs={};this.className='';}
- addEventListener(type,fn){this["on"+type]=fn} setAttribute(k,v){this.attrs[k]=v} append(...c){c.forEach(el=>el.parent=this);this.children.push(...c)} replaceChildren(){this.children=[]}
+ addEventListener(type,fn){this["on"+type]=fn} setAttribute(k,v){this.attrs[k]=v} removeAttribute(k){delete this.attrs[k];if(k==='src')delete this.src} append(...c){c.forEach(el=>el.parent=this);this.children.push(...c)} replaceChildren(){this.children=[]}
  querySelectorAll(sel){const match=el=>sel.startsWith('.')?el.className.split(' ').includes(sel.slice(1)):sel==='[data-camera]'?!!el.dataset.camera:false;return this.children.flatMap(el=>[...(match(el)?[el]:[]),...el.querySelectorAll(sel)])}
  showModal(){this.open=true} close(){this.open=false} querySelector(){return new El()} scrollIntoView(){} remove(){if(this.parent)this.parent.children=this.parent.children.filter(el=>el!==this)}
  getBoundingClientRect(){return{left:0,top:0,width:400,height:500}}
@@ -96,7 +96,7 @@ seen.classList.add=c=>seenClass=c;
 seen.onclick();
 assert.equal(seenClass,'seen');assert.equal(seen.disabled,true);
 run('renderForest()');assert(get('forest-world').children.find(b=>b.dataset.id===wildlifeId).className.includes('seen'));
-run('document.getElementById("sound-toggle").onclick()');assert.equal(run('state.sound'),true);
+assert.equal(run('state.sound'),true);run('document.getElementById("sound-toggle").onclick()');assert.equal(run('state.sound'),false);run('document.getElementById("sound-toggle").onclick()');assert.equal(run('state.sound'),true);
 resumed=harness(JSON.parse(store['fox-and-fern.high-lake.v1']));
 assert.equal(resumed.run('state.sound'),true);
 assert.equal(resumed.run('state.activeTrail'),'shore');
@@ -262,7 +262,7 @@ const beforePicnic=or('JSON.stringify([state.leaves,state.pantry,state.cooked])'
 assert(or('openPicnic()'));assert.equal(og('picnic').hidden,false);assert(or('state.picnicVisited'));
 assert.equal(og('picnic-menu').children.length,1);
 assert.equal(or('choosePicnicDish("cider")'),false);or('chatBadger()');
-assert(og('picnic-note').textContent.includes('lovely spot'));
+assert(og('picnic-note').textContent.includes('crisp apples'));or('chatBadger()');assert(og('picnic-note').textContent.includes('lovely spot'));
 assert.equal(or('JSON.stringify([state.leaves,state.pantry,state.cooked])'),beforePicnic);
 or('state.cooked.cider=1;choosePicnicDish("cider")');assert.equal(og('picnic-menu').children.length,2);
 const storedPicnic=harness(JSON.parse(o.store['fox-and-fern.high-lake.v1']));
@@ -282,9 +282,9 @@ console.log('Clued finds, persisted hints, all-clue completion bonus, orchard un
 // Simulated browser media element: no autoplay, scene changes, background pause and journal silence.
 const a=harness(undefined,true),ar=a.run,ag=a.get;
 ar('state.ambient=true;syncAmbient()');assert.equal(ar('ambientPlayer'),null);
-ar('syncAmbient(true)');assert.equal(ar('ambientPlayer.src'),'ambience-woods.mp3');assert.equal(ar('ambientPlayer.paused'),false);
-ar('openTab("haven")');assert.equal(ar('ambientPlayer.src'),'ambience-shore.mp3');
-ar('setSeason("winter")');assert.equal(ar('ambientPlayer.src'),'ambience-winter.mp3');
+ar('syncAmbient(true)');assert.equal(ar('ambientPlayer.src'),'ambience-woods.mp3?v=8');assert.equal(ar('ambientPlayer.paused'),false);
+ar('openTab("haven")');assert.equal(ar('ambientPlayer.src'),'ambience-shore.mp3?v=8');
+ar('setSeason("winter")');assert.equal(ar('ambientPlayer.src'),'ambience-winter.mp3?v=8');
 ar('document.hidden=true;syncAmbient()');assert.equal(ar('ambientPlayer.paused'),true);
 ar('document.hidden=false;syncAmbient()');assert.equal(ar('ambientPlayer.paused'),false);
 ar('openTab("journal")');assert.equal(ar('ambientPlayer.paused'),true);
@@ -299,7 +299,7 @@ assert(vr('visualWidth({id:"mittens",y:80,r:0})>visualWidth({id:"mittens",y:40,r
 assert(vr('visualWidth({id:"badger",y:40,r:0})>visualWidth({id:"chipmunk",y:40,r:0})'));
 let right=0,left=0;
 for(let i=0;i<500;i++){
- assert(vr('(()=>{const first=freshRound("orchard"),later=freshRound("orchard",true),top=freshRound("tabletop",true),winter=freshRound("winter");return first.targets.includes("badger")&&first.targets.includes("apple")&&first.items.find(x=>x.id==="badger").y<=50.1+1e-8&&!later.items.some(x=>x.id==="badger")&&!top.items.some(x=>x.id==="badger")&&winter.items.every(x=>x.y<=(farLimit[x.id]??100)+1.100001)&&validRound(later,"orchard")&&later.targets.includes("apple")})()'));
+ assert(vr('(()=>{const first=freshRound("orchard"),later=freshRound("orchard",true),top=freshRound("tabletop",true),winter=freshRound("winter");return first.targets.includes("badger")&&first.targets.includes("apple")&&first.items.find(x=>x.id==="badger").y<=54.1+1e-8&&first.items.every(x=>x.y>=51.9-1e-8)&&!later.items.some(x=>x.id==="badger")&&!top.items.some(x=>x.id==="badger")&&winter.items.every(x=>x.y<=(farLimit[x.id]??100)+1.100001)&&validRound(later,"orchard")&&later.targets.includes("apple")})()'));
  right+=vr('freshRound("orchard").items.find(x=>x.id==="badger").flip===1')?1:0;
  left+=vr('freshRound("orchard").items.find(x=>x.id==="badger").flip===-1')?1:0;
 }
@@ -309,11 +309,11 @@ vr('state.trips=10');assert(!vr('switchTrail("tabletop")'));assert(vr('switchTra
 vr('gather("badger",{classList:{add(){},remove(){}}})');assert(vr('metBadger()&&trailUnlocked(trailById("tabletop"))'));
 vr('state.round.targets.forEach(id=>gather(id,{classList:{add(){},remove(){}}}));document.getElementById("new-round").onclick()');
 assert(vr('!state.round.items.some(x=>x.id==="badger")'));
-vr('state.built=["cottage","vegetables","garden","turtleshore"];state.woodlandFinds.acorn=1;state.discoveries.push("frog","hummingbird");setSeason("winter")');
+vr('state.built=["cottage","vegetables","garden","turtleshore"];state.woodlandFinds.pinecone=1;state.discoveries.push("frog","hummingbird");setSeason("winter")');
 assert(vr('seasonalHabitat(upgrades.find(x=>x.id==="vegetables")).visitors[0].note.includes("snow")'));
 vg('haven-world').children.find(x=>x.dataset.build==='squirrel').onclick();
-const gift=vg('haven-message').children[1].children[2];assert.equal(gift.textContent,'Offer an acorn ›');gift.onclick();assert.equal(vr('state.woodlandFinds.acorn'),0);
-assert.equal(harness(JSON.parse(v7.store['fox-and-fern.high-lake.v1'])).run('state.woodlandFinds.acorn'),0);
+const gift=vg('haven-message').children[1].children[2];assert.equal(gift.textContent,'Share a pinecone · +6 leaves ›');const beforeGift=vr('state.leaves');gift.onclick();assert.equal(vr('state.woodlandFinds.pinecone'),0);assert.equal(vr('state.leaves'),beforeGift+6);
+assert.equal(harness(JSON.parse(v7.store['fox-and-fern.high-lake.v1'])).run('state.woodlandFinds.pinecone'),0);
 vr('setSeason("summer")');assert(vg('haven-world').children.some(x=>x.dataset.build==='frog'));assert(vg('haven-world').children.some(x=>x.dataset.build==='hummingbird'));
 assert(vr('seasonalHabitat(upgrades.find(x=>x.id==="vegetables")).visitors[0].flip===-1'));
 assert(vr('seasonalHabitat(upgrades.find(x=>x.id==="cottage")).visitors[0].flip===-1'));
@@ -322,3 +322,42 @@ assert(vr('forestCamera.get().z===4.3&&havenCamera.get().z===4.3&&kitchenCamera.
 const migratedGift=JSON.parse(v7.store['fox-and-fern.high-lake.v1']);delete migratedGift.woodlandFinds;if(!migratedGift.discoveries.includes('acorn'))migratedGift.discoveries.push('acorn');
 assert.equal(harness(migratedGift).run('state.woodlandFinds.acorn'),1);
 console.log('500 additional randomized v0.7 orchard/winter layouts, size/depth limits, two directions, first-only Badger, Table Top story gate, seasonal gifts and migration, new wildlife visitors, extended zoom passed.');
+
+// 0.8: settings, upgrades, gifts, deferred painted artwork, revised orchard + Table Top migrations.
+const h8=harness(),r8=h8.run,g8=h8.get;
+assert(r8('state.sound&&!state.motion&&!state.ambient'));
+assert.equal(g8('forest-world').dataset.motion,'off');
+g8('motion-toggle').onclick();assert(r8('state.motion'));assert.equal(g8('haven-world').dataset.motion,'on');
+assert(harness(JSON.parse(h8.store['fox-and-fern.high-lake.v1'])).run('state.motion'));
+g8('motion-toggle').onclick();assert(!r8('state.motion'));
+assert(r8('(()=>{artPending.add("fern-summer");const el=image("fern-summer");const unsourced=!el.src;artPending.delete("fern-summer");setSprite(el,"fern-summer");return unsourced&&!!el.src})()'));
+r8('state.built=["cottage","vegetables","hammock"];state.builtAt={cottage:0,vegetables:0,hammock:0};state.trips=11;state.leaves=500;renderHaven()');
+assert(!g8('buildings').children.some(el=>el.id==='upgrade-cottage'||el.id==='upgrade-vegetables'));
+assert(!r8('renovate("cottage")'));r8('state.discoveries.push("badger");renderHaven()');
+assert(g8('buildings').children.some(el=>el.id==='upgrade-cottage'));
+assert(r8('renovate("cottage")'));assert.equal(r8('state.leaves'),320);
+assert.equal(r8('state.built.length'),3);assert(!r8('renovate("cottage")'));
+assert.equal(g8('haven-world').children.filter(el=>el.dataset.build==='cottage').length,1);
+assert.equal(g8('haven-world').children.find(el=>el.dataset.build==='cottage').children[0].dataset.sprite,'shared-cottage');
+assert.equal(g8('haven-world').children.find(el=>el.dataset.build==='badger').style.left,'47%');
+r8('setSeason("winter")');assert.equal(g8('haven-world').children.find(el=>el.dataset.build==='cottage').children[0].dataset.sprite,'winter-shared-cottage');
+r8('state.trips=12;state.harvestReady=1;setSeason("summer")');assert(r8('renovationAvailable("vegetables")'));
+assert(r8('renovate("vegetables")'));assert.equal(r8('state.leaves'),170);assert.equal(r8('state.harvestReady'),1);
+assert.equal(g8('haven-world').children.find(el=>el.dataset.build==='vegetables').children[0].dataset.sprite,'expanded-vegetables');
+r8('state.round=freshRound();state.round.targets.forEach(id=>gather(id,{classList:{add(){},remove(){}}}))');assert.equal(r8('state.harvestReady'),3);
+r8('setSeason("winter")');assert.equal(g8('haven-world').children.find(el=>el.dataset.build==='vegetables').children[0].dataset.sprite,'winter-expanded-vegetables');
+assert(harness(JSON.parse(h8.store['fox-and-fern.high-lake.v1'])).run('state.renovations.cottage&&state.renovations.vegetables&&state.harvestReady===3'));
+r8('setSeason("summer");state.woodlandFinds={acorn:1,pinecone:1};renderHaven()');
+const beforeGifts=r8('state.leaves');g8('haven-world').children.find(el=>el.dataset.build==='squirrel').onclick();
+const hazel8=g8('haven-message').children[1].children[2];assert(hazel8.textContent.includes('pinecone'));hazel8.onclick();hazel8.onclick();assert.equal(r8('state.leaves'),beforeGifts+6);
+assert.equal(r8('state.woodlandFinds.acorn'),1);assert.equal(r8('state.woodlandFinds.pinecone'),0);
+g8('haven-world').children.find(el=>el.dataset.build==='chipmunk').onclick();const chip8=g8('haven-message').children[1].children[2];assert(chip8.textContent.includes('acorn'));chip8.onclick();
+assert.equal(r8('state.leaves'),beforeGifts+12);assert.equal(r8('state.woodlandFinds.acorn'),0);
+assert(r8('!document.getElementById("haven-world").querySelectorAll(".shimmer").length'));
+r8('state.picnicUnlocked=true;state.cooked={soup:1,crumble:1,pie:1,cider:1};openPicnic()');
+for(const [dish,needle] of [['soup','garden greens'],['crumble','oat topping'],['pie','pot pie'],['cider','spiced cider']]){assert(r8('choosePicnicDish("'+dish+'")'));assert(g8('picnic-note').textContent.includes(needle));r8('chatBadger()');assert(g8('picnic-note').textContent.includes(needle))}
+assert(r8('!trailById("tabletop").pool.includes("badger")'));
+assert(r8('(()=>{const old=freshRound("tabletop",true);delete old.layoutVersion;const original=old.items.find(x=>!old.targets.includes(x.id));original.id="badger";const normalized=normalizeRound(old,"tabletop");return validRound(normalized,"tabletop")&&!normalized.items.some(x=>x.id==="badger")&&normalized.targets.join()===old.targets.join()})()'));
+assert(r8('(()=>{const old=freshRound("tabletop",true);delete old.layoutVersion;const target=old.targets[0];old.items.find(x=>x.id===target).id="badger";old.targets[0]="badger";old.hinted=["badger"];const normalized=normalizeRound(old,"tabletop");return validRound(normalized,"tabletop")&&!normalized.targets.includes("badger")&&normalized.hinted[0]===normalized.targets[0]})()'));
+assert(r8('(()=>{const old=freshRound("orchard");delete old.layoutVersion;old.items.forEach(x=>x.y=36);old.found=["apple"];const next=normalizeRound(old,"orchard");return next.found[0]==="apple"&&next.items.every(x=>x.y>=51.899)&&next.items.find(x=>x.id==="badger").y<=54.101})()'));
+console.log('v0.8: default chimes, optional motion, deferred painted sprite, cottage and garden upgrade unlocks, prices, season art, persistent renovations, doubled future harvests, exact-once gifts, food-specific dialogue, no shimmer and legacy layout migration passed.');
