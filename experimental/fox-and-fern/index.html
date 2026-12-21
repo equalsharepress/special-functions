@@ -21,12 +21,46 @@ main{flex:1;min-height:0;padding:12px 13px 20px;display:flex;flex-direction:colu
 .tray{margin-top:10px;border:1px solid var(--line);background:#fffbef;border-radius:13px;padding:10px}.tray-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px}.tray-head strong{font-size:13px}.tray-head span{font-size:11px;color:var(--muted)}.targets{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}.target{min-width:0;background:#f1eddf;border:1px solid #e5dfcc;border-radius:9px;padding:5px 4px;display:flex;align-items:center;gap:4px;position:relative}.target img{width:28px;height:28px;flex:0 0 28px;object-fit:contain}.target span{font-size:10.5px;line-height:1.15;font-weight:650}.target.done{opacity:.47;background:#e7eadc;text-decoration:line-through}.target.done:after{content:"✓";position:absolute;right:3px;top:1px;color:#466b43;font-weight:900}
 .actions{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px}.actions button{flex-shrink:0}.actions small{font-size:11px;color:var(--muted);line-height:1.35}.reward{margin-top:10px;border:1px solid #d4d7b6;background:#ebeedb;border-radius:14px;padding:12px;text-align:center}.reward h3{font-size:23px;color:var(--dark)}.reward p{font-size:12px;margin:4px 0 10px;color:var(--muted)}.reward .actions{justify-content:center;flex-wrap:wrap}
 nav{position:sticky;bottom:0;z-index:9;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:7px 10px max(8px,env(safe-area-inset-bottom));border-top:1px solid var(--line);background:#f4f0e4f7;backdrop-filter:blur(12px)}nav button{border:0;background:none;border-radius:12px;min-height:54px;display:grid;justify-items:center;align-content:center;gap:1px;font-size:12px;font-weight:700;color:#777c65}nav button img{width:25px;height:25px;object-fit:contain}nav button[aria-selected=true]{background:#dfe6d2;color:#354f38}
-.map-marker{position:absolute;z-index:4;transform:translate(-50%,-50%);background:none;border:0;padding:0;width:26%;text-align:center;display:grid;justify-items:center;gap:0;filter:drop-shadow(0 2px 2px #303b2a50)}.map-marker img{width:100%;max-height:110px;object-fit:contain}.map-marker .marker-name{background:#faf2d9e8;padding:3px 6px;border-radius:6px;font-size:10px;line-height:1.1;white-space:nowrap;font-weight:750}.map-marker.locked img{filter:grayscale(.8);opacity:.6}.map-marker.locked .marker-name{background:#f8efdbc9}.map-marker[aria-pressed=true]{filter:drop-shadow(0 0 5px #fff5b9)}.map-marker.ready .marker-name{background:#e9ecc9;color:#38512f}.map-marker.ready .marker-name:before{content:"+ "}.map-marker:not(.locked) .marker-name:before{content:"✓ "}
+.map-marker{position:absolute;z-index:4;transform:translate(-50%,-50%);background:none;border:0;padding:0;width:26%;text-align:center;display:grid;justify-items:center;gap:0;filter:drop-shadow(0 2px 2px #303b2a50)}.map-marker img{width:100%;max-height:110px;object-fit:contain}
 .buildings{display:grid;gap:8px;margin-top:10px}.build-row{display:flex;align-items:center;gap:9px;padding:9px 10px;border:1px solid var(--line);border-radius:12px;background:#fffbf0}.build-row.selected{border-color:#839a69;background:#edf0db}.build-row>img{width:54px;height:54px;object-fit:contain}.build-copy{flex:1;min-width:0}.build-copy strong{display:block;font-size:13px}.build-copy p{font-size:11px;line-height:1.25;color:var(--muted);margin-top:3px}.build-row button{border:1px solid #a2ab8b;border-radius:9px;background:#e1e9d4;font-size:12px;padding:8px 10px;font-weight:800;white-space:nowrap}.build-row button:disabled{background:#eae7db;border-color:#ddd8c8;color:#817d70}.build-row .built-label{font-size:12px;color:#526b4d;font-weight:750}
 .journal-intro{padding:14px;background:#eeeadb;border-radius:14px;margin-bottom:10px;font-size:12px;line-height:1.45;color:#6b6e5b}.journal-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.entry{border:1px solid var(--line);border-radius:12px;text-align:center;background:#fffbef;padding:10px 7px;min-height:132px}.entry img{width:67px;height:67px;object-fit:contain}.entry strong{display:block;font-family:Georgia,serif;font-size:15px}.entry p{font-size:11px;line-height:1.35;margin-top:4px;color:var(--muted)}.entry.unknown img{filter:grayscale(1) brightness(.45);opacity:.17}.entry.unknown strong{color:#7e7c66}.build-note{font-size:11px;margin-top:10px;text-align:center;color:var(--muted)}.about{margin-top:18px;font-size:11px;color:var(--muted);line-height:1.4}.about button{background:none;border:0;text-decoration:underline;color:var(--muted);padding:5px 0}
 @media (min-width:540px){.app{margin:15px auto;min-height:calc(100dvh - 30px);border-radius:22px;overflow:hidden}main{padding:16px 18px 22px}.scene{max-height:550px}.targets{grid-template-columns:repeat(6,1fr)}.target{display:grid;justify-items:center;gap:2px;padding:5px 3px;text-align:center}}
 @media (max-width:360px){h1{font-size:24px}.foxmark{width:44px;height:44px;flex-basis:44px}header{padding-inline:9px}.wallet{padding-right:6px}.wallet small{display:none}main{padding-inline:9px}.scene-heading h2{font-size:21px}.target span{font-size:10px}.target img{width:24px;height:24px;flex-basis:24px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* The painting, objects and buildings share a single camera transform. */
+.scene{width:100%;max-height:none!important;touch-action:none;cursor:grab;overscroll-behavior:contain}
+.scene.dragging{cursor:grabbing}
+.scene-world{position:absolute;inset:0;transform-origin:0 0;will-change:transform;user-select:none;-webkit-user-select:none}
+.scene-world>img.background{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none;user-select:none}
+.scene-world .item{width:12%;height:9%;min-width:32px;min-height:32px;touch-action:none}
+.scene-world .item img{width:var(--sprite-size,70%);max-height:96%;filter:saturate(.92) drop-shadow(0 1px 1px #303c2655);opacity:.97}
+.scene-world .item.hinted{z-index:7}
+.scene-label{max-width:calc(100% - 140px);font-size:10px}
+.camera-controls{position:absolute;z-index:8;top:8px;right:8px;display:flex;align-items:center;gap:2px;background:#faf4e3e8;border:1px solid #fff6df;padding:3px;border-radius:12px;box-shadow:0 2px 9px #2b3d302b;backdrop-filter:blur(5px);touch-action:manipulation}
+.camera-controls button{min-width:36px;height:36px;border:0;background:transparent;border-radius:8px;color:#354d38;font-size:21px;font-weight:600;line-height:1;padding:0}
+.camera-controls button.zoom-reset{font-size:11px;min-width:42px;font-weight:750}
+.camera-controls button:disabled{opacity:.34}
+.camera-controls button:active{background:#e5e2ce}
+.camera-tip{font-size:11px;color:var(--muted);text-align:center;margin:6px 0 0}
+.map-marker{width:var(--marker-width);height:auto;transform:translate(-50%,-92%);touch-action:none;filter:drop-shadow(0 1px 2px #2b3b1e44);z-index:var(--depth);outline-offset:0;min-width:0;aspect-ratio:1}
+.map-marker img{width:100%;height:100%;max-height:none;display:block;object-fit:contain;filter:none;pointer-events:none;user-select:none}
+.map-marker[aria-pressed=true]{filter:drop-shadow(0 0 3px #fff5bb) drop-shadow(0 1px 2px #1c301c66)}
+.map-marker.visitor{transform:translate(-50%,-90%);padding:0;min-width:0;min-height:0}
+.map-marker.visitor:after{content:'';position:absolute;inset:-10px;border-radius:50%}.map-marker.visitor img{animation:breathe 3s ease-in-out infinite}
+.map-marker.visitor.butterflies img{animation:flutter 2.8s ease-in-out infinite}
+@keyframes breathe{50%{transform:translateY(-1.5px) rotate(.8deg)}}
+@keyframes flutter{50%{transform:translate(1px,-4px) rotate(-5deg)}}
+.map-marker.arriving img{animation:appear .42s ease-out}
+@keyframes appear{from{opacity:0;transform:translateY(8px) scale(.78)}to{opacity:1;transform:translateY(0) scale(1)}}
+.haven-message{display:flex;align-items:center;gap:9px;margin-top:9px;border-radius:12px;padding:9px 11px;background:#eeefdf;border:1px solid #dce0c9;color:#485d42;font-size:12px;line-height:1.4;min-height:48px}
+.haven-message img{width:42px;height:42px;object-fit:contain;flex:0 0 42px}
+.haven-message strong{display:block;font-family:Georgia,serif;font-size:15px;font-weight:normal;color:#344e39}
+.haven-message span{display:block}
+.haven-message[hidden]{display:none!important}
+.build-row button{min-height:39px}
+@media(max-width:380px){.camera-controls button{min-width:35px;height:35px}.camera-controls button.zoom-reset{min-width:39px}.scene-label{font-size:9px}}
+@media(prefers-reduced-motion:reduce){.map-marker img{animation:none!important}}
 </style>
 </head>
 <body>
@@ -39,21 +73,21 @@ nav{position:sticky;bottom:0;z-index:9;display:grid;grid-template-columns:repeat
 <main>
 <section id="forage" class="panel" aria-label="Forage">
 <div class="scene-heading"><div><h2>Mosswood Trail</h2><p id="questline">Gather treasures for the haven.</p></div><span class="pill" id="progress">0 / 6</span></div>
-<div class="scene forest" id="forest" aria-label="Woodland hidden object scene"><img class="background" src="woodland.webp" alt="Sunlit woodland path beside the lake" onerror="this.style.display='none'"><div class="scene-label">Mosswood · Summer</div><div class="scene-feedback" id="feedback" role="status" aria-live="polite"></div></div>
+<div class="scene forest" id="forest" aria-label="Woodland hidden object scene"><div class="scene-world" id="forest-world"><img class="background" src="woodland.webp" alt="Sunlit woodland path beside the lake" onerror="this.style.display='none'"></div><div class="scene-label">Mosswood · Late summer</div><div class="camera-controls" aria-label="Woodland zoom controls"><button type="button" data-camera="forest" data-action="out" aria-label="Zoom out of woodland">−</button><button type="button" class="zoom-reset" data-camera="forest" data-action="reset" aria-label="Reset woodland zoom">1×</button><button type="button" data-camera="forest" data-action="in" aria-label="Zoom into woodland">+</button></div><div class="scene-feedback" id="feedback" role="status" aria-live="polite"></div></div><p class="camera-tip">Pinch or use + to zoom · drag to look around</p>
 <div class="tray" id="tray"><div class="tray-head"><strong>Your foraging basket</strong><span>Tap the matching objects</span></div><div class="targets" id="targets"></div></div>
 <div class="actions" id="hunt-actions"><small>Take your time. The forest can wait.</small><button class="secondary" id="hint">✧ Find a clue</button></div>
 <div class="reward" id="reward" hidden><h3>A lovely little haul!</h3><p id="rewardtext"></p><div class="actions"><button class="primary" id="to-haven">Visit the haven</button><button class="secondary" id="new-round">Forage again</button></div></div>
 </section>
 <section id="haven" class="panel" aria-label="High Lake Haven" hidden>
-<div class="scene-heading"><div><h2>High Lake Haven</h2><p>A little refuge for woodland friends.</p></div><span class="pill" id="haven-progress">0 / 3 built</span></div>
-<div class="scene haven" id="haven-map"><img class="background" src="haven.webp" alt="A quiet lake surrounded by a woodland meadow" onerror="this.style.display='none'"><div class="scene-label">Your little corner of High Lake</div></div>
+<div class="scene-heading"><div><h2>High Lake Haven</h2><p>A little refuge for woodland friends.</p></div><span class="pill" id="haven-progress">0 / 4 built</span></div>
+<div class="scene haven" id="haven-map" aria-label="Your woodland haven"><div class="scene-world" id="haven-world"><img class="background" src="haven-v2.webp" alt="Rolling meadows, paths and a quiet lake" onerror="this.style.display='none'"></div><div class="scene-label">Your corner of High Lake</div><div class="camera-controls" aria-label="Haven zoom controls"><button type="button" data-camera="haven-map" data-action="out" aria-label="Zoom out of haven">−</button><button type="button" class="zoom-reset" data-camera="haven-map" data-action="reset" aria-label="Reset haven zoom">1×</button><button type="button" data-camera="haven-map" data-action="in" aria-label="Zoom into haven">+</button></div></div><p class="camera-tip">Pinch or use + to zoom · drag to explore your haven</p><div class="haven-message" id="haven-message" role="status" aria-live="polite"></div>
 <div class="buildings" id="buildings"></div><p class="build-note">Forage on the trail to earn leaves for new habitats.</p>
 </section>
 <section id="journal" class="panel" aria-label="Journal" hidden>
 <div class="scene-heading"><div><h2>Woodland journal</h2><p>A record of your small discoveries.</p></div><span class="pill" id="journal-progress">0 / 15</span></div>
 <p class="journal-intro">Every treasure gathered on your walks gets a page in this journal. Look closely, leave plenty behind, and enjoy the woods. These are stylized game illustrations, not a guide to identifying or eating wild plants or fungi.</p>
 <div class="journal-grid" id="journal-grid"></div>
-<div class="about"><p>Fox &amp; Fern · Prototype 0.1 · Progress stays in this browser.</p><button id="reset">Reset game progress</button></div>
+<div class="about"><p>Fox &amp; Fern · Prototype 0.2 · Progress stays in this browser.</p><button id="reset">Reset game progress</button></div>
 </section>
 </main>
 <nav aria-label="Game areas" role="tablist"><button role="tab" aria-selected="true" data-tab="forage"><img id="nav-forage" alt="">Forage</button><button role="tab" aria-selected="false" data-tab="haven"><img id="nav-haven" alt="">Haven</button><button role="tab" aria-selected="false" data-tab="journal"><img id="nav-journal" alt="">Journal</button></nav>
@@ -102,6 +136,74 @@ function sprite(id){
  const pixels=c.getImageData(0,0,144,144);let seed=17;for(let i=0;i<pixels.data.length;i+=4){if(pixels.data[i+3]>220){seed=(Math.imul(seed,1664525)+1013904223)>>>0;const n=((seed>>>24)/255-.5)*14;for(let j=0;j<3;j++)pixels.data[i+j]=Math.max(0,Math.min(255,pixels.data[i+j]+n))}}c.putImageData(pixels,0,0);
  const src=canvas.toDataURL('image/png');artCache.set(id,src);return src;
 }
+
+// The high-resolution painted atlases are original game art. The earlier procedural
+// artwork remains a fallback if images are unavailable; the game can still run.
+const forageAtlasIds=['chanterelle','morel','oyster','blueberry','raspberry','strawberry','acorn','pinecone','maple','feather','pebble','fern','violet','apple','shell','leaf'];
+const habitatAtlasRects={
+ cottage:[0,0,447,393],garden:[447,0,477,393],nest:[965,0,278,394],
+ clinic:[0,399,468,385],fox:[484,388,405,402],rabbit:[905,395,405,394],
+ bird:[0,798,443,393],butterflies:[449,797,411,377],raccoon:[861,798,451,394]
+};
+function paintedSprite(atlas,rect){
+ const [sx,sy,sw,sh]=rect,cut=document.createElement('canvas');cut.width=sw;cut.height=sh;
+ const ctx=cut.getContext('2d',{willReadFrequently:true});ctx.drawImage(atlas,sx,sy,sw,sh,0,0,sw,sh);
+ // Trim only unused transparent padding, keeping watercolor edges and natural aspect ratio.
+ const px=ctx.getImageData(0,0,sw,sh).data;let x0=sw,y0=sh,x1=0,y1=0;
+ for(let y=0;y<sh;y++)for(let x=0;x<sw;x++){if(px[(y*sw+x)*4+3]>30){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}}
+ if(x1<=x0||y1<=y0)return null;
+ x0=Math.max(0,x0-2);y0=Math.max(0,y0-2);x1=Math.min(sw-1,x1+2);y1=Math.min(sh-1,y1+2);
+ const w=x1-x0+1,h=y1-y0+1,k=244/Math.max(w,h),out=document.createElement('canvas');out.width=out.height=256;
+ out.getContext('2d').drawImage(cut,x0,y0,w,h,(256-w*k)/2,(256-h*k)/2,w*k,h*k);
+ return out.toDataURL('image/png');
+}
+function loadPaintedArt(){
+ if(typeof Image!=='function')return;
+ const load=(src,rects)=>{const atlas=new Image();atlas.onload=()=>{try{for(const [id,rect] of Object.entries(rects(atlas))){const result=paintedSprite(atlas,rect);if(result)artCache.set(id,result)}
+ document.querySelectorAll('img[data-sprite]').forEach(el=>{el.src=sprite(el.dataset.sprite)});
+ }catch(e){console.warn('Painted sprite atlas unavailable; using fallback artwork.',e)}};
+ atlas.src=src};
+ load('forage-sprites.webp',a=>Object.fromEntries(forageAtlasIds.map((id,i)=>{const x0=Math.round(i%4*a.naturalWidth/4),y0=Math.round(Math.floor(i/4)*a.naturalHeight/4),x1=Math.round((i%4+1)*a.naturalWidth/4),y1=Math.round((Math.floor(i/4)+1)*a.naturalHeight/4);return[id,[x0,y0,x1-x0,y1-y0]]})));
+ load('haven-sprites.webp',()=>habitatAtlasRects);
+}
+function cameraMath(z,x,y){z=Math.min(3.2,Math.max(1,z));return{z,x:Math.min(0,Math.max(1-z,x)),y:Math.min(0,Math.max(1-z,y))}}
+function zoomAbout(c,z,fx=.5,fy=.5){z=Math.min(3.2,Math.max(1,z));const k=z/c.z;return cameraMath(z,fx-(fx-c.x)*k,fy-(fy-c.y)*k)}
+function makeCamera(sceneId,worldId){
+ const scene=document.getElementById(sceneId),world=document.getElementById(worldId);
+ let c={z:1,x:0,y:0},points=new Map(),start=null,dragging=false,suppressClick=false;
+ const controls=Array.from(scene.querySelectorAll('[data-camera]'));
+ function apply(next){c=next;world.style.transform='translate('+(c.x*100)+'%,'+(c.y*100)+'%) scale('+c.z+')';
+ for(const b of controls){if(b.dataset.action==='reset')b.textContent=(Math.round(c.z*10)/10)+'×';else b.disabled=b.dataset.action==='out'?c.z<=1.0001:c.z>=3.1999;}
+ }
+ function zoom(z,fx=.5,fy=.5){apply(zoomAbout(c,z,fx,fy))}
+ function reset(){apply({z:1,x:0,y:0})}
+ function focus(x,y,z=Math.max(1.7,c.z)){apply(cameraMath(z,.5-x*z,.5-y*z))}
+ function coords(e){const r=scene.getBoundingClientRect();return{x:(e.clientX-r.left)/Math.max(1,r.width),y:(e.clientY-r.top)/Math.max(1,r.height),px:e.clientX,py:e.clientY}}
+ function snapshot(){const p=Array.from(points.values());if(p.length>=2){const a=p[0],b=p[1];return{c:{...c},mid:{x:(a.x+b.x)/2,y:(a.y+b.y)/2},dist:Math.max(1,Math.hypot(a.px-b.px,a.py-b.py)),count:2}}return p.length?{c:{...c},p:p[0],count:1}:null}
+ function begin(e){
+ if(e.target.closest('.camera-controls')||(e.pointerType==='mouse'&&e.button!==0))return;
+ if(!points.size){dragging=false;suppressClick=false}
+ points.set(e.pointerId,coords(e));start=snapshot();if(points.size>1){dragging=true;suppressClick=true;scene.classList.add('dragging')}
+ }
+ function move(e){if(!points.has(e.pointerId))return;points.set(e.pointerId,coords(e));if(!start)return;
+ const p=Array.from(points.values());
+ if(p.length>=2&&start.count===2){const a=p[0],b=p[1],mid={x:(a.x+b.x)/2,y:(a.y+b.y)/2},dist=Math.hypot(a.px-b.px,a.py-b.py);
+ const z=Math.min(3.2,Math.max(1,start.c.z*dist/start.dist)),k=z/start.c.z;
+ apply(cameraMath(z,mid.x-(start.mid.x-start.c.x)*k,mid.y-(start.mid.y-start.c.y)*k));dragging=true;
+ }else if(p.length===1&&start.count===1){
+ const a=p[0];if(!dragging&&Math.hypot(a.px-start.p.px,a.py-start.p.py)>7)dragging=true;
+ if(dragging)apply(cameraMath(start.c.z,start.c.x+a.x-start.p.x,start.c.y+a.y-start.p.y));
+ }
+ if(dragging){suppressClick=true;scene.classList.add('dragging');try{scene.setPointerCapture(e.pointerId)}catch(_){};if(e.cancelable)e.preventDefault()}
+ }
+ function end(e){if(!points.has(e.pointerId))return;points.delete(e.pointerId);start=snapshot();if(!points.size){scene.classList.remove('dragging');dragging=false}}
+ scene.addEventListener('pointerdown',begin);scene.addEventListener('pointermove',move);scene.addEventListener('pointerup',end);scene.addEventListener('pointercancel',end);scene.addEventListener('lostpointercapture',e=>{if(e.target===scene)end(e)});
+ scene.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'&&!scene.hasPointerCapture(e.pointerId))end(e)});
+ scene.addEventListener('click',e=>{if(suppressClick&&e.detail>0&&!e.target.closest('.camera-controls')){suppressClick=false;e.preventDefault();e.stopImmediatePropagation()}},true);
+ scene.addEventListener('wheel',e=>{if(e.ctrlKey||e.metaKey){e.preventDefault();const a=coords(e);zoom(c.z*Math.exp(-e.deltaY*.005),a.x,a.y)}},{passive:false});
+ for(const b of controls)b.addEventListener('click',()=>{if(b.dataset.action==='reset')reset();else zoom(c.z*(b.dataset.action==='in'?1.45:1/1.45))});
+ reset();return{reset,focus,zoom,get:()=>({...c})};
+}
 const treasures=[
  ['chanterelle','Chanterelle','Golden folds make this a striking woodland shape.'],
  ['morel','Morel','Its unusual cap resembles a tiny honeycomb.'],
@@ -120,27 +222,49 @@ const treasures=[
  ['shell','Little shell','A delicate spiral of nature at the water’s edge.']
 ];
 const data=Object.fromEntries(treasures.map(([id,name,note])=>[id,{id,name,note}]));
+
+// Anchors are ground-contact positions in the painting. The perspective factor
+// depends on the ground-plane depth (vertical position); physical base sizes differ.
 const upgrades=[
- {id:'garden',name:'Pollinator garden',cost:24,desc:'Wildflowers welcome butterflies and bees.',x:66,y:64},
- {id:'nest',name:'Bird nesting nook',cost:48,desc:'A quiet place for little feathered neighbors.',x:25,y:83},
- {id:'clinic',name:'Wildlife refuge',cost:72,desc:'A peaceful haven for animals needing care.',x:78,y:84}
+ {id:'cottage',name:'Fox cottage',cost:0,desc:'A little lakeside home for Fern.',x:63,y:72,base:22,visitors:[{id:'fox',name:'Fern',x:76,y:75,base:8,note:'What a lovely place to call home! I wonder what we’ll discover today.'}]},
+ {id:'garden',name:'Pollinator garden',cost:24,desc:'Wildflowers welcome butterflies and bees.',x:38,y:56,base:20,visitors:[{id:'rabbit',name:'Clover',x:26,y:60,base:8,note:'I like to sit in the clover and watch the butterflies.'},{id:'butterflies',name:'Butterflies',x:51,y:52,base:8,note:'The wildflowers have brought some tiny colorful visitors.'}]},
+ {id:'nest',name:'Bird nesting nook',cost:48,desc:'A quiet place for little feathered neighbors.',x:46,y:36,base:12,visitors:[{id:'bird',name:'Pip',x:54,y:35,base:7,note:'A little birdsong makes the morning brighter.'}]},
+ {id:'clinic',name:'Wildlife refuge',cost:72,desc:'A peaceful haven for animals needing care.',x:76,y:34,base:20,visitors:[{id:'raccoon',name:'Juniper',x:84,y:38,base:9,note:'Thank you for making room for all kinds of woodland friends.'}]}
 ];
 const KEY='fox-and-fern.high-lake.v1';
 const $=id=>document.getElementById(id);
+const forestCamera=makeCamera('forest','forest-world'),havenCamera=makeCamera('haven-map','haven-world');
 function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+// Handpicked natural anchors on the forest floor, near moss, ferns, leaf litter, and stones.
+// Keep the hit regions separate; random assignment and small jitter make every walk different.
+const forestSlots=[
+ [11,36,'foliage'],[29,38,'moss'],[49,35,'foliage'],[68,37,'litter'],[88,36,'moss'],
+ [10,49,'moss'],[29,50,'litter'],[47,48,'foliage'],[67,49,'moss'],[87,49,'stone'],
+ [13,62,'foliage'],[32,63,'litter'],[51,62,'moss'],[70,63,'litter'],[88,61,'foliage'],
+ [11,76,'foliage'],[30,76,'litter'],[48,75,'moss'],[68,76,'litter'],[87,76,'foliage'],
+ [13,90,'stone'],[33,89,'foliage'],[53,89,'litter'],[73,89,'moss'],[89,90,'stone']
+];
+const preferred={
+ chanterelle:['moss','foliage'],morel:['moss','litter'],oyster:['moss'],blueberry:['foliage'],raspberry:['foliage'],strawberry:['foliage','moss'],violet:['foliage'],fern:['foliage','moss'],pebble:['stone','litter'],shell:['stone','litter'],maple:['litter','moss'],acorn:['litter','moss'],pinecone:['litter','moss'],feather:['litter','foliage'],apple:['litter','foliage']
+};
 function freshRound(){
- // Non-overlapping jittered cells across forest floor; fixed counts, varied item placements.
- const ids=shuffle(treasures.map(t=>t[0]));const targets=shuffle(ids).slice(0,6);
- const cols=[10,28.5,47,65.5,84];const rows=[39,54,69,84];const cells=shuffle(rows.flatMap(y=>cols.map(x=>({x,y})))).slice(0,15);
- return {targets,found:[],items:ids.map((id,i)=>({id,x:cells[i].x+(Math.random()-.5)*7,y:cells[i].y+(Math.random()-.5)*6,r:(Math.random()-.5)*34,s:70+Math.random()*23})),rewarded:false};
+ const ids=shuffle(treasures.map(t=>t[0])),targets=shuffle(ids).slice(0,6),available=shuffle(forestSlots);
+ const items=ids.map(id=>{let choices=available.map((a,i)=>({a,i})).filter(v=>preferred[id].includes(v.a[2]));if(!choices.length)choices=available.map((a,i)=>({a,i}));
+ const spot=choices[Math.floor(Math.random()*choices.length)],cell=available.splice(spot.i,1)[0];
+ const y=cell[1]+(Math.random()-.5)*2.6,x=cell[0]+(Math.random()-.5)*4;
+ const depth=.69+.36*(y-33)/58;
+ const flat=['maple','feather','pebble','shell','acorn','pinecone'].includes(id);
+ return{id,x,y,r:(Math.random()-.5)*(flat?48:15),s:(57+Math.random()*16)*depth};
+ });
+ return{targets,found:[],items,rewarded:false};
 }
 function initial(){return{leaves:0,discoveries:[],built:[],trips:0,round:freshRound()}}
 function valid(s){const known=id=>Object.hasOwn(data,id);return s&&Number.isSafeInteger(s.leaves)&&s.leaves>=0&&Number.isSafeInteger(s.trips)&&s.trips>=0&&Array.isArray(s.discoveries)&&s.discoveries.every(known)&&Array.isArray(s.built)&&s.built.every(id=>upgrades.some(b=>b.id===id))&&s.round&&Array.isArray(s.round.targets)&&s.round.targets.length===6&&new Set(s.round.targets).size===6&&s.round.targets.every(known)&&Array.isArray(s.round.found)&&new Set(s.round.found).size===s.round.found.length&&s.round.found.every(id=>s.round.targets.includes(id))&&Array.isArray(s.round.items)&&s.round.items.length===treasures.length&&new Set(s.round.items.map(i=>i.id)).size===treasures.length&&s.round.items.every(i=>known(i.id)&&[i.x,i.y,i.r,i.s].every(Number.isFinite)&&i.x>=0&&i.x<=100&&i.y>=0&&i.y<=100)&&typeof s.round.rewarded==='boolean'}
 let state=initial(),saveOK=true;
 try{let saved=localStorage.getItem(KEY);if(saved){let parsed=JSON.parse(saved);if(valid(parsed))state=parsed}}catch(e){saveOK=false}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){saveOK=false}if(!saveOK)$('questline').textContent='Progress is available for this session only.'}
-function image(id,alt=''){const img=document.createElement('img');img.src=sprite(id);img.alt=alt;img.draggable=false;return img}
-function initArt(){for(const [el,id] of [['foxmark','fox'],['leafmark','leaf'],['nav-forage','basket'],['nav-haven','cottage'],['nav-journal','book']])$(el).src=sprite(id)}
+function image(id,alt=''){const img=document.createElement('img');img.dataset.sprite=id;img.src=sprite(id);img.alt=alt;img.draggable=false;return img}
+function initArt(){for(const [el,id] of [['foxmark','fox'],['leafmark','leaf'],['nav-forage','basket'],['nav-haven','cottage'],['nav-journal','book']]){$(el).dataset.sprite=id;$(el).src=sprite(id)}}
 let selectedBuilding=null,feedbackTimer;
 function feedback(msg){const el=$('feedback');el.textContent=msg;el.classList.add('show');clearTimeout(feedbackTimer);feedbackTimer=setTimeout(()=>el.classList.remove('show'),1400)}
 function renderWallet(){$('balance').textContent=state.leaves}
@@ -152,11 +276,11 @@ function renderTargets(){
  if(complete)$('rewardtext').textContent='30 leaves earned for your haven. '+(state.trips===1?'Your first adventure is complete!':state.trips+' adventures completed.');
 }
 function renderForest(){
- $('forest').querySelectorAll('.item').forEach(el=>el.remove());
+ $('forest-world').querySelectorAll('.item').forEach(el=>el.remove());
  for(const obj of state.round.items){
   let b=document.createElement('button');b.className='item'+(state.round.found.includes(obj.id)?' found':'');b.type='button';b.dataset.id=obj.id;
-  b.setAttribute('aria-label','Search '+data[obj.id].name);b.tabIndex=state.round.found.includes(obj.id)?-1:0;
-  b.style.left=obj.x+'%';b.style.top=obj.y+'%';b.style.setProperty('--r',obj.r+'deg');b.style.setProperty('--sprite-size',obj.s+'%');b.append(image(obj.id));b.addEventListener('click',()=>gather(obj.id,b));$('forest').append(b);
+  b.setAttribute('aria-label','Search '+data[obj.id].name);b.disabled=state.round.found.includes(obj.id);b.tabIndex=b.disabled?-1:0;
+  b.style.left=obj.x+'%';b.style.top=obj.y+'%';b.style.setProperty('--r',obj.r+'deg');b.style.setProperty('--sprite-size',obj.s+'%');b.append(image(obj.id));b.addEventListener('click',()=>gather(obj.id,b));$('forest-world').append(b);
  }
  renderTargets();
 }
@@ -170,20 +294,33 @@ function gather(id,b){
  else feedback((discovery?'New journal discovery! ':'')+'+4 leaves · '+data[id].name);
  renderWallet();renderTargets();save();
 }
-$('hint').addEventListener('click',()=>{let id=state.round.targets.find(id=>!state.round.found.includes(id));if(!id)return;let b=$('forest').querySelector('[data-id="'+id+'"]');$('forest').querySelectorAll('.hinted').forEach(e=>e.classList.remove('hinted'));void b.offsetWidth;b.classList.add('hinted');feedback('Look for the glowing treasure.');setTimeout(()=>b.classList.remove('hinted'),3500)});
-$('new-round').addEventListener('click',()=>{if(!state.round.rewarded)return;state.round=freshRound();save();renderForest();$('forest').scrollIntoView({block:'nearest',behavior:'smooth'})});
-function marker(id,name,x,y,built,ready){let b=document.createElement('button');b.type='button';b.className='map-marker'+(built?'':' locked')+(ready?' ready':'');b.style.left=x+'%';b.style.top=y+'%';b.dataset.build=id;b.setAttribute('aria-pressed',String(selectedBuilding===id));b.append(image(id));let n=document.createElement('span');n.className='marker-name';n.textContent=name;b.append(n);b.onclick=()=>{if(id==='cottage'){selectedBuilding=null;renderHaven();return}selectedBuilding=id;renderHaven();let row=document.getElementById('build-'+id);row.scrollIntoView({behavior:'smooth',block:'nearest'})};return b}
-function renderHaven(){const m=$('haven-map');m.querySelectorAll('.map-marker').forEach(el=>el.remove());m.append(marker('cottage','Fox cottage',37,53,true,false));$('buildings').replaceChildren();$('haven-progress').textContent=state.built.length+' / 3 built';
- for(const u of upgrades){let built=state.built.includes(u.id),ready=!built&&state.leaves>=u.cost;m.append(marker(u.id,u.name,u.x,u.y,built,ready));
- let row=document.createElement('div');row.id='build-'+u.id;row.className='build-row'+(selectedBuilding===u.id?' selected':'');row.append(image(u.id));let copy=document.createElement('div');copy.className='build-copy';let title=document.createElement('strong');title.textContent=u.name;let p=document.createElement('p');p.textContent=u.desc;copy.append(title,p);row.append(copy);
- if(built){let done=document.createElement('span');done.className='built-label';done.textContent='✓ Built';row.append(done)}else{let b=document.createElement('button');b.type='button';b.textContent='Build · '+u.cost;b.disabled=!ready;b.setAttribute('aria-label','Build '+u.name+' for '+u.cost+' leaves');b.onclick=()=>{if(state.built.includes(u.id)||state.leaves<u.cost)return;state.leaves-=u.cost;state.built.push(u.id);selectedBuilding=u.id;save();renderWallet();renderHaven()};row.append(b)}$('buildings').append(row);
+$('hint').addEventListener('click',()=>{let id=state.round.targets.find(id=>!state.round.found.includes(id));if(!id)return;let b=$('forest').querySelector('[data-id="'+id+'"]');$('forest').querySelectorAll('.hinted').forEach(e=>e.classList.remove('hinted'));const obj=state.round.items.find(o=>o.id===id);forestCamera.focus(obj.x/100,obj.y/100,Math.max(1.45,forestCamera.get().z));void b.offsetWidth;b.classList.add('hinted');feedback('Look for the glowing treasure.');setTimeout(()=>b.classList.remove('hinted'),3500)});
+$('new-round').addEventListener('click',()=>{if(!state.round.rewarded)return;state.round=freshRound();forestCamera.reset();save();renderForest();$('forest').scrollIntoView({block:'nearest',behavior:'smooth'})});
+
+function depthWidth(base,y){return base*(.33+.01*y)}
+function showHavenMessage(id,title,note){const box=$('haven-message');box.replaceChildren();if(id)box.append(image(id));const copy=document.createElement('div'),name=document.createElement('strong'),text=document.createElement('span');name.textContent=title;text.textContent=note;copy.append(name,text);box.append(copy)}
+function marker(obj,isVisitor=false,arriving=false){
+ const b=document.createElement('button');b.type='button';b.className='map-marker'+(isVisitor?' visitor '+obj.id:'')+(arriving?' arriving':'');b.style.left=obj.x+'%';b.style.top=obj.y+'%';
+ b.style.setProperty('--marker-width',depthWidth(obj.base,obj.y)+'%');b.style.setProperty('--depth',Math.round(obj.y)+2);
+ b.dataset.build=obj.id;b.setAttribute('aria-label',isVisitor?'Meet '+obj.name:obj.name);b.setAttribute('aria-pressed',String(selectedBuilding===obj.id));b.title=isVisitor?'Meet '+obj.name:obj.name;
+ b.append(image(obj.id));b.onclick=()=>{selectedBuilding=obj.id;showHavenMessage(obj.id,obj.name,isVisitor?obj.note:obj.desc);$('haven-world').querySelectorAll('.map-marker').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.build===obj.id)));$('buildings').querySelectorAll('.build-row').forEach(el=>el.classList.toggle('selected',el.id==='build-'+obj.id))};return b;
+}
+function renderHaven(arriving=null,keepMessage=false){
+ const m=$('haven-world');m.querySelectorAll('.map-marker').forEach(el=>el.remove());$('buildings').replaceChildren();$('haven-progress').textContent=state.built.length+' / '+upgrades.length+' built';
+ if(!keepMessage){if(!state.built.length)showHavenMessage(null,'A place to begin','Choose your first habitat below. Fern’s cottage is free.');else if(arriving){const u=upgrades.find(v=>v.id===arriving);showHavenMessage(u.id,u.name+' is ready!',u.visitors.map(v=>v.name).join(' & ')+' '+(u.visitors.length===1?'has':'have')+' arrived. Tap a visitor to say hello.')}else showHavenMessage('fox','Welcome to your haven','Tap a habitat or a woodland visitor to say hello.')}
+ for(const u of upgrades){const built=state.built.includes(u.id),ready=!built&&state.leaves>=u.cost;
+ // Never draw placeholders. Only built habitats and their actual visitors are on the landscape.
+ if(built){m.append(marker(u,false,arriving===u.id));for(const v of u.visitors)m.append(marker(v,true,arriving===u.id))}
+ const row=document.createElement('div');row.id='build-'+u.id;row.className='build-row'+(selectedBuilding===u.id?' selected':'');row.append(image(u.id));const copy=document.createElement('div');copy.className='build-copy';const title=document.createElement('strong');title.textContent=u.name;const p=document.createElement('p');p.textContent=u.desc;copy.append(title,p);row.append(copy);
+ if(built){const done=document.createElement('span');done.className='built-label';done.textContent='✓ Built';row.append(done)}else{const b=document.createElement('button');b.type='button';b.textContent=u.cost===0?'Build · Free':'Build · '+u.cost;b.disabled=!ready;b.setAttribute('aria-label',u.cost===0?'Build '+u.name+' for free':'Build '+u.name+' for '+u.cost+' leaves');b.onclick=()=>{if(state.built.includes(u.id)||state.leaves<u.cost)return;state.leaves-=u.cost;state.built.push(u.id);selectedBuilding=u.id;save();renderWallet();renderHaven(u.id);havenCamera.focus(u.x/100,Math.max(0,u.y-5)/100,1.6);$('haven-map').scrollIntoView({behavior:'smooth',block:'nearest'})};row.append(b)}
+ $('buildings').append(row);
  }
 }
 function renderJournal(){$('journal-progress').textContent=state.discoveries.length+' / '+treasures.length;$('journal-grid').replaceChildren();for(const [id,name,note] of treasures){let known=state.discoveries.includes(id);let el=document.createElement('article');el.className='entry'+(known?'':' unknown');el.append(image(id));let title=document.createElement('strong');title.textContent=known?name:'Undiscovered';let p=document.createElement('p');p.textContent=known?note:'Find it on the trail.';el.append(title,p);$('journal-grid').append(el)}}
 function openTab(id){for(const tab of ['forage','haven','journal'])$(tab).hidden=tab!==id;document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===id)));if(id==='haven')renderHaven();if(id==='journal')renderJournal();window.scrollTo({top:0,behavior:'instant'})}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>openTab(b.dataset.tab));$('to-haven').onclick=()=>openTab('haven');
-$('reset').onclick=()=>{if(confirm('Start a new High Lake adventure? This clears your leaves, discoveries and buildings on this device.')){state=initial();selectedBuilding=null;save();renderWallet();renderForest();openTab('forage')}};
-initArt();renderWallet();renderForest();save();
+$('reset').onclick=()=>{if(confirm('Start a new High Lake adventure? This clears your leaves, discoveries and buildings on this device.')){state=initial();selectedBuilding=null;forestCamera.reset();havenCamera.reset();save();renderWallet();renderForest();openTab('forage')}};
+initArt();renderWallet();renderForest();save();loadPaintedArt();
 </script>
 </body>
 </html>
