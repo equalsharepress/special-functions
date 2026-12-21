@@ -5,7 +5,7 @@ class El {
  constructor(){this.children=[];this.classList={add(){},remove(){},toggle(){}};this.style={setProperty(){}};this.dataset={};this.attrs={};this.className='';}
  addEventListener(type,fn){this["on"+type]=fn} setAttribute(k,v){this.attrs[k]=v} append(...c){c.forEach(el=>el.parent=this);this.children.push(...c)} replaceChildren(){this.children=[]}
  querySelectorAll(sel){const match=el=>sel.startsWith('.')?el.className.split(' ').includes(sel.slice(1)):sel==='[data-camera]'?!!el.dataset.camera:false;return this.children.flatMap(el=>[...(match(el)?[el]:[]),...el.querySelectorAll(sel)])}
- querySelector(){return new El()} scrollIntoView(){} remove(){if(this.parent)this.parent.children=this.parent.children.filter(el=>el!==this)}
+ showModal(){this.open=true} close(){this.open=false} querySelector(){return new El()} scrollIntoView(){} remove(){if(this.parent)this.parent.children=this.parent.children.filter(el=>el!==this)}
  getBoundingClientRect(){return{left:0,top:0,width:400,height:500}}
  setPointerCapture(){} hasPointerCapture(){return false}
  closest(){return null}
@@ -21,19 +21,19 @@ function harness(saved){
 }
 const {all,get,store,run}=harness();
 for(let i=0;i<1000;i++){
- assert(run('(()=>{const r=freshRound();return valid({...initial(),round:r}) && r.targets.every(id=>r.items.some(x=>x.id===id)) && r.items.every(a=>r.items.every(b=>a===b || Math.abs(a.x-b.x)>9 || Math.abs(a.y-b.y)>9))})()'));
+ assert(run('trails.every(t=>{const r=freshRound(t.id);return validRound(r,t.id) && r.targets.every(id=>r.items.some(x=>x.id===id)) && r.targets.some(id=>t.signature.includes(id)) && r.items.every(a=>r.items.every(b=>a===b || Math.abs(a.x-b.x)>9 || Math.abs(a.y-b.y)>9))})'));
 }
 // Initial map has no unbuilt overlays, and cottage is explicitly free.
 run('renderHaven()');
 assert.equal(get('haven-world').querySelectorAll('.map-marker').length,0);
-assert.equal(get('buildings').children.length,4);
+assert.equal(get('buildings').children.length,7);
 const cottage=get('buildings').children[0];
 assert.equal(cottage.children[2].disabled,false);
 cottage.children[2].onclick();
 assert.equal(run('state.leaves'),0);
 assert.equal(run('state.built[0]'),'cottage');
 assert.equal(get('haven-world').querySelectorAll('.map-marker').length,2);
-assert.equal(get('haven-progress').textContent,'1 / 4 built');
+assert.equal(get('haven-progress').textContent,'1 / 7 built');
 // Score exactly once; all six discoveries are retained.
 run('state.round.targets.forEach(id=>gather(id,new (class {constructor(){this.classList={add(){},remove(){}}}})()))');
 assert.equal(run('state.leaves'),30);
@@ -48,20 +48,65 @@ garden.children[2].onclick();
 assert.equal(run('state.leaves'),6);
 assert.equal(run('state.built[1]'),'garden');
 assert.equal(get('haven-world').querySelectorAll('.map-marker').length,5);
-assert.equal(get('haven-progress').textContent,'2 / 4 built');
+assert.equal(get('haven-progress').textContent,'2 / 7 built');
 assert.equal(JSON.parse(store['fox-and-fern.high-lake.v1']).leaves,6);
 run('renderJournal()');
-assert.equal(get('journal-progress').textContent,'6 / 15');
+assert.equal(get('journal-progress').textContent,'6 / 31');
 run('document.getElementById("new-round").onclick()');
 assert.equal(run('state.round.found.length'),0);
 assert.equal(run('state.leaves'),6);
 assert.equal(run('valid(state)'),true);
 // v0.1 saves with an already-built paid habitat are valid with v0.2 too.
-const legacy=JSON.parse(store['fox-and-fern.high-lake.v1']);legacy.built=['garden'];legacy.leaves=17;
+const legacy=JSON.parse(store['fox-and-fern.high-lake.v1']);legacy.built=['garden'];legacy.leaves=17;delete legacy.rounds;delete legacy.activeTrail;delete legacy.sound;delete legacy.round.trail;
 const old=harness(legacy);
 assert.equal(old.run('state.leaves'),17);
 assert.equal(old.run('state.built[0]'),'garden');
 assert.equal(old.run('state.discoveries.length'),6);
+// Unlock trails, keep unfinished walks when moving between trails, and persist them.
+assert.equal(run('switchTrail("meadow")'),false);
+run('state.round.targets.forEach(id=>gather(id,{classList:{add(){},remove(){}}}))');
+assert.equal(run('state.trips'),2);
+assert.equal(run('state.round.newTrail'),'meadow');
+assert.equal(run('switchTrail("meadow")'),true);
+assert.equal(get('trail-title').textContent,'Berry Meadow');
+assert.equal(run('switchTrail("shore")'),false);
+run('gather(state.round.targets[0],{classList:{add(){},remove(){}}})');
+const foundId=run('state.round.found[0]');
+const savedMeadow=run('JSON.stringify(state.round.items)');
+run('switchTrail("mosswood");switchTrail("meadow")');
+assert.equal(run('state.round.found[0]'),foundId);
+assert.equal(run('JSON.stringify(state.round.items)'),savedMeadow);
+let resumed=harness(JSON.parse(store['fox-and-fern.high-lake.v1']));
+assert.equal(resumed.run('state.activeTrail'),'meadow');
+assert.equal(resumed.run('state.round.found[0]'),foundId);
+run('state.round.targets.forEach(id=>gather(id,{classList:{add(){},remove(){}}}));for(let i=0;i<2;i++){state.round=freshRound(state.activeTrail);state.round.targets.forEach(id=>gather(id,{classList:{add(){},remove(){}}}))}');
+assert.equal(run('state.trips'),5);
+assert.equal(run('switchTrail("shore")'),true);
+assert.equal(get('forest-bg').src,'willow-shore.webp');
+// Turtle and dragonfly are sighted, not harvested.
+run('while(!state.round.targets.some(id=>wildlife.has(id)))state.round=freshRound("shore");renderForest()');
+const wildlifeId=run('state.round.targets.find(id=>wildlife.has(id))');
+const seen=get('forest-world').children.find(b=>b.dataset.id===wildlifeId);
+let seenClass;
+seen.classList.add=c=>seenClass=c;
+seen.onclick();
+assert.equal(seenClass,'seen');assert.equal(seen.disabled,true);
+run('renderForest()');assert(get('forest-world').children.find(b=>b.dataset.id===wildlifeId).className.includes('seen'));
+run('document.getElementById("sound-toggle").onclick()');assert.equal(run('state.sound'),true);
+resumed=harness(JSON.parse(store['fox-and-fern.high-lake.v1']));
+assert.equal(resumed.run('state.sound'),true);
+assert.equal(resumed.run('state.activeTrail'),'shore');
+assert.equal(resumed.run('state.round.found[0]'),wildlifeId);
+run('renderTrails()');assert.equal(get('trail-list').children.length,3);
+assert(get('trail-list').children.every(b=>!b.disabled));
+// All three new habitats purchase and show visitors only after purchase.
+run('state.leaves=500;renderHaven()');
+for (const id of ['hammock','vegetables','turtleshore']) {
+ const row=get('buildings').children.find(el=>el.id==='build-'+id);
+ assert(!get('haven-world').children.some(el=>el.dataset.build===id));
+ row.children[2].onclick();assert(get('haven-world').children.some(el=>el.dataset.build===id));
+}
+assert.equal(run('state.leaves'),320);
 // Camera math: preserve focal point, enforce boundaries, and depth increases toward foreground.
 assert(run('(()=>{const c=zoomAbout({z:1,x:0,y:0},2,.25,.65);return c.z===2 && Math.abs(c.x+.25)<1e-9 && Math.abs(c.y+.65)<1e-9})()'));
 assert(run('(()=>{const c=cameraMath(2,1,-5);return c.x===0&&c.y===-1&&c.z===2})()'));
@@ -75,4 +120,4 @@ assert(run('forestCamera.get().z>1.9'));
 scene.onpointerup(event(2,300,100));scene.onpointerup(event(1,100,100));
 const before=run('forestCamera.get().x');scene.onpointerdown(event(3,180,200));scene.onpointermove(event(3,110,200));scene.onpointerup(event(3,110,200));
 assert(run('forestCamera.get().x')<before);
-console.log('1,000 randomized trails, scoring, habitat invisibility and builds, visitors, journal, legacy saves, camera bounds, pinch and drag passed (mock DOM/canvas).');
+console.log('3,000 randomized walks across three trails, unlocks, scoring, habitat visibility, wildlife sightings, journal, sound and legacy/multi-trail saves, camera bounds, pinch and drag passed (mock DOM/canvas).');

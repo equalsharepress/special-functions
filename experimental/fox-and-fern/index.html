@@ -37,12 +37,6 @@ nav{position:sticky;bottom:0;z-index:9;display:grid;grid-template-columns:repeat
 .scene-world .item img{width:var(--sprite-size,70%);max-height:96%;filter:saturate(.92) drop-shadow(0 1px 1px #303c2655);opacity:.97}
 .scene-world .item.hinted{z-index:7}
 .scene-label{max-width:calc(100% - 140px);font-size:10px}
-.camera-controls{position:absolute;z-index:8;top:8px;right:8px;display:flex;align-items:center;gap:2px;background:#faf4e3e8;border:1px solid #fff6df;padding:3px;border-radius:12px;box-shadow:0 2px 9px #2b3d302b;backdrop-filter:blur(5px);touch-action:manipulation}
-.camera-controls button{min-width:36px;height:36px;border:0;background:transparent;border-radius:8px;color:#354d38;font-size:21px;font-weight:600;line-height:1;padding:0}
-.camera-controls button.zoom-reset{font-size:11px;min-width:42px;font-weight:750}
-.camera-controls button:disabled{opacity:.34}
-.camera-controls button:active{background:#e5e2ce}
-.camera-tip{font-size:11px;color:var(--muted);text-align:center;margin:6px 0 0}
 .map-marker{width:var(--marker-width);height:auto;transform:translate(-50%,-92%);touch-action:none;filter:drop-shadow(0 1px 2px #2b3b1e44);z-index:var(--depth);outline-offset:0;min-width:0;aspect-ratio:1}
 .map-marker img{width:100%;height:100%;max-height:none;display:block;object-fit:contain;filter:none;pointer-events:none;user-select:none}
 .map-marker[aria-pressed=true]{filter:drop-shadow(0 0 3px #fff5bb) drop-shadow(0 1px 2px #1c301c66)}
@@ -59,8 +53,60 @@ nav{position:sticky;bottom:0;z-index:9;display:grid;grid-template-columns:repeat
 .haven-message span{display:block}
 .haven-message[hidden]{display:none!important}
 .build-row button{min-height:39px}
-@media(max-width:380px){.camera-controls button{min-width:35px;height:35px}.camera-controls button.zoom-reset{min-width:39px}.scene-label{font-size:9px}}
 @media(prefers-reduced-motion:reduce){.map-marker img{animation:none!important}}
+/* Field-journal styling: illustrated objects and trails, rather than boxed controls. */
+:root{--paper:#f7f2e4;--cream:#f5efdf;--line:#dfd6be}
+header{border-bottom:0;background:transparent;padding-bottom:4px}
+.wallet{background:none;border:0;padding-right:2px;color:#566444}
+main{padding-top:9px}
+.scene{border-radius:13px;box-shadow:0 4px 13px #3c482c29;border-color:#a3a17d}
+.scene:focus-visible{outline:2px solid #bb8d4b;outline-offset:3px}
+.scene-heading{margin-bottom:8px;gap:7px}
+.scene-heading h2{font-size:24px}
+.pill{border:0;background:transparent;padding:3px 0;font-family:Georgia,serif;font-size:13px;color:#6a7359}
+.trail-sign{border:0;background:none;display:flex;align-items:center;gap:3px;padding:1px 0 1px 5px;min-height:44px;font:italic 15px Georgia,serif;color:#506743;white-space:nowrap}
+.trail-sign img{width:26px;height:26px;object-fit:contain}
+.tray{border:0;border-radius:0;background:transparent;padding:8px 0 1px;margin-top:4px}
+.tray-head{margin-bottom:3px;padding-inline:2px}
+.tray-head strong{font:italic 16px Georgia,serif;color:#4b5f44}.tray-head span{font-family:Georgia,serif;color:#69725c;font-size:13px}
+.targets{gap:6px 3px;grid-template-columns:repeat(6,minmax(0,1fr))}
+.target{display:grid;justify-items:center;align-content:start;text-align:center;background:none;border:0;border-radius:0;padding:2px 0;gap:2px}
+.target img{width:100%;max-width:48px;height:40px;object-fit:contain}
+.target span{font:12px/1.12 Georgia,serif;color:#46583f;overflow-wrap:anywhere}
+.target.done{background:none;opacity:.43;text-decoration:none}.target.done span{text-decoration:line-through}
+.target.done:after{font-size:12px;right:3px;top:0}
+.actions{margin-top:7px}#hunt-actions{justify-content:flex-end}.actions small{font:italic 12px/1.3 Georgia,serif}
+button.primary{border-radius:22px;padding:12px 17px;font:600 14px Georgia,serif;box-shadow:0 2px 5px #43523529;background:#4e6748}
+button.secondary{border:0;border-radius:0;background:none;color:#52694a;padding:11px 7px;text-decoration:underline;text-underline-offset:3px;font:italic 15px Georgia,serif}
+.reward{background:#e8ebd8;border:0;padding:11px;margin-top:8px}
+.reward p{font:13px/1.4 Georgia,serif}.reward .actions{margin:0}
+nav{border-top:1px solid #ded6be;background:#f5efdeef;padding-top:3px;gap:12px}
+nav button{border-radius:0;min-height:49px;font:15px Georgia,serif;color:#73765d;padding:3px 3px 5px}
+nav button img{width:34px;height:34px}
+nav button[aria-selected=true]{background:none;color:#3d573e;box-shadow:inset 0 -2px #8e9b6d}
+.haven-message{background:transparent;border:0;border-bottom:1px solid #ded6bd;border-radius:0;padding:7px 2px;min-height:46px}
+.buildings{gap:0;margin-top:3px}.build-row{border:0;border-bottom:1px solid #ded6be;background:none;border-radius:0;padding:9px 2px}
+.build-row.selected{background:#e8ebd8;border-color:#ded6be}.build-row>img{width:64px;height:62px}
+.build-copy strong{font:16px Georgia,serif}.build-row button{border:0;border-radius:20px;background:#e2e8d1;color:#486141;font:600 13px Georgia,serif;padding:8px 11px}
+.build-row button:disabled{background:transparent;color:#8b826b}
+.journal-intro{background:transparent;padding:3px 0 9px;margin-bottom:4px;font:14px/1.45 Georgia,serif}
+.entry{border:0;border-bottom:1px solid #ded6be;border-radius:0;background:transparent}.entry strong{font-weight:normal}
+.journal-settings{border-block:1px solid #dfd6be;margin:3px 0 12px;padding:8px 0;font:14px/1.5 Georgia,serif}.journal-settings summary{color:#4e6748;cursor:pointer;padding:5px 0}.journal-settings p{margin:5px 0}.journal-settings button{display:block}
+.trail-dialog{width:min(92vw,440px);max-height:87dvh;color:var(--ink);background:#f7f2e4;border:1px solid #afad89;border-radius:17px;padding:16px;box-shadow:0 12px 55px #26312355}
+.trail-dialog::backdrop{background:#26382e91;backdrop-filter:blur(3px)}
+.trail-dialog header{padding:0 0 10px;justify-content:space-between}
+.trail-dialog h2{font-size:25px}
+.trail-dialog button.close-trails{background:none;border:0;font-size:25px;min-width:44px;min-height:44px;color:#576b4e}
+.trail-list{display:grid;gap:10px}
+.trail-card{border:0;background:#ebe8d5;border-radius:12px;padding:0;overflow:hidden;display:flex;align-items:center;text-align:left;gap:12px;min-height:105px;color:#41523b}
+.trail-card img{width:38%;height:108px;object-fit:cover;align-self:stretch}
+.trail-card div{flex:1;padding:10px 6px 10px 0}
+.trail-card strong{display:block;font:20px Georgia,serif}.trail-card span{display:block;font:13px/1.3 Georgia,serif;margin-top:5px}
+.trail-card.locked{color:#746f60;background:#eeeadd}.trail-card.locked img{filter:saturate(.55);opacity:.85}
+.trail-card.current{box-shadow:inset 0 0 0 2px #8c9e75}
+.scene-world .item.seen{pointer-events:none}.scene-world .item.seen img{animation:breathe 3s ease-in-out infinite}
+@media(max-width:380px){.scene-heading h2{font-size:21px}.target span{font-size:11px}.target img{height:35px}.trail-sign{font-size:14px}.trail-sign img{width:22px}}
+@media(prefers-reduced-motion:reduce){.scene-world .item.seen img{animation:none}}
 </style>
 </head>
 <body>
@@ -72,25 +118,27 @@ nav{position:sticky;bottom:0;z-index:9;display:grid;grid-template-columns:repeat
 </header>
 <main>
 <section id="forage" class="panel" aria-label="Forage">
-<div class="scene-heading"><div><h2>Mosswood Trail</h2><p id="questline">Gather treasures for the haven.</p></div><span class="pill" id="progress">0 / 6</span></div>
-<div class="scene forest" id="forest" aria-label="Woodland hidden object scene"><div class="scene-world" id="forest-world"><img class="background" src="woodland.webp" alt="Sunlit woodland path beside the lake" onerror="this.style.display='none'"></div><div class="scene-label">Mosswood · Late summer</div><div class="camera-controls" aria-label="Woodland zoom controls"><button type="button" data-camera="forest" data-action="out" aria-label="Zoom out of woodland">−</button><button type="button" class="zoom-reset" data-camera="forest" data-action="reset" aria-label="Reset woodland zoom">1×</button><button type="button" data-camera="forest" data-action="in" aria-label="Zoom into woodland">+</button></div><div class="scene-feedback" id="feedback" role="status" aria-live="polite"></div></div><p class="camera-tip">Pinch or use + to zoom · drag to look around</p>
-<div class="tray" id="tray"><div class="tray-head"><strong>Your foraging basket</strong><span>Tap the matching objects</span></div><div class="targets" id="targets"></div></div>
-<div class="actions" id="hunt-actions"><small>Take your time. The forest can wait.</small><button class="secondary" id="hint">✧ Find a clue</button></div>
-<div class="reward" id="reward" hidden><h3>A lovely little haul!</h3><p id="rewardtext"></p><div class="actions"><button class="primary" id="to-haven">Visit the haven</button><button class="secondary" id="new-round">Forage again</button></div></div>
+<div class="scene-heading"><div><h2 id="trail-title">Mosswood Trail</h2><p id="questline">Among the ferns and forest floor.</p></div><button class="trail-sign" id="choose-trail" type="button"><img id="trailmark" alt="">Trails ›</button></div>
+<div class="scene forest" id="forest" tabindex="0" aria-label="Woodland hidden object scene"><div class="scene-world" id="forest-world"><img class="background" id="forest-bg" src="woodland.webp" alt="Sunlit woodland path beside the lake" onerror="this.style.display='none'"></div><div class="scene-feedback" id="feedback" role="status" aria-live="polite"></div></div>
+<div class="tray" id="tray"><div class="tray-head"><strong>Discoveries</strong><span id="progress" aria-live="polite">0 / 6</span></div><div class="targets" id="targets"></div></div>
+<div class="actions" id="hunt-actions"><button class="secondary" id="hint">✧ A little clue</button></div>
+<div class="reward" id="reward" hidden><h3>A lovely little walk!</h3><p id="rewardtext"></p><div class="actions"><button class="primary" id="to-haven">Visit the haven</button><button class="secondary" id="new-round">Walk again</button><button class="secondary" id="next-trail" hidden></button></div></div>
 </section>
 <section id="haven" class="panel" aria-label="High Lake Haven" hidden>
-<div class="scene-heading"><div><h2>High Lake Haven</h2><p>A little refuge for woodland friends.</p></div><span class="pill" id="haven-progress">0 / 4 built</span></div>
-<div class="scene haven" id="haven-map" aria-label="Your woodland haven"><div class="scene-world" id="haven-world"><img class="background" src="haven-v2.webp" alt="Rolling meadows, paths and a quiet lake" onerror="this.style.display='none'"></div><div class="scene-label">Your corner of High Lake</div><div class="camera-controls" aria-label="Haven zoom controls"><button type="button" data-camera="haven-map" data-action="out" aria-label="Zoom out of haven">−</button><button type="button" class="zoom-reset" data-camera="haven-map" data-action="reset" aria-label="Reset haven zoom">1×</button><button type="button" data-camera="haven-map" data-action="in" aria-label="Zoom into haven">+</button></div></div><p class="camera-tip">Pinch or use + to zoom · drag to explore your haven</p><div class="haven-message" id="haven-message" role="status" aria-live="polite"></div>
+<div class="scene-heading"><div><h2>High Lake Haven</h2><p>A little refuge for woodland friends.</p></div><span class="pill" id="haven-progress">0 / 7 built</span></div>
+<div class="scene haven" id="haven-map" tabindex="0" aria-label="Your woodland haven"><div class="scene-world" id="haven-world"><img class="background" src="haven-v2.webp" alt="Rolling meadows, paths and a quiet lake" onerror="this.style.display='none'"></div></div><div class="haven-message" id="haven-message" role="status" aria-live="polite"></div>
 <div class="buildings" id="buildings"></div><p class="build-note">Forage on the trail to earn leaves for new habitats.</p>
 </section>
 <section id="journal" class="panel" aria-label="Journal" hidden>
-<div class="scene-heading"><div><h2>Woodland journal</h2><p>A record of your small discoveries.</p></div><span class="pill" id="journal-progress">0 / 15</span></div>
-<p class="journal-intro">Every treasure gathered on your walks gets a page in this journal. Look closely, leave plenty behind, and enjoy the woods. These are stylized game illustrations, not a guide to identifying or eating wild plants or fungi.</p>
+<div class="scene-heading"><div><h2>Woodland journal</h2><p>A record of your small discoveries.</p></div><span class="pill" id="journal-progress">0 / 31</span></div>
+<p class="journal-intro">A little field journal of treasures and wildlife sightings. Leave plenty behind, and enjoy the woods.</p>
+<details class="journal-settings"><summary>Trail &amp; game settings</summary><button class="secondary" id="sound-toggle" aria-pressed="false">Sound effects: off</button><p>Pinch to zoom and drag to explore. On a computer, use Ctrl/⌘ + scroll or double-click an empty part of the painting; keyboard +, −, 0 and arrow keys also work with the scene focused.</p><button class="secondary" id="reset">Reset game progress</button></details>
 <div class="journal-grid" id="journal-grid"></div>
-<div class="about"><p>Fox &amp; Fern · Prototype 0.2 · Progress stays in this browser.</p><button id="reset">Reset game progress</button></div>
+<div class="about"><p>Fox &amp; Fern · Prototype 0.3 · Progress stays in this browser. The illustrations are not a guide to identifying or eating wild plants or fungi.</p></div>
 </section>
 </main>
 <nav aria-label="Game areas" role="tablist"><button role="tab" aria-selected="true" data-tab="forage"><img id="nav-forage" alt="">Forage</button><button role="tab" aria-selected="false" data-tab="haven"><img id="nav-haven" alt="">Haven</button><button role="tab" aria-selected="false" data-tab="journal"><img id="nav-journal" alt="">Journal</button></nav>
+<dialog class="trail-dialog" id="trail-dialog" aria-labelledby="trail-heading"><header><h2 id="trail-heading">Choose a trail</h2><button class="close-trails" id="close-trails" type="button" aria-label="Close trails">×</button></header><div class="trail-list" id="trail-list"></div></dialog>
 </div>
 <script>
 'use strict';
@@ -130,6 +178,18 @@ function sprite(id){
  else if(id==='garden'){oval(48,65,43,24,'#6e8350','#4d6644',1);for(let i=0;i<3;i++)for(let j=0;j<3;j++){let x=20+i*26+j*2,y=36+j*15;line('M'+x+' '+(y+13)+' v-12','#496648',1.7);leaf(x,y+10,.35,-1);bloom(x,y,7,['#e4ca6b','#ce8695','#b4a5cb'][(i+j)%3])}}
  else if(id==='nest'){oval(48,82,31,6,'#54684140');path('M42 82 L42 37 L50 37 L50 82Z','#9c8055','#70593b');path('M24 32 L48 13 L72 32 L68 56 L28 56Z','#d8b787','#725638',1.5);path('M19 32 L48 8 L77 32 L70 38 L48 19 L26 38Z','#a87544','#785036',1.5);oval(48,38,9,10,'#554536');line('M34 57 H63','#805c37',3);c.save();c.translate(73,72);c.scale(.45,.45);leaf(0,0,1,-1);c.restore()}
  else if(id==='clinic'){oval(48,78,40,9,'#53684533');roof(48,52,1.25,'#66876d');path('M40 23 Q44 19 48 24 Q52 19 56 23 Q61 28 48 37 Q35 28 40 23Z','#f9efcb','#6e865d');path('M14 70 Q22 66 30 73 L30 81 L13 81Z','#d8c59c','#7e7854')}
+ else if(['quartz','rosequartz','agate','granite'].includes(id)){const col={quartz:'#e4e0cd',rosequartz:'#d8949e',agate:'#b49263',granite:'#aaa6a2'}[id];path('M12 61 L23 32 L45 19 L73 33 L87 61 L63 78 L34 77Z',col,'#82786b',1.5);line('M23 32 L43 49 L73 33 M43 49 L34 77','#fff9d490',2);if(id==='agate')line('M14 60 Q35 39 58 65 T84 56','#efe2bd',4)}
+ else if(['susan','clover','trillium','aster'].includes(id)){line('M48 82 Q41 54 48 30','#65824d',3);leaf(47,69,.65,-1);leaf(47,64,.65,1);bloom(48,29,17,{susan:'#e0b64f',clover:'#c78ba4',trillium:'#f8f3e3',aster:'#a899ce'}[id])}
+ else if(id==='blackberry'){leaf(42,38,1,-.9);for(let i=0;i<7;i++)berry(34+i%3*13,48+Math.floor(i/3)*13,9,'#494052','#817286','#352c40')}
+ else if(id==='hazelnut'){leaf(53,52,1.05,.5);oval(34,56,15,20,'#a97943','#704c2d');oval(59,63,15,19,'#bf8d54','#704c2d')}
+ else if(id==='oak'){path('M48 82 Q37 67 20 61 Q9 48 26 43 Q10 28 32 29 Q34 12 47 18 Q64 8 68 33 Q89 30 76 49 Q90 61 64 66Z','#ae9754','#725f3b');line('M48 82 L47 24','#685532',2)}
+ else if(id==='cattail'){for(let i=0;i<3;i++){const x=34+14*i;line('M'+x+' 82 Q'+(x-3)+' 52 '+x+' 26','#688451',2);oval(x,26,5,16,'#986737','#76502c')}leaf(45,81,1.1,-.3)}
+ else if(id==='turtle'){oval(45,53,31,22,'#75844e','#465d3c',1.6);oval(75,55,10,8,'#647a4e','#435a42');for(let i=0;i<4;i++)oval(29+(i%2)*27,66+Math.floor(i/2)*8,10,5,'#687a48');path('M19 54 Q25 26 47 29 Q70 31 77 53Z','#7e8252','#465536',1.7);line('M47 30 L43 54 M28 37 L43 48 L62 37','#c0b480',1.5)}
+ else if(id==='squirrel'||id==='chipmunk'){oval(28,39,14,29,'#a5744a','#765138',1.5,-.4);oval(53,57,22,23,'#b98b57','#77583a',1.2);oval(67,34,15,15,'#bd8c57','#77583a');oval(62,22,5,9,'#a67950');oval(74,33,3,3,'#352c28');oval(56,72,12,5,'#876340');if(id==='chipmunk'){line('M36 40 Q52 47 55 61','#5e4934',3);line('M38 43 Q51 52 52 65','#ebd9ac',2)}}
+ else if(id==='dragonfly'){oval(35,42,22,8,'#e5e8d2a0','#8caaa4',1,-.4);oval(65,42,22,8,'#e5e8d2a0','#8caaa4',1,.4);oval(37,55,19,6,'#d9e3d0a0','#8caaa4',1,.55);oval(63,55,19,6,'#d9e3d0a0','#8caaa4',1,-.55);oval(50,51,4,28,'#609a98','#487976',1);oval(50,25,7,6,'#4a7771')}
+ else if(id==='hammock'){line('M18 82 L18 19 M78 82 L78 19','#86724d',7);oval(19,18,18,13,'#7e9b56');oval(78,18,17,14,'#7e9b56');path('M18 35 Q48 67 78 35 Q50 84 18 35Z','#d6ae81','#947758',1.3)}
+ else if(id==='vegetables'){path('M10 55 L48 34 L87 55 L85 75 L48 92 L12 74Z','#b58c57','#816640',1.6);for(let i=0;i<6;i++)leaf(20+i*11,62+(i%2)*9,.65,(i%2?-.7:.6))}
+ else if(id==='turtleshore'){oval(48,66,42,20,'#739d92','#668a72');for(let i=0;i<4;i++)oval(18+i*19,54-(i%2)*7,13,11,'#a5a080','#72795e');line('M16 55 L70 37','#97774c',9);for(let i=0;i<4;i++)line('M'+(70+i*4)+' 54 l4 -27','#68864d',2)}
  else if(id==='basket'){path('M15 38 Q48 28 81 38 L72 80 Q48 94 24 80Z',grad(18,38,80,81,['#e5bd75','#a5743b','#d4a465']),'#815c35',1.4);line('M27 39 Q22 5 48 6 Q77 6 69 39','#a77a45',6);for(let i=0;i<5;i++)line('M'+(22+i*11)+' 43 L'+(28+i*9)+' 80','#98653a',1.5);for(let i=0;i<4;i++)line('M21 '+(47+i*10)+' Q48 '+(55+i*9)+' 75 '+(47+i*10),'#f1ca85',1.6);leaf(36,42,.72,-.5);berry(59,37,10,'#4b6490','#8b9fb8','#3d4b67')}
  else if(id==='book'){path('M11 18 Q32 14 48 24 Q65 14 85 18 L85 79 Q65 76 48 87 Q31 76 11 79Z','#71906b','#466044',1.7);path('M17 20 Q32 17 48 27 Q63 17 79 20 L79 73 Q63 71 48 82 Q33 71 17 73Z','#eee3bc','#99946e',1);line('M48 28 V81','#9b8b68',1.4);leaf(32,58,.67,.22);for(let j=0;j<3;j++)line('M55 '+(42+j*9)+' Q64 '+(39+j*9)+' 73 '+(40+j*9),'#9b9674',1.3)}
  // Tiny deterministic flecks soften the hard, clean edges of the hand-painted sprites.
@@ -140,6 +200,7 @@ function sprite(id){
 // The high-resolution painted atlases are original game art. The earlier procedural
 // artwork remains a fallback if images are unavailable; the game can still run.
 const forageAtlasIds=['chanterelle','morel','oyster','blueberry','raspberry','strawberry','acorn','pinecone','maple','feather','pebble','fern','violet','apple','shell','leaf'];
+const trailAtlasIds=['quartz','rosequartz','agate','granite','susan','clover','trillium','aster','blackberry','hazelnut','oak','cattail','turtle','squirrel','chipmunk','dragonfly'];
 const habitatAtlasRects={
  cottage:[0,0,447,393],garden:[447,0,477,393],nest:[965,0,278,394],
  clinic:[0,399,468,385],fox:[484,388,405,402],rabbit:[905,395,405,394],
@@ -165,15 +226,15 @@ function loadPaintedArt(){
  atlas.src=src};
  load('forage-sprites.webp',a=>Object.fromEntries(forageAtlasIds.map((id,i)=>{const x0=Math.round(i%4*a.naturalWidth/4),y0=Math.round(Math.floor(i/4)*a.naturalHeight/4),x1=Math.round((i%4+1)*a.naturalWidth/4),y1=Math.round((Math.floor(i/4)+1)*a.naturalHeight/4);return[id,[x0,y0,x1-x0,y1-y0]]})));
  load('haven-sprites.webp',()=>habitatAtlasRects);
+ load('trail-sprites.webp',a=>Object.fromEntries(trailAtlasIds.map((id,i)=>{const x0=Math.round(i%4*a.naturalWidth/4),y0=Math.round(Math.floor(i/4)*a.naturalHeight/4),x1=Math.round((i%4+1)*a.naturalWidth/4),y1=Math.round((Math.floor(i/4)+1)*a.naturalHeight/4);return[id,[x0,y0,x1-x0,y1-y0]]})));
+ load('new-habitats.webp',a=>Object.fromEntries(['hammock','vegetables','turtleshore'].map((id,i)=>{let x0=Math.round(i*a.naturalWidth/3),x1=Math.round((i+1)*a.naturalWidth/3);return[id,[x0,0,x1-x0,a.naturalHeight]]})));
 }
 function cameraMath(z,x,y){z=Math.min(3.2,Math.max(1,z));return{z,x:Math.min(0,Math.max(1-z,x)),y:Math.min(0,Math.max(1-z,y))}}
 function zoomAbout(c,z,fx=.5,fy=.5){z=Math.min(3.2,Math.max(1,z));const k=z/c.z;return cameraMath(z,fx-(fx-c.x)*k,fy-(fy-c.y)*k)}
 function makeCamera(sceneId,worldId){
  const scene=document.getElementById(sceneId),world=document.getElementById(worldId);
  let c={z:1,x:0,y:0},points=new Map(),start=null,dragging=false,suppressClick=false;
- const controls=Array.from(scene.querySelectorAll('[data-camera]'));
  function apply(next){c=next;world.style.transform='translate('+(c.x*100)+'%,'+(c.y*100)+'%) scale('+c.z+')';
- for(const b of controls){if(b.dataset.action==='reset')b.textContent=(Math.round(c.z*10)/10)+'×';else b.disabled=b.dataset.action==='out'?c.z<=1.0001:c.z>=3.1999;}
  }
  function zoom(z,fx=.5,fy=.5){apply(zoomAbout(c,z,fx,fy))}
  function reset(){apply({z:1,x:0,y:0})}
@@ -181,7 +242,7 @@ function makeCamera(sceneId,worldId){
  function coords(e){const r=scene.getBoundingClientRect();return{x:(e.clientX-r.left)/Math.max(1,r.width),y:(e.clientY-r.top)/Math.max(1,r.height),px:e.clientX,py:e.clientY}}
  function snapshot(){const p=Array.from(points.values());if(p.length>=2){const a=p[0],b=p[1];return{c:{...c},mid:{x:(a.x+b.x)/2,y:(a.y+b.y)/2},dist:Math.max(1,Math.hypot(a.px-b.px,a.py-b.py)),count:2}}return p.length?{c:{...c},p:p[0],count:1}:null}
  function begin(e){
- if(e.target.closest('.camera-controls')||(e.pointerType==='mouse'&&e.button!==0))return;
+ if(e.pointerType==='mouse'&&e.button!==0)return;
  if(!points.size){dragging=false;suppressClick=false}
  points.set(e.pointerId,coords(e));start=snapshot();if(points.size>1){dragging=true;suppressClick=true;scene.classList.add('dragging')}
  }
@@ -199,9 +260,10 @@ function makeCamera(sceneId,worldId){
  function end(e){if(!points.has(e.pointerId))return;points.delete(e.pointerId);start=snapshot();if(!points.size){scene.classList.remove('dragging');dragging=false}}
  scene.addEventListener('pointerdown',begin);scene.addEventListener('pointermove',move);scene.addEventListener('pointerup',end);scene.addEventListener('pointercancel',end);scene.addEventListener('lostpointercapture',e=>{if(e.target===scene)end(e)});
  scene.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'&&!scene.hasPointerCapture(e.pointerId))end(e)});
- scene.addEventListener('click',e=>{if(suppressClick&&e.detail>0&&!e.target.closest('.camera-controls')){suppressClick=false;e.preventDefault();e.stopImmediatePropagation()}},true);
+ scene.addEventListener('click',e=>{if(suppressClick&&e.detail>0){suppressClick=false;e.preventDefault();e.stopImmediatePropagation()}},true);
  scene.addEventListener('wheel',e=>{if(e.ctrlKey||e.metaKey){e.preventDefault();const a=coords(e);zoom(c.z*Math.exp(-e.deltaY*.005),a.x,a.y)}},{passive:false});
- for(const b of controls)b.addEventListener('click',()=>{if(b.dataset.action==='reset')reset();else zoom(c.z*(b.dataset.action==='in'?1.45:1/1.45))});
+ scene.addEventListener('dblclick',e=>{if(e.target.closest('button'))return;e.preventDefault();const a=coords(e);if(c.z>1.01)reset();else zoom(2,a.x,a.y)});
+ scene.addEventListener('keydown',e=>{if(e.target!==scene)return;const k=e.key;let dx=0,dy=0;if(k==='+'||k==='=')zoom(c.z*1.4);else if(k==='-')zoom(c.z/1.4);else if(k==='0')reset();else if(k==='ArrowLeft')dx=.12;else if(k==='ArrowRight')dx=-.12;else if(k==='ArrowUp')dy=.12;else if(k==='ArrowDown')dy=-.12;else return;if(dx||dy)apply(cameraMath(c.z,c.x+dx,c.y+dy));e.preventDefault()});
  reset();return{reset,focus,zoom,get:()=>({...c})};
 }
 const treasures=[
@@ -219,8 +281,25 @@ const treasures=[
  ['fern','Fern frond','A beautiful pattern of smaller leaves.'],
  ['violet','Violets','Tiny purple bursts of color on the woodland floor.'],
  ['apple','Wild apple','A rosy treat fallen from an old tree.'],
- ['shell','Little shell','A delicate spiral of nature at the water’s edge.']
+ ['shell','Little shell','A delicate spiral of nature at the water’s edge.'],
+ ['quartz','Quartz crystal','A tiny cluster that catches the sunlight.'],
+ ['rosequartz','Rose quartz','A soft pink stone, like the color of a summer dawn.'],
+ ['agate','Banded agate','Quiet waves of color, held in a stone.'],
+ ['granite','Speckled granite','A little patchwork of crystals in pink, grey and black.'],
+ ['susan','Black-eyed Susan','Sunny petals brighten the meadow.'],
+ ['clover','Red clover','A favorite neighborhood stop for busy pollinators.'],
+ ['trillium','Trillium','Three petals, three leaves, and a lovely woodland symmetry.'],
+ ['aster','Wild aster','Little purple stars among the meadow grasses.'],
+ ['blackberry','Blackberries','Dark, glossy clusters peeking out from green leaves.'],
+ ['hazelnut','Hazelnuts','A pair of little nuts wrapped in leafy husks.'],
+ ['oak','Oak leaf','Rounded lobes and a hint of the coming autumn.'],
+ ['cattail','Cattails','Tall brown seed heads stand among the shallows.'],
+ ['turtle','Painted turtle','A quiet neighbor basking by the shore. Watch from a little distance.'],
+ ['squirrel','Red squirrel','A quick, curious woodland visitor with a splendid tail.'],
+ ['chipmunk','Chipmunk','A tiny striped neighbor, always busy with its own adventures.'],
+ ['dragonfly','Dragonfly','A flash of blue and shimmering wings over the water.']
 ];
+const wildlife=new Set(['turtle','squirrel','chipmunk','dragonfly']);
 const data=Object.fromEntries(treasures.map(([id,name,note])=>[id,{id,name,note}]));
 
 // Anchors are ground-contact positions in the painting. The perspective factor
@@ -229,7 +308,10 @@ const upgrades=[
  {id:'cottage',name:'Fox cottage',cost:0,desc:'A little lakeside home for Fern.',x:63,y:72,base:22,visitors:[{id:'fox',name:'Fern',x:76,y:75,base:8,note:'What a lovely place to call home! I wonder what we’ll discover today.'}]},
  {id:'garden',name:'Pollinator garden',cost:24,desc:'Wildflowers welcome butterflies and bees.',x:38,y:56,base:20,visitors:[{id:'rabbit',name:'Clover',x:26,y:60,base:8,note:'I like to sit in the clover and watch the butterflies.'},{id:'butterflies',name:'Butterflies',x:51,y:52,base:8,note:'The wildflowers have brought some tiny colorful visitors.'}]},
  {id:'nest',name:'Bird nesting nook',cost:48,desc:'A quiet place for little feathered neighbors.',x:46,y:36,base:12,visitors:[{id:'bird',name:'Pip',x:54,y:35,base:7,note:'A little birdsong makes the morning brighter.'}]},
- {id:'clinic',name:'Wildlife refuge',cost:72,desc:'A peaceful haven for animals needing care.',x:76,y:34,base:20,visitors:[{id:'raccoon',name:'Juniper',x:84,y:38,base:9,note:'Thank you for making room for all kinds of woodland friends.'}]}
+ {id:'clinic',name:'Wildlife refuge',cost:72,desc:'A peaceful haven for animals needing care.',x:76,y:34,base:20,visitors:[{id:'raccoon',name:'Juniper',x:84,y:38,base:9,note:'Thank you for making room for all kinds of woodland friends.'}]},
+ {id:'hammock',name:'Hammock nook',cost:36,desc:'A shady spot for a quiet afternoon.',x:24,y:77,base:23,visitors:[{id:'chipmunk',name:'Chip',x:36,y:80,base:7,note:'I’m collecting acorns while you take a little rest.'}]},
+ {id:'vegetables',name:'Vegetable garden',cost:54,desc:'A patch of greens, carrots and summer squash.',x:69,y:52,base:23,visitors:[{id:'squirrel',name:'Hazel',x:82,y:55,base:8,note:'The garden is growing beautifully. I’ll keep to the nearby trees.'}]},
+ {id:'turtleshore',name:'Quiet turtle shore',cost:90,desc:'A sunny log and sheltered, undisturbed shallows.',x:21,y:36,base:25,visitors:[{id:'turtle',name:'Moss',x:23,y:37,base:9,note:'This little inlet is a lovely place to bask in the sunshine.'}]}
 ];
 const KEY='fox-and-fern.high-lake.v1';
 const $=id=>document.getElementById(id);
@@ -244,27 +326,57 @@ const forestSlots=[
  [11,76,'foliage'],[30,76,'litter'],[48,75,'moss'],[68,76,'litter'],[87,76,'foliage'],
  [13,90,'stone'],[33,89,'foliage'],[53,89,'litter'],[73,89,'moss'],[89,90,'stone']
 ];
+const meadowSlots=[
+ [11,36,'foliage'],[29,36,'foliage'],[49,36,'litter'],[69,36,'foliage'],[88,36,'foliage'],
+ [11,49,'stone'],[29,49,'foliage'],[49,49,'litter'],[69,49,'foliage'],[88,49,'foliage'],
+ [11,62,'stone'],[29,62,'foliage'],[49,62,'litter'],[69,62,'foliage'],[88,62,'foliage'],
+ [11,75,'foliage'],[29,75,'stone'],[49,75,'litter'],[69,75,'foliage'],[88,75,'foliage'],
+ [11,89,'foliage'],[29,89,'stone'],[49,89,'litter'],[69,89,'foliage'],[88,89,'foliage']
+];
+const shoreSlots=[
+ [65,34,'wateredge'],[84,34,'foliage'],
+ [10,48,'wateredge'],[28,48,'wateredge'],[46,48,'wateredge'],[64,48,'wateredge'],[84,48,'litter'],
+ [11,61,'wateredge'],[29,61,'stone'],[49,61,'stone'],[69,61,'litter'],[88,61,'foliage'],
+ [11,75,'stone'],[29,75,'litter'],[49,75,'stone'],[69,75,'litter'],[88,75,'foliage'],
+ [11,89,'foliage'],[29,89,'stone'],[49,89,'stone'],[69,89,'litter'],[88,89,'stone']
+];
+const trails=[
+ {id:'mosswood',name:'Mosswood Trail',unlockAt:0,image:'woodland.webp',alt:'Sunlit woodland path beside the lake',desc:'Among the ferns and forest floor.',slots:forestSlots,pool:[...treasures.slice(0,15).map(t=>t[0]),'quartz','trillium','hazelnut','oak','squirrel','chipmunk'],signature:['squirrel','chipmunk','trillium','hazelnut']},
+ {id:'meadow',name:'Berry Meadow',unlockAt:2,image:'berry-meadow.webp',alt:'A sunny wildflower meadow with apple trees and a distant lake',desc:'Wildflowers, berries and a little sunshine.',slots:meadowSlots,pool:['blueberry','raspberry','strawberry','blackberry','apple','hazelnut','acorn','maple','oak','violet','susan','clover','aster','feather','pebble','quartz','rosequartz','granite','squirrel','chipmunk','dragonfly'],signature:['susan','clover','aster','blackberry','rosequartz']},
+ {id:'shore',name:'Willow Shore',unlockAt:5,image:'willow-shore.webp',alt:'A rocky, fern-lined lakeshore with a winding trail',desc:'Water-worn stones and quiet lakeside neighbors.',slots:shoreSlots,pool:['shell','pebble','quartz','rosequartz','agate','granite','feather','fern','cattail','oak','maple','pinecone','acorn','blueberry','violet','aster','turtle','dragonfly','squirrel','chipmunk'],signature:['turtle','dragonfly','agate','cattail']}
+];
+const trailById=id=>trails.find(t=>t.id===id);
 const preferred={
- chanterelle:['moss','foliage'],morel:['moss','litter'],oyster:['moss'],blueberry:['foliage'],raspberry:['foliage'],strawberry:['foliage','moss'],violet:['foliage'],fern:['foliage','moss'],pebble:['stone','litter'],shell:['stone','litter'],maple:['litter','moss'],acorn:['litter','moss'],pinecone:['litter','moss'],feather:['litter','foliage'],apple:['litter','foliage']
+ chanterelle:['moss','foliage'],morel:['moss','litter'],oyster:['moss'],blueberry:['foliage'],raspberry:['foliage'],strawberry:['foliage','moss'],violet:['foliage'],fern:['foliage','moss'],pebble:['stone','litter'],shell:['wateredge','stone','litter'],maple:['litter','moss'],acorn:['litter','moss'],pinecone:['litter','moss'],feather:['litter','foliage'],apple:['litter','foliage'],
+ quartz:['stone','litter'],rosequartz:['stone','litter'],agate:['stone','wateredge'],granite:['stone','litter'],susan:['foliage'],clover:['foliage'],trillium:['foliage','moss'],aster:['foliage'],blackberry:['foliage'],hazelnut:['litter','foliage'],oak:['litter','moss'],cattail:['wateredge','foliage'],turtle:['wateredge','stone'],squirrel:['litter','foliage'],chipmunk:['stone','litter','moss'],dragonfly:['wateredge','foliage']
 };
-function freshRound(){
- const ids=shuffle(treasures.map(t=>t[0])),targets=shuffle(ids).slice(0,6),available=shuffle(forestSlots);
- const items=ids.map(id=>{let choices=available.map((a,i)=>({a,i})).filter(v=>preferred[id].includes(v.a[2]));if(!choices.length)choices=available.map((a,i)=>({a,i}));
+function freshRound(trailId='mosswood'){
+ const t=trailById(trailId),special=shuffle(t.signature)[0],ids=shuffle([special,...shuffle(t.pool.filter(id=>id!==special)).slice(0,14)]),targets=shuffle([special,...shuffle(ids.filter(id=>id!==special)).slice(0,5)]),available=shuffle(t.slots);
+ // Allocate narrow habitat preferences first, then the more flexible discoveries.
+ const order=shuffle(ids).sort((a,b)=>t.slots.filter(x=>preferred[a].includes(x[2])).length-t.slots.filter(x=>preferred[b].includes(x[2])).length);
+ const items=order.map(id=>{let choices=available.map((a,i)=>({a,i})).filter(v=>preferred[id].includes(v.a[2]));if(!choices.length)choices=available.map((a,i)=>({a,i}));
  const spot=choices[Math.floor(Math.random()*choices.length)],cell=available.splice(spot.i,1)[0];
- const y=cell[1]+(Math.random()-.5)*2.6,x=cell[0]+(Math.random()-.5)*4;
+ const y=cell[1]+(Math.random()-.5)*2.2,x=cell[0]+(Math.random()-.5)*3.6;
  const depth=.69+.36*(y-33)/58;
- const flat=['maple','feather','pebble','shell','acorn','pinecone'].includes(id);
- return{id,x,y,r:(Math.random()-.5)*(flat?48:15),s:(57+Math.random()*16)*depth};
+ const flat=['maple','feather','pebble','shell','acorn','pinecone','oak','agate','granite'].includes(id);
+ return{id,x,y,r:(Math.random()-.5)*(wildlife.has(id)?6:flat?48:15),s:(wildlife.has(id)?79+Math.random()*9:57+Math.random()*16)*depth};
  });
- return{targets,found:[],items,rewarded:false};
+ return{trail:trailId,targets,found:[],items,rewarded:false};
 }
-function initial(){return{leaves:0,discoveries:[],built:[],trips:0,round:freshRound()}}
-function valid(s){const known=id=>Object.hasOwn(data,id);return s&&Number.isSafeInteger(s.leaves)&&s.leaves>=0&&Number.isSafeInteger(s.trips)&&s.trips>=0&&Array.isArray(s.discoveries)&&s.discoveries.every(known)&&Array.isArray(s.built)&&s.built.every(id=>upgrades.some(b=>b.id===id))&&s.round&&Array.isArray(s.round.targets)&&s.round.targets.length===6&&new Set(s.round.targets).size===6&&s.round.targets.every(known)&&Array.isArray(s.round.found)&&new Set(s.round.found).size===s.round.found.length&&s.round.found.every(id=>s.round.targets.includes(id))&&Array.isArray(s.round.items)&&s.round.items.length===treasures.length&&new Set(s.round.items.map(i=>i.id)).size===treasures.length&&s.round.items.every(i=>known(i.id)&&[i.x,i.y,i.r,i.s].every(Number.isFinite)&&i.x>=0&&i.x<=100&&i.y>=0&&i.y<=100)&&typeof s.round.rewarded==='boolean'}
+function initial(){const round=freshRound();return{leaves:0,discoveries:[],built:[],trips:0,activeTrail:'mosswood',rounds:{mosswood:round},round,sound:false}}
+function validRound(r,trail='mosswood'){const t=trailById(trail),known=id=>t.pool.includes(id);return !!(r&&(!r.trail||r.trail===trail)&&Array.isArray(r.targets)&&r.targets.length===6&&new Set(r.targets).size===6&&r.targets.every(known)&&Array.isArray(r.found)&&new Set(r.found).size===r.found.length&&r.found.every(id=>r.targets.includes(id))&&Array.isArray(r.items)&&r.items.length===15&&new Set(r.items.map(i=>i.id)).size===15&&r.targets.every(id=>r.items.some(i=>i.id===id))&&r.items.every(i=>known(i.id)&&[i.x,i.y,i.r,i.s].every(Number.isFinite)&&i.x>=0&&i.x<=100&&i.y>=0&&i.y<=100&&i.s>0)&&typeof r.rewarded==='boolean'&&r.rewarded===(r.found.length===6))}
+function valid(s){const known=id=>Object.hasOwn(data,id),t=trailById(s?.activeTrail||'mosswood');return !!(s&&Number.isSafeInteger(s.leaves)&&s.leaves>=0&&Number.isSafeInteger(s.trips)&&s.trips>=0&&Array.isArray(s.discoveries)&&s.discoveries.every(known)&&Array.isArray(s.built)&&s.built.every(id=>upgrades.some(b=>b.id===id))&&t&&t.unlockAt<=s.trips&&validRound(s.round,t.id))}
+function restore(s){if(!valid(s))return null;const activeTrail=s.activeTrail||'mosswood',rounds={};for(const t of trails){if(t.unlockAt<=s.trips&&validRound(s.rounds?.[t.id],t.id))rounds[t.id]={...s.rounds[t.id],trail:t.id}}
+ rounds[activeTrail]={...s.round,trail:activeTrail};return{...s,activeTrail,rounds,round:rounds[activeTrail],sound:s.sound===true}}
 let state=initial(),saveOK=true;
-try{let saved=localStorage.getItem(KEY);if(saved){let parsed=JSON.parse(saved);if(valid(parsed))state=parsed}}catch(e){saveOK=false}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){saveOK=false}if(!saveOK)$('questline').textContent='Progress is available for this session only.'}
+try{let saved=localStorage.getItem(KEY);if(saved){let parsed=restore(JSON.parse(saved));if(parsed)state=parsed}}catch(e){saveOK=false}
+function save(){state.rounds[state.activeTrail]=state.round;try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){saveOK=false}if(!saveOK)$('questline').textContent='Progress is available for this session only.'}
+let audioCtx;
+function playSound(type='find'){if(!state.sound)return;try{const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return;audioCtx??=new Audio();if(audioCtx.state==='suspended')audioCtx.resume().catch(()=>{});const now=audioCtx.currentTime,notes=type==='complete'?[523.25,659.25,783.99]:type==='build'?[392,523.25,659.25]:[587.33,783.99];notes.forEach((hz,i)=>{const osc=audioCtx.createOscillator(),g=audioCtx.createGain(),t=now+i*.12;osc.type='sine';osc.frequency.value=hz;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.038,t+.025);g.gain.exponentialRampToValueAtTime(.0001,t+.26);osc.connect(g);g.connect(audioCtx.destination);osc.start(t);osc.stop(t+.28)})}catch(e){/* Silence is always acceptable. */}}
+function renderSound(){$('sound-toggle').textContent='Sound effects: '+(state.sound?'on':'off');$('sound-toggle').setAttribute('aria-pressed',String(state.sound))}
+$('sound-toggle').onclick=()=>{state.sound=!state.sound;renderSound();save();if(state.sound)playSound()};
 function image(id,alt=''){const img=document.createElement('img');img.dataset.sprite=id;img.src=sprite(id);img.alt=alt;img.draggable=false;return img}
-function initArt(){for(const [el,id] of [['foxmark','fox'],['leafmark','leaf'],['nav-forage','basket'],['nav-haven','cottage'],['nav-journal','book']]){$(el).dataset.sprite=id;$(el).src=sprite(id)}}
+function initArt(){for(const [el,id] of [['foxmark','fox'],['leafmark','leaf'],['nav-forage','basket'],['nav-haven','cottage'],['nav-journal','book'],['trailmark','fern']]){$(el).dataset.sprite=id;$(el).src=sprite(id)}}
 let selectedBuilding=null,feedbackTimer;
 function feedback(msg){const el=$('feedback');el.textContent=msg;el.classList.add('show');clearTimeout(feedbackTimer);feedbackTimer=setTimeout(()=>el.classList.remove('show'),1400)}
 function renderWallet(){$('balance').textContent=state.leaves}
@@ -273,13 +385,16 @@ function renderTargets(){
  for(const id of state.round.targets){let t=document.createElement('div');t.className='target'+(state.round.found.includes(id)?' done':'');t.append(image(id));let label=document.createElement('span');label.textContent=data[id].name;t.append(label);$('targets').append(t)}
  const count=state.round.found.length;$('progress').textContent=count+' / 6';
  const complete=count===6;$('reward').hidden=!complete;$('hunt-actions').hidden=complete;$('hint').disabled=complete;
- if(complete)$('rewardtext').textContent='30 leaves earned for your haven. '+(state.trips===1?'Your first adventure is complete!':state.trips+' adventures completed.');
+ const unlocked=trailById(state.round.newTrail);$('next-trail').hidden=!complete||!unlocked;
+ if(complete){$('rewardtext').textContent='30 leaves earned for your haven. '+(unlocked?unlocked.name+' is now open!':state.trips===1?'Your first adventure is complete!':state.trips+' adventures completed.');if(unlocked)$('next-trail').textContent='Explore '+unlocked.name+' ›'}
 }
 function renderForest(){
+ const t=trailById(state.activeTrail);$('trail-title').textContent=t.name;$('questline').textContent=saveOK?t.desc:'Progress is available for this session only.';
+ $('forest').setAttribute('aria-label',t.name+' hidden object scene');const bg=$('forest-bg');if(bg.dataset.trail!==t.id){bg.dataset.trail=t.id;bg.style.display='';bg.src=t.image;bg.alt=t.alt}
  $('forest-world').querySelectorAll('.item').forEach(el=>el.remove());
  for(const obj of state.round.items){
-  let b=document.createElement('button');b.className='item'+(state.round.found.includes(obj.id)?' found':'');b.type='button';b.dataset.id=obj.id;
-  b.setAttribute('aria-label','Search '+data[obj.id].name);b.disabled=state.round.found.includes(obj.id);b.tabIndex=b.disabled?-1:0;
+  let b=document.createElement('button');b.className='item'+(state.round.found.includes(obj.id)?(wildlife.has(obj.id)?' seen':' found'):'');b.type='button';b.dataset.id=obj.id;
+  b.setAttribute('aria-label',(wildlife.has(obj.id)?'Spot ':'Search ')+data[obj.id].name);b.disabled=state.round.found.includes(obj.id);b.tabIndex=b.disabled?-1:0;
   b.style.left=obj.x+'%';b.style.top=obj.y+'%';b.style.setProperty('--r',obj.r+'deg');b.style.setProperty('--sprite-size',obj.s+'%');b.append(image(obj.id));b.addEventListener('click',()=>gather(obj.id,b));$('forest-world').append(b);
  }
  renderTargets();
@@ -289,14 +404,23 @@ function gather(id,b){
  b.classList.remove('hinted','wrong');
  if(!state.round.targets.includes(id)){void b.offsetWidth;b.classList.add('wrong');feedback('Leave this one for another walk.');return}
  state.round.found.push(id);state.leaves+=4;const discovery=!state.discoveries.includes(id);if(discovery)state.discoveries.push(id);
- b.classList.add('found');b.disabled=true;b.tabIndex=-1;
- if(state.round.found.length===6){state.round.rewarded=true;state.leaves+=6;state.trips++;feedback('Basket filled! +6 bonus leaves')}
- else feedback((discovery?'New journal discovery! ':'')+'+4 leaves · '+data[id].name);
+ b.classList.add(wildlife.has(id)?'seen':'found');b.disabled=true;b.tabIndex=-1;
+ if(state.round.found.length===6){state.round.rewarded=true;state.leaves+=6;state.trips++;const unlocked=trails.find(t=>t.unlockAt===state.trips);if(unlocked)state.round.newTrail=unlocked.id;feedback('Walk complete! +6 bonus leaves');playSound('complete')}
+ else{feedback((wildlife.has(id)?'Spotted! ':discovery?'New journal discovery! ':'')+'+4 leaves · '+data[id].name);playSound('find')}
  renderWallet();renderTargets();save();
 }
 $('hint').addEventListener('click',()=>{let id=state.round.targets.find(id=>!state.round.found.includes(id));if(!id)return;let b=$('forest').querySelector('[data-id="'+id+'"]');$('forest').querySelectorAll('.hinted').forEach(e=>e.classList.remove('hinted'));const obj=state.round.items.find(o=>o.id===id);forestCamera.focus(obj.x/100,obj.y/100,Math.max(1.45,forestCamera.get().z));void b.offsetWidth;b.classList.add('hinted');feedback('Look for the glowing treasure.');setTimeout(()=>b.classList.remove('hinted'),3500)});
-$('new-round').addEventListener('click',()=>{if(!state.round.rewarded)return;state.round=freshRound();forestCamera.reset();save();renderForest();$('forest').scrollIntoView({block:'nearest',behavior:'smooth'})});
+$('new-round').addEventListener('click',()=>{if(!state.round.rewarded)return;state.round=freshRound(state.activeTrail);forestCamera.reset();save();renderForest();$('forest').scrollIntoView({block:'nearest',behavior:'smooth'})});
 
+function renderTrails(){
+ const list=$('trail-list');list.replaceChildren();
+ for(const t of trails){const locked=state.trips<t.unlockAt,current=state.activeTrail===t.id,b=document.createElement('button');b.type='button';b.className='trail-card'+(locked?' locked':'')+(current?' current':'');b.disabled=locked;
+ const img=document.createElement('img');img.src=t.image;img.alt='';const body=document.createElement('div'),name=document.createElement('strong'),info=document.createElement('span');name.textContent=t.name;info.textContent=locked?'Unlocks after '+t.unlockAt+' walks · '+state.trips+' completed':current?'You are here':(state.rounds[t.id]&&!state.rounds[t.id].rewarded?'Continue your walk':t.desc);body.append(name,info);b.append(img,body);b.onclick=()=>switchTrail(t.id);list.append(b)}
+}
+function switchTrail(id){const t=trailById(id);if(!t||state.trips<t.unlockAt)return false;if($('trail-dialog').open)$('trail-dialog').close();if(id!==state.activeTrail){state.rounds[state.activeTrail]=state.round;state.activeTrail=id;state.round=state.rounds[id]&&!state.rounds[id].rewarded?state.rounds[id]:freshRound(id);forestCamera.reset();$('feedback').classList.remove('show');save();renderForest()}return true}
+$('choose-trail').onclick=()=>{renderTrails();$('trail-dialog').showModal()};
+$('close-trails').onclick=()=>$('trail-dialog').close();
+$('next-trail').onclick=()=>{if(state.round.newTrail)switchTrail(state.round.newTrail)};
 function depthWidth(base,y){return base*(.33+.01*y)}
 function showHavenMessage(id,title,note){const box=$('haven-message');box.replaceChildren();if(id)box.append(image(id));const copy=document.createElement('div'),name=document.createElement('strong'),text=document.createElement('span');name.textContent=title;text.textContent=note;copy.append(name,text);box.append(copy)}
 function marker(obj,isVisitor=false,arriving=false){
@@ -312,15 +436,15 @@ function renderHaven(arriving=null,keepMessage=false){
  // Never draw placeholders. Only built habitats and their actual visitors are on the landscape.
  if(built){m.append(marker(u,false,arriving===u.id));for(const v of u.visitors)m.append(marker(v,true,arriving===u.id))}
  const row=document.createElement('div');row.id='build-'+u.id;row.className='build-row'+(selectedBuilding===u.id?' selected':'');row.append(image(u.id));const copy=document.createElement('div');copy.className='build-copy';const title=document.createElement('strong');title.textContent=u.name;const p=document.createElement('p');p.textContent=u.desc;copy.append(title,p);row.append(copy);
- if(built){const done=document.createElement('span');done.className='built-label';done.textContent='✓ Built';row.append(done)}else{const b=document.createElement('button');b.type='button';b.textContent=u.cost===0?'Build · Free':'Build · '+u.cost;b.disabled=!ready;b.setAttribute('aria-label',u.cost===0?'Build '+u.name+' for free':'Build '+u.name+' for '+u.cost+' leaves');b.onclick=()=>{if(state.built.includes(u.id)||state.leaves<u.cost)return;state.leaves-=u.cost;state.built.push(u.id);selectedBuilding=u.id;save();renderWallet();renderHaven(u.id);havenCamera.focus(u.x/100,Math.max(0,u.y-5)/100,1.6);$('haven-map').scrollIntoView({behavior:'smooth',block:'nearest'})};row.append(b)}
+ if(built){const done=document.createElement('span');done.className='built-label';done.textContent='✓ Built';row.append(done)}else{const b=document.createElement('button');b.type='button';b.textContent=u.cost===0?'Build · Free':'Build · '+u.cost;b.disabled=!ready;b.setAttribute('aria-label',u.cost===0?'Build '+u.name+' for free':'Build '+u.name+' for '+u.cost+' leaves');b.onclick=()=>{if(state.built.includes(u.id)||state.leaves<u.cost)return;state.leaves-=u.cost;state.built.push(u.id);selectedBuilding=u.id;playSound('build');save();renderWallet();renderHaven(u.id);havenCamera.focus(u.x/100,Math.max(0,u.y-5)/100,1.6);$('haven-map').scrollIntoView({behavior:'smooth',block:'nearest'})};row.append(b)}
  $('buildings').append(row);
  }
 }
-function renderJournal(){$('journal-progress').textContent=state.discoveries.length+' / '+treasures.length;$('journal-grid').replaceChildren();for(const [id,name,note] of treasures){let known=state.discoveries.includes(id);let el=document.createElement('article');el.className='entry'+(known?'':' unknown');el.append(image(id));let title=document.createElement('strong');title.textContent=known?name:'Undiscovered';let p=document.createElement('p');p.textContent=known?note:'Find it on the trail.';el.append(title,p);$('journal-grid').append(el)}}
-function openTab(id){for(const tab of ['forage','haven','journal'])$(tab).hidden=tab!==id;document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===id)));if(id==='haven')renderHaven();if(id==='journal')renderJournal();window.scrollTo({top:0,behavior:'instant'})}
+function renderJournal(){$('journal-progress').textContent=state.discoveries.length+' / '+treasures.length;$('journal-grid').replaceChildren();for(const [id,name,note] of treasures){let known=state.discoveries.includes(id);let el=document.createElement('article');el.className='entry'+(known?'':' unknown');el.append(image(id));let title=document.createElement('strong');title.textContent=known?name:'Undiscovered';let p=document.createElement('p');p.textContent=known?note:(wildlife.has(id)?'Spot it along the trail.':'Find it on the trail.');el.append(title,p);$('journal-grid').append(el)}}
+function openTab(id){for(const tab of ['forage','haven','journal'])$(tab).hidden=tab!==id;document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===id)));if(id==='haven')renderHaven();if(id==='journal'){renderJournal();renderSound()}window.scrollTo({top:0,behavior:'instant'})}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>openTab(b.dataset.tab));$('to-haven').onclick=()=>openTab('haven');
 $('reset').onclick=()=>{if(confirm('Start a new High Lake adventure? This clears your leaves, discoveries and buildings on this device.')){state=initial();selectedBuilding=null;forestCamera.reset();havenCamera.reset();save();renderWallet();renderForest();openTab('forage')}};
-initArt();renderWallet();renderForest();save();loadPaintedArt();
+initArt();renderWallet();renderForest();renderSound();save();loadPaintedArt();
 </script>
 </body>
 </html>
