@@ -225,7 +225,7 @@ function renderCradle(s){
   $('scoreLabel').textContent=used+' / '+open+' tiles';
   $('parLabel').textContent=s.paths.filter((q,k)=>q.at(-1)===p.ends[k][1]).length+' / 2 cats home';
   for(const b of board.children){
-    const i=Number(b.dataset.cell),block=p.blocks.find(b=>b[0]===i),contents=b.firstElementChild;
+    const i=Number(b.dataset.cell),block=p.blocks.find(b=>b[0]===i),contents=b.lastElementChild;
     if(block){b.setAttribute('aria-label',obstacleLabels[block[1]]+', row '+(Math.floor(i/p.size)+1)+', column '+(i%p.size+1));continue}
     for(const t of [...b.querySelectorAll('.trail-line,.trail-dot')])t.remove();
     b.classList.remove('trail-orange','trail-black','trail-active','trail-tip');
