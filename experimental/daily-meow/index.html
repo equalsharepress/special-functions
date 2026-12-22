@@ -4,9 +4,9 @@
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
 <meta name="theme-color" content="#f6eedd"/>
-<meta name="description" content="A little daily wordplay with Marigold and Winston."/>
+<meta name="description" content="A little daily wordplay and logic with Marigold and Winston."/>
 <title>The Daily Meow</title>
-<link rel="stylesheet" href="style.css?v=2"/>
+<link rel="stylesheet" href="style.css?v=3"/>
 </head>
 <body>
 <main id="app" class="app">
@@ -33,6 +33,14 @@
       <button class="poster dink-poster" data-game="dink">
         <span class="art dink-art" aria-hidden="true"></span>
         <span class="poster-body"><span class="poster-title">Dink</span><span class="poster-description">A daily word rally.</span><span class="poster-status" id="dinkStatus">Play <span aria-hidden="true">↗</span></span></span>
+      </button>
+      <button class="poster suspects-poster" data-game="suspects" hidden>
+        <span class="art suspects-art" aria-hidden="true"></span>
+        <span class="poster-body"><span class="poster-title">The Usual Suspects</span><span class="poster-description">A little feline mystery.</span><span class="poster-status" id="suspectsStatus">Play ↗</span></span>
+      </button>
+      <button class="poster cradle-poster" data-game="cradle" hidden>
+        <span class="art cradle-art" aria-hidden="true"></span>
+        <span class="poster-body"><span class="poster-title">Cat's Cradle</span><span class="poster-description">Two cats. Two winding trails.</span><span class="poster-status" id="cradleStatus">Play ↗</span></span>
       </button>
     </div>
     <div class="editor-note">
@@ -61,6 +69,22 @@
       <div id="keyboard" class="keyboard" aria-label="Letter keyboard"></div>
       <div id="path" class="path" aria-label="Your rally"></div>
     </div>
+    <div id="suspectsPanel" hidden>
+      <article class="case-notebook">
+        <header class="case-head"><div class="case-stamp" aria-hidden="true"><span></span></div><div><p class="tiny">CASE FILE</p><h2 id="caseTitle"></h2></div></header>
+        <p id="caseStory" class="case-story"></p>
+        <ol id="caseClues" class="case-clues"></ol>
+        <div id="caseEvidence" class="case-evidence" aria-label="Objects in the case"></div>
+      </article>
+      <div id="caseForm" class="case-form"></div>
+      <button id="caseCheck" class="action case-check" type="button">Check deductions</button>
+    </div>
+    <div id="cradlePanel" hidden>
+      <div class="cradle-story"><h2 id="cradleTitle"></h2><p id="cradleCaption"></p></div>
+      <div id="cradleBoard" class="cradle-board" aria-label="Cat's Cradle floor plan"></div>
+      <div class="cradle-legend"><span><i class="legend-cat marigold"></i> Marigold</span><span><i class="legend-cat winston"></i> Winston</span><span><i class="legend-bed"></i> Beds</span></div>
+      <p id="cradleInstructions" class="cradle-instructions">Tap or drag from a cat to its matching bed. Use every open tile without crossing trails. Tap an earlier tile to shorten that trail.</p>
+    </div>
     <p id="feedback" class="feedback" role="status" aria-live="polite"></p>
     <div id="result" class="result" hidden></div>
   </section>
@@ -70,8 +94,10 @@
   <div id="dialogContent"></div>
 </dialog>
 <script src="lexicon.js"></script>
-<script src="engine.js?v=2"></script>
-<script src="puzzles.js?v=2"></script>
-<script src="app.js?v=2"></script>
+<script src="engine.js?v=3"></script>
+<script src="puzzles.js?v=3"></script>
+<script src="logic.js?v=3"></script>
+<script src="logic-puzzles.js?v=3"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>

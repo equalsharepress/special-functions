@@ -1,6 +1,6 @@
 /* Run with node tools/validate.js from the project directory. */
 const assert=require('node:assert/strict');
-require('../lexicon.js');require('../engine.js');require('../puzzles.js');
+require('../lexicon.js');require('../engine.js');require('../puzzles.js');require('../logic.js');require('../logic-puzzles.js');
 const E=globalThis.MEOW_ENGINE, editions=globalThis.MEOW_EDITIONS;
 const seen=new Set();
 for(let i=0;i<editions.length;i++){
@@ -25,3 +25,28 @@ for(let i=0;i<editions.length;i++){
  console.log(e.date+'  Purr par '+swaps+'  Dink par '+(route.length-1)+'  '+route.join(' → '));
 }
 console.log(editions.length+' editions verified.');
+
+const L=globalThis.MEOW_LOGIC,logic=globalThis.MEOW_LOGIC_EDITIONS;
+for(const [date,{suspects,cradle}] of Object.entries(logic)){
+ assert(seen.has(date),'Logic puzzle must have a word-puzzle edition');
+ const n=suspects.names.length;
+ assert([3,4].includes(n));
+ for(const list of [suspects.names,suspects.items,suspects.rooms,suspects.times])assert.equal(new Set(list).size,n);
+ for(const cl of suspects.clues)assert(cl.text&&[cl.a,cl.b].every(([d,i])=>d>=0&&d<=3&&i>=0&&i<n));
+ const sol=L.solveCase(suspects);assert.equal(sol.length,1,date+' mystery must have a unique answer');
+ assert(L.caseSolved(suspects,sol[0]));
+ const bad=sol[0].map(r=>r.slice());bad[0][0]=bad[1][0];assert(!L.caseSolved(suspects,bad));
+ const cells=[...cradle.blocks.map(b=>b[0]),...cradle.ends.flat()];
+ assert.equal(new Set(cells).size,cells.length);assert(cells.every(v=>v>=0&&v<cradle.size**2));
+ const paths=L.solveTrails(cradle);assert.equal(paths.length,1,date+' floor plan must have one solution');
+ assert(L.trailsSolved(cradle,paths[0]));
+ let trails=cradle.ends.map(pair=>[pair[0]]);
+ for(let k=0;k<2;k++)for(const c of paths[0][k].slice(1)){
+  const step=L.trailStep(cradle,trails,k,c,false);assert(step);trails=step.paths;
+ }
+ assert(L.trailsSolved(cradle,trails));
+ const shorter=L.trailStep(cradle,paths[0],1,paths[0][1][0],true);assert(shorter.paths[1].length===1&&!L.trailsSolved(cradle,shorter.paths));
+ console.log(date+'  Mystery '+n+' suspects / '+suspects.clues.length+' clues  Cradle '+cradle.size+'×'+cradle.size+' / '+(cradle.size**2-cradle.blocks.length)+' tiles');
+}
+assert.equal(Object.keys(logic).length,editions.length-1);
+console.log(Object.keys(logic).length+' logic editions verified; each has exactly one solution per game.');

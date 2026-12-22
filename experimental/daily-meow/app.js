@@ -1,6 +1,7 @@
 (() => {
 'use strict';
-const E=globalThis.MEOW_ENGINE, editions=globalThis.MEOW_EDITIONS;
+const E=globalThis.MEOW_ENGINE, L=globalThis.MEOW_LOGIC;
+const editions=globalThis.MEOW_EDITIONS.map(e=>({...e,...globalThis.MEOW_LOGIC_EDITIONS[e.date]}));
 const byDate=new Map(editions.map(x=>[x.date,x]));
 const KEY='daily-meow:edition-v1';
 const $=id=>document.getElementById(id);
@@ -11,12 +12,16 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(saved))}catch{storag
 let date=E.localDate(), preview=false, game=null, selected=-1, message='', bad=false;
 const edition=()=>byDate.get(date);
 const bucket=()=>preview?saved.preview:saved.real;
-const names={purr:'Purrmutations',dink:'Dink'};
+const names={purr:'Purrmutations',dink:'Dink',suspects:'The Usual Suspects',cradle:"Cat's Cradle"};
+const gameKeys=Object.keys(names), gamesFor=(e=edition())=>e?gameKeys.filter(g=>e[g]):[];
+const artClasses={purr:'purr-art',dink:'dink-art',suspects:'suspects-art',cradle:'cradle-art'};
+const intro={purr:'Tap two letter columns to swap them. Solve both clues.',dink:'Change one letter per shot to reach the target word.',suspects:'Match each suspect to an object, a room and a time.',cradle:'Find two trails that cover the entire floor.'};
+let activeTrail=-1,drag=null;
 const completed=s=>!!s?.finished;
 // Preserve already published puzzles and discard only incompatible future preview progress.
 function puzzleKey(g,e=edition()){
-  if(!e)return null;
-  return JSON.stringify(g==='purr'?[e.purr.words,e.purr.order]:e.dink);
+  if(!e?.[g])return null;
+  return JSON.stringify(g==='purr'?[e.purr.words,e.purr.order]:e[g]);
 }
 function stateFor(g){
   const s=bucket()[date]?.[g];
@@ -24,10 +29,14 @@ function stateFor(g){
 }
 function fresh(g){
   const base={moves:0,hints:0,undos:0,finished:false,puzzleKey:puzzleKey(g)};
+  if(g==='suspects')return {...base,rows:edition().suspects.names.map(()=>[-1,-1,-1]),checks:0};
+  if(g==='cradle')return {...base,paths:edition().cradle.ends.map(pair=>[pair[0]])};
   return g==='purr'?{...base,order:edition().purr.order.slice(),history:[]}:{...base,path:[edition().dink[0]]};
 }
 function validState(g,s){
-  if(!edition()||!s||(s.puzzleKey?s.puzzleKey!==puzzleKey(g):date>'2026-12-22')||!Number.isInteger(s.moves)||s.moves<0||!Number.isInteger(s.hints)||s.hints<0||!Number.isInteger(s.undos)||s.undos<0)return false;
+  if(!edition()?.[g]||!s||(s.puzzleKey?s.puzzleKey!==puzzleKey(g):date>'2026-12-22')||!Number.isInteger(s.moves)||s.moves<0||!Number.isInteger(s.hints)||s.hints<0||!Number.isInteger(s.undos)||s.undos<0)return false;
+  if(g==='suspects')return s.puzzleKey===puzzleKey(g)&&L.validCaseRows(edition().suspects,s.rows)&&Number.isInteger(s.checks)&&s.checks>=0&&(!s.finished||L.caseSolved(edition().suspects,s.rows));
+  if(g==='cradle')return s.puzzleKey===puzzleKey(g)&&L.validTrails(edition().cradle,s.paths)&&!!s.finished===L.trailsSolved(edition().cradle,s.paths);
   if(g==='purr'){
     const n=edition().purr.order.length, validOrder=o=>Array.isArray(o)&&o.length===n&&new Set(o).size===n&&o.every(v=>Number.isInteger(v)&&v>=0&&v<n);
     return validOrder(s.order)&&Array.isArray(s.history)&&s.history.every(validOrder)&&s.moves>=s.history.length&&!!s.finished===E.isSolved(s.order);
@@ -46,40 +55,43 @@ function newButton(text,cls,callback){
 function el(tag,cls,text){
   const node=document.createElement(tag);if(cls)node.className=cls;if(text!==undefined)node.textContent=text;return node;
 }
-function status(g){const s=stateFor(g);return completed(s)?'Solved ✓':s?.moves||s?.hints?'Continue →':'Play ↗'}
+function status(g){const s=stateFor(g);return completed(s)?'Solved ✓':s?.moves||s?.hints||s?.rows?.some(r=>r.some(v=>v>=0))||s?.paths?.some(p=>p.length>1)?'Continue →':'Play ↗'}
 function editionNumber(){return editions.findIndex(e=>e.date===date)+1}
 function label(){return preview?'Preview edition · '+E.displayDate(date):E.displayDate(date)}
 function showHome(){
   game=null;selected=-1;message='';bad=false;
   $('app').classList.remove('game-open');$('home').hidden=false;$('game').hidden=true;$('homeBtn').tabIndex=-1;
   $('editionLabel').textContent=label();$('editionNo').textContent=edition()?('Edition '+String(editionNumber()).padStart(3,'0')):'';
-  const finished=['purr','dink'].filter(g=>completed(stateFor(g))).length;
+  const games=gamesFor(),finished=games.filter(g=>completed(stateFor(g))).length;
   $('completion').replaceChildren();
   if(edition()){
-    for(const g of ['purr','dink'])$('completion').append(el('span','dot'+(completed(stateFor(g))?' done':'')));
-    $('completion').append(el('span','',finished+' / 2 solved'));$('completion').setAttribute('aria-label',finished+' of 2 puzzles solved');
+    for(const g of games)$('completion').append(el('span','dot'+(completed(stateFor(g))?' done':'')));
+    $('completion').append(el('span','',finished+' / '+games.length+' solved'));$('completion').setAttribute('aria-label',finished+' of '+games.length+' puzzles solved');
   }
   $('posters').hidden=!edition();$('noEdition').hidden=!!edition();
   if(!edition())$('noEdition').textContent='No edition for this date yet. Visit the Archive to play earlier puzzles or preview test editions.';
-  $('purrStatus').textContent=status('purr');$('dinkStatus').textContent=status('dink');
+  for(const g of gameKeys){document.querySelector('[data-game='+g+']').hidden=!games.includes(g);$(g+'Status').textContent=status(g)}
   window.scrollTo(0,0);
 }
 function openGame(g){
-  if(!edition())return;
-  game=g;selected=g==='dink'?0:-1;message='';bad=false;
+  if(!gamesFor().includes(g))return;
+  activeTrail=-1;drag=null;game=g;selected=g==='dink'?0:-1;message='';bad=false;
   $('home').hidden=true;$('game').hidden=false;$('app').classList.add('game-open');$('homeBtn').tabIndex=0;
   $('gameTitle').textContent=names[g];$('gameEdition').textContent=(preview?'PREVIEW · ':'')+'EDITION '+String(editionNumber()).padStart(3,'0');
-  $('gameArt').className='art game-art '+(g==='purr'?'purr-art':'dink-art');
-  $('gameIntro').textContent=g==='purr'?'Tap two letter columns to swap them. Solve both clues.':'Change one letter per shot to reach the target word.';
-  $('purrPanel').hidden=g!=='purr';$('dinkPanel').hidden=g!=='dink';
+  $('gameArt').className='art game-art '+artClasses[g];
+  $('gameIntro').textContent=intro[g];
+  for(const key of gameKeys)$(key+'Panel').hidden=key!==g;
+  if(g==='cradle')buildCradle();
+  if(g==='suspects')buildCase();
   state();render();window.scrollTo(0,0);
 }
 function par(){
   return game==='purr'?E.cyclePar(edition().purr.order):E.distances(edition().dink[1]).get(edition().dink[0]);
 }
 function updateFeedback(){
-  $('feedback').textContent=message||(!state().finished?(game==='purr'?'Choose two columns.':'Choose a letter tile, then a new letter.'):'');
+  $('feedback').textContent=message||(!state().finished?({purr:'Choose two columns.',dink:'Choose a letter tile, then a new letter.',suspects:'',cradle:''}[game]):'');
   $('feedback').classList.toggle('bad',bad);
+  $('feedback').hidden=state().finished||(!['purr','dink'].includes(game)&&!message);
 }
 function feedback(text,error=false){message=text;bad=error;updateFeedback()}
 function finishIfSolved(s){
@@ -88,10 +100,12 @@ function finishIfSolved(s){
 }
 function render(){
   const s=state();
-  $('scoreLabel').textContent=(game==='purr'?'Swaps ':'Shots ')+s.moves;
-  $('parLabel').textContent='Par '+par();
-  $('feedback').hidden=s.finished;
-  if(game==='purr')renderPurr(s);else renderDink(s);
+  if(game==='purr'||game==='dink'){
+    $('scoreLabel').textContent=(game==='purr'?'Swaps ':'Shots ')+s.moves;
+    $('parLabel').textContent='Par '+par();
+  }
+  if(game==='purr')renderPurr(s);else if(game==='dink')renderDink(s);
+  else if(game==='suspects')renderCase(s);else renderCradle(s);
   updateFeedback();renderResult(s);
 }
 function renderPurr(s){
@@ -140,19 +154,142 @@ function shoot(letter){
   // The word graph is undirected: backtracking is legal, but each shot counts.
   s.path.push(next);s.moves++;message='';bad=false;finishIfSolved(s);save();render();
 }
+// Detective notebook: the selects are the player's editable hypotheses, not hints.
+function catClass(name){return name==='Marigold'?'marigold':name==='Winston'?'winston':'human'}
+function buildCase(){
+  const p=edition().suspects;
+  $('caseTitle').textContent=p.title;$('caseStory').textContent=p.story+' Each suspect moved a different object, in a different room, at a different time.';
+  $('caseClues').replaceChildren(...p.clues.map(c=>el('li','',c.text)));
+  const types={Pickleball:'ball',Ball:'ball',Yarn:'yarn',Sock:'sock',Ribbon:'ribbon',Spoon:'spoon',Tape:'tape','Gift tag':'tag',Bell:'bell',Bow:'ribbon',Card:'book',Mitten:'sock',Cracker:'cracker',Napkin:'paper','Seed packet':'tag','Watering can':'mug',Glove:'sock',Paddle:'paddle',Towel:'paper',Cap:'cap',Swatch:'paper',Mug:'mug',Coaster:'cracker',Teaspoon:'spoon','Paper hat':'cap',Confetti:'confetti',Clock:'clock',Notebook:'book',Pencil:'pencil',Calendar:'book',Slipper:'sock',Scarf:'ribbon',Blanket:'paper',Bookmark:'tag',Glasses:'glasses',Book:'book'};
+  $('caseEvidence').replaceChildren(...p.items.map(item=>{const x=el('div','evidence-item');const icon=el('i','evidence-doodle '+(types[item]||'paper'));icon.setAttribute('aria-hidden','true');x.append(icon,el('span','',item));return x}));
+  const form=$('caseForm');form.replaceChildren();
+  const categories=[['Object',p.items],['Room',p.rooms],['Time',p.times]];
+  p.names.forEach((name,i)=>{
+    const row=el('div','suspect-row'),heading=el('div','suspect-heading');
+    const mark=el('span','suspect-mark '+catClass(name));mark.setAttribute('aria-hidden','true');
+    if(catClass(name)==='human')mark.textContent=name[0];
+    heading.append(mark,el('strong','',name));row.append(heading);
+    const fields=el('div','suspect-fields');
+    categories.forEach(([label,values],d)=>{
+      const wrap=el('label','case-field');wrap.append(el('span','field-label',label));
+      const select=el('select','case-select');select.dataset.row=i;select.dataset.col=d;select.setAttribute('aria-label',name+' — '+label);
+      const blank=el('option','','—');blank.value='-1';select.append(blank);
+      values.forEach((v,j)=>{const o=el('option','',v);o.value=String(j);select.append(o)});
+      select.addEventListener('change',()=>{const s=state();if(s.finished)return;s.rows[i][d]=Number(select.value);s.moves++;message='';bad=false;save();render()});
+      wrap.append(select);fields.append(wrap);
+    });row.append(fields);form.append(row);
+  });
+}
+function renderCase(s){
+  const p=edition().suspects,filled=s.rows.flat().filter(v=>v>=0).length;
+  $('scoreLabel').textContent=p.names.length+' suspects · '+p.clues.length+' clues';
+  $('parLabel').textContent=filled+' / '+p.names.length*3+' entries';
+  for(const select of $('caseForm').querySelectorAll('select')){
+    const i=Number(select.dataset.row),d=Number(select.dataset.col);
+    select.value=String(s.rows[i][d]);select.disabled=s.finished;
+  }
+  $('caseCheck').hidden=s.finished;$('caseCheck').disabled=filled<p.names.length*3;
+  $('caseForm').classList.toggle('case-closed',s.finished);
+}
+$('caseCheck').addEventListener('click',()=>{
+  if(game!=='suspects')return;const s=state(),p=edition().suspects;if(s.finished)return;
+  if(!L.completeCase(p,s.rows)){feedback('Each object, room and time must be used exactly once.',true);return}
+  s.checks++;
+  if(L.caseSolved(p,s.rows)){s.finished=true;s.finishedAt=new Date().toISOString();s.perfect=false;message='';bad=false}
+  else {message='Not quite. One or more clues do not fit your deductions.';bad=true}
+  save();render();
+});
+// The board keeps real buttons for keyboard and tap accessibility; the yarn is
+// drawn with CSS on the tiles, and pointer capture lets a finger draw continuously.
+const obstacleLabels={plant:'Houseplant',yarn:'Ball of yarn',stool:'Stool',mouse:'Toy mouse',book:'Book',basket:'Basket'};
+const catNames=['Marigold','Winston'];
+function buildCradle(){
+  const p=edition().cradle,board=$('cradleBoard');
+  $('cradleTitle').textContent=p.title;$('cradleCaption').textContent=p.caption;
+  board.replaceChildren();board.style.setProperty('--size',p.size);
+  for(let i=0;i<p.size*p.size;i++){
+    const block=p.blocks.find(b=>b[0]===i),b=newButton('','floor-tile',e=>{if(!e.detail)moveTrail(i,true)});
+    b.dataset.cell=i;
+    const contents=el('span','tile-contents');b.append(contents);
+    if(block){b.classList.add('obstacle-tile');b.disabled=true;contents.append(el('i','obstacle '+block[1]));}
+    else{
+      const start=p.ends.findIndex(pair=>pair[0]===i),bed=p.ends.findIndex(pair=>pair[1]===i);
+      if(start>=0)contents.append(el('i','floor-cat '+(start?'winston':'marigold')));
+      if(bed>=0)contents.append(el('i','floor-bed '+(bed?'winston':'marigold')));
+    }
+    board.append(b);
+  }
+}
+function renderCradle(s){
+  const p=edition().cradle,board=$('cradleBoard'),used=s.paths[0].length+s.paths[1].length,open=p.size*p.size-p.blocks.length;
+  $('scoreLabel').textContent=used+' / '+open+' tiles';
+  $('parLabel').textContent=s.paths.filter((q,k)=>q.at(-1)===p.ends[k][1]).length+' / 2 cats home';
+  for(const b of board.children){
+    const i=Number(b.dataset.cell),block=p.blocks.find(b=>b[0]===i),contents=b.firstElementChild;
+    if(block){b.setAttribute('aria-label',obstacleLabels[block[1]]+', row '+(Math.floor(i/p.size)+1)+', column '+(i%p.size+1));continue}
+    for(const t of [...b.querySelectorAll('.trail-line,.trail-dot')])t.remove();
+    b.classList.remove('trail-orange','trail-black','trail-active','trail-tip');
+    const k=s.paths.findIndex(q=>q.includes(i)),start=p.ends.findIndex(pair=>pair[0]===i),bed=p.ends.findIndex(pair=>pair[1]===i);
+    let label=start>=0?catNames[start]+' start':bed>=0?catNames[bed]+' bed':'Open floor';
+    if(k>=0){
+      const q=s.paths[k],j=q.indexOf(i),links=[q[j-1],q[j+1]].filter(v=>v!==undefined);
+      b.classList.add(k?'trail-black':'trail-orange');
+      if(activeTrail===k&&!s.finished)b.classList.add('trail-active');
+      if(q.at(-1)===i&&!s.finished)b.classList.add('trail-tip');
+      for(const v of links){const dir=v===i-p.size?'north':v===i+p.size?'south':v===i-1?'west':'east';b.insertBefore(el('span','trail-line '+dir),contents)}
+      if(start<0&&bed<0)b.insertBefore(el('span','trail-dot'),contents);
+      label+=(start<0&&bed<0?', '+catNames[k]+' trail':'');
+    }
+    b.setAttribute('aria-label',label+', row '+(Math.floor(i/p.size)+1)+', column '+(i%p.size+1));
+    b.disabled=s.finished;
+  }
+  board.classList.toggle('cradle-solved',s.finished);$('cradleInstructions').hidden=s.finished;
+}
+function moveTrail(cell,begin){
+  if(game!=='cradle')return false;
+  const s=state(),p=edition().cradle;if(s.finished)return false;
+  const step=L.trailStep(p,s.paths,activeTrail,cell,begin);if(!step)return false;
+  const changed=JSON.stringify(s.paths)!==JSON.stringify(step.paths);
+  activeTrail=step.active;s.paths=step.paths;if(changed)s.moves++;
+  message='';bad=false;
+  if(L.trailsSolved(p,s.paths)){s.finished=true;s.finishedAt=new Date().toISOString();s.perfect=false;activeTrail=-1;drag=null}
+  else if(s.paths.every((q,k)=>q.at(-1)===p.ends[k][1]))message='Both cats are home, but some tiles are still empty. Shorten a trail and try another route.';
+  save();render();return true;
+}
+const board=$('cradleBoard');
+board.addEventListener('pointerdown',e=>{
+  const b=e.target.closest('[data-cell]');if(!b||b.disabled||e.button!==0||drag)return;
+  e.preventDefault();const cell=Number(b.dataset.cell);if(!moveTrail(cell,true)||state().finished)return;
+  drag={id:e.pointerId,last:cell};board.setPointerCapture(e.pointerId);
+});
+board.addEventListener('pointermove',e=>{
+  if(!drag||drag.id!==e.pointerId)return;
+  const b=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-cell]');
+  if(!b||!board.contains(b)||b.disabled)return;
+  const cell=Number(b.dataset.cell);if(cell===drag.last)return;
+  const s=state(),n=edition().cradle.size,from=s.paths[activeTrail]?.at(-1);
+  // Interpolate rapid straight drags over more than one square.
+  if(from!==undefined&&(Math.floor(from/n)===Math.floor(cell/n)||from%n===cell%n)){
+    const stride=Math.floor(from/n)===Math.floor(cell/n)?Math.sign(cell-from):Math.sign(cell-from)*n;
+    if(stride)for(let v=from+stride;;v+=stride){if(!moveTrail(v,false)||!drag||v===cell)break}
+  }else moveTrail(cell,false);
+  if(drag)drag.last=cell;
+});
+for(const type of ['pointerup','pointercancel','lostpointercapture'])board.addEventListener(type,e=>{if(drag?.id===e.pointerId)drag=null});
 function renderResult(s){
   const box=$('result');box.hidden=!s.finished;box.replaceChildren();if(!s.finished)return;
   const top=el('div','result-top');const art=el('div','art cats-art');art.setAttribute('aria-hidden','true');
-  const copy=el('div','');copy.append(el('h2','',s.perfect?(game==='purr'?'Purrfect!':'Perfect rally!'):'Nicely played!'));
-  copy.append(el('p','',s.moves+' '+(game==='purr'?'swaps':'shots')+' · Par '+par()+(s.hints?' · '+s.hints+' hints':'')));
+  const copy=el('div','');const titles={suspects:'Case closed!',cradle:'Home sweet home!'};
+  copy.append(el('h2','',titles[game]||(s.perfect?(game==='purr'?'Purrfect!':'Perfect rally!'):'Nicely played!')));
+  copy.append(el('p','',game==='suspects'?'Every clue accounted for.':game==='cradle'?'Every tile covered. Both cats tucked in.':s.moves+' '+(game==='purr'?'swaps':'shots')+' · Par '+par()+(s.hints?' · '+s.hints+' hints':'')));
   top.append(art,copy);box.append(top);
-  box.append(el('p','',s.perfect?'Marigold: “You deserve a treat.” Winston: “We deserve a treat.”':'Winston: “Excellent. Now we can get back to napping.”'));
+  box.append(el('p','',game==='suspects'?'Marigold: “We have a lead.” Winston: “I have an alibi.”':game==='cradle'?'Winston: “Finally, a puzzle with a sensible ending.”':s.perfect?'Marigold: “You deserve a treat.” Winston: “We deserve a treat.”':'Winston: “Excellent. Now we can get back to napping.”'));
   if(game==='dink'){
     box.append(el('p','optimal','Your rally: '+s.path.map(w=>w.toUpperCase()).join(' → ')));
     if(!s.perfect)box.append(el('p','optimal','One optimal rally: '+E.route(...edition().dink).map(w=>w.toUpperCase()).join(' → ')));
   }
   const buttons=el('div','result-actions');
-  const games=['purr','dink'], i=games.indexOf(game), next=games.slice(i+1).concat(games.slice(0,i)).find(g=>!completed(stateFor(g)));
+  const games=gamesFor(), i=games.indexOf(game), next=games.slice(i+1).concat(games.slice(0,i)).find(g=>!completed(stateFor(g)));
   if(next)buttons.append(newButton('Next puzzle →','action',()=>openGame(next)));
   buttons.append(newButton('Back to front page',next?'action secondary':'action',showHome));
   box.append(buttons);
@@ -176,7 +313,7 @@ function archive(){
       const b=newButton('','archive-row'+(date===e.date&&preview===check.checked?' current':''),()=>{preview=check.checked;date=e.date;closeDialog();showHome()});
       b.append(el('span','',E.displayDate(e.date)));
       const data=(check.checked?saved.preview:saved.real)[e.date]||{};
-      b.append(el('span','tiny',['purr','dink'].filter(g=>completed(data[g])&&(data[g].puzzleKey?data[g].puzzleKey===puzzleKey(g,e):e.date<='2026-12-22')).length+'/2'));
+      b.append(el('span','tiny',gamesFor(e).filter(g=>completed(data[g])&&(data[g].puzzleKey?data[g].puzzleKey===puzzleKey(g,e):e.date<='2026-12-22'&&['purr','dink'].includes(g))).length+'/'+gamesFor(e).length));
       wrap.append(b);
     }
   }
@@ -185,15 +322,16 @@ function archive(){
   todayButton.style.marginTop='12px';openDialog('Puzzle archive',[wrap,options,todayButton]);
 }
 function stats(){
-  const real=saved.real,today=E.localDate();const daily=d=>['purr','dink'].every(g=>completed(real[d]?.[g]));
-  const finished=Object.entries(real).filter(([d])=>d<=today).flatMap(([d,v])=>['purr','dink'].map(g=>v[g]).filter(completed));
+  const real=saved.real,today=E.localDate();
+  const daily=d=>{const games=gamesFor(byDate.get(d));return !!games.length&&games.every(g=>completed(real[d]?.[g]))};
+  const finished=Object.entries(real).filter(([d])=>d<=today).flatMap(([d,v])=>gamesFor(byDate.get(d)).map(g=>v[g]).filter(completed));
   let d=today,streak=0;if(!daily(d))d=E.dateShift(d,-1);
   while(daily(d)){streak++;d=E.dateShift(d,-1)}
   const grid=el('div','stats-grid');
-  for(const [n,label] of [[finished.length,'Puzzles solved'],[finished.filter(s=>s.perfect).length,'Perfect games'],[Object.keys(real).filter(d=>d<=today&&daily(d)).length,'Full editions'],[streak,'Day streak']]){
+  for(const [n,label] of [[finished.length,'Puzzles solved'],[finished.filter(s=>s.perfect).length,'Perfect word games'],[Object.keys(real).filter(d=>d<=today&&daily(d)).length,'Full editions'],[streak,'Day streak']]){
     const stat=el('div','stat');stat.append(el('strong','',String(n)),el('span','',label));grid.append(stat);
   }
-  openDialog('Your statistics',[grid,el('p','dialog-copy',storageOK?'Complete both daily puzzles to extend your edition streak. Progress is stored on this device.':'Local storage is unavailable; progress may be lost when you close this page.')]);
+  openDialog('Your statistics',[grid,el('p','dialog-copy',storageOK?'Complete all puzzles in an edition to extend your edition streak. Progress is stored on this device.':'Local storage is unavailable; progress may be lost when you close this page.')]);
 }
 $('homeBtn').addEventListener('click',showHome);
 $('archiveBtn').addEventListener('click',archive);
