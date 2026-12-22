@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<meta name="theme-color" content="#f6eedd"/>
+<meta name="description" content="A little daily wordplay with Marigold and Winston."/>
+<title>The Daily Meow</title>
+<link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+<main id="app" class="app">
+  <header class="topbar">
+    <button id="homeBtn" class="plain home-link" type="button" aria-label="Daily Meow home"><span aria-hidden="true">‹</span> The Daily Meow</button>
+    <div class="top-actions">
+      <button id="archiveBtn" class="plain">Archive</button>
+      <button id="statsBtn" class="plain">Stats</button>
+    </div>
+  </header>
+  <section id="home" aria-label="Daily Meow front page">
+    <h1 class="sr-only">The Daily Meow</h1>
+    <div class="art masthead" role="img" aria-label="The Daily Meow — Winston and Marigold peek over the masthead"></div>
+    <div class="edition-bar">
+      <div><p id="editionLabel" class="edition-date"></p><p id="editionNo" class="tiny"></p></div>
+      <div id="completion" class="edition-progress"></div>
+    </div>
+    <div id="noEdition" class="empty" hidden></div>
+    <div id="posters" class="poster-grid">
+      <button class="poster purr-poster" data-game="purr">
+        <span class="art purr-art" aria-hidden="true"></span>
+        <span class="poster-body"><span class="poster-title">Purrmutations</span><span class="poster-description">Two words. Paired letters.</span><span class="poster-status" id="purrStatus">Play <span aria-hidden="true">↗</span></span></span>
+      </button>
+      <button class="poster dink-poster" data-game="dink">
+        <span class="art dink-art" aria-hidden="true"></span>
+        <span class="poster-body"><span class="poster-title">Dink</span><span class="poster-description">A daily word rally.</span><span class="poster-status" id="dinkStatus">Play <span aria-hidden="true">↗</span></span></span>
+      </button>
+    </div>
+    <div class="editor-note">
+      <div class="art cats-art" role="img" aria-label="Marigold and Winston sitting side by side"></div>
+      <div><p class="note-label">From the editors</p><p><strong>Marigold:</strong> A puzzle a day keeps boredom away.</p><p><strong>Winston:</strong> So does a nap.</p></div>
+    </div>
+    <footer>Edited by Marigold &amp; Winston <span>·</span> <a href="https://www.equalsharepress.com/media/tmcotac.pdf" target="_blank" rel="noopener">Meet the cats</a></footer>
+  </section>
+  <section id="game" hidden aria-label="Game">
+    <div class="game-header">
+      <div id="gameArt" class="art game-art" aria-hidden="true"></div>
+      <div><p id="gameEdition" class="tiny"></p><h1 id="gameTitle"></h1><p id="gameIntro" class="intro"></p></div>
+    </div>
+    <div class="scorebar"><span id="scoreLabel"></span><span id="parLabel"></span><span id="hintLabel" class="muted"></span></div>
+    <div id="purrPanel" hidden>
+      <div class="clue marigold-clue"><span class="cat-label">MARIGOLD</span><span id="clueOne"></span></div>
+      <div id="columns" class="columns" aria-label="Paired letter columns"></div>
+      <div class="clue winston-clue"><span class="cat-label">WINSTON</span><span id="clueTwo"></span></div>
+    </div>
+    <div id="dinkPanel" hidden>
+      <div class="court">
+        <div class="court-half"><span class="court-label">OPPOSITE COURT</span><div id="target" class="court-word"></div></div>
+        <div class="net" aria-hidden="true"></div>
+        <div class="court-half"><span class="court-label">YOUR SHOT</span><div id="current" class="court-word"></div></div>
+      </div>
+      <div id="keyboard" class="keyboard" aria-label="Letter keyboard"></div>
+      <div id="path" class="path" aria-label="Your rally"></div>
+    </div>
+    <p id="feedback" class="feedback" role="status" aria-live="polite"></p>
+    <div id="actions" class="game-actions">
+      <button id="undoBtn" class="action secondary" type="button">↶ Undo</button>
+      <button id="hintBtn" class="action secondary" type="button">Hint</button>
+      <button id="resetBtn" class="action secondary" type="button">Restart</button>
+    </div>
+    <div id="result" class="result" hidden></div>
+  </section>
+</main>
+<dialog id="dialog" aria-labelledby="dialogTitle">
+  <div class="dialog-head"><h2 id="dialogTitle"></h2><button id="dialogClose" class="plain close" aria-label="Close dialog">×</button></div>
+  <div id="dialogContent"></div>
+</dialog>
+<script src="lexicon.js"></script>
+<script src="engine.js"></script>
+<script src="puzzles.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
