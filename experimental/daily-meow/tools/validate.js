@@ -26,6 +26,8 @@ for(let i=0;i<editions.length;i++){
 }
 console.log(editions.length+' editions verified.');
 
+assert.deepEqual(E.rallyRoute(['pick','pack','back','pack','pick']),['pick']);
+assert.deepEqual(E.rallyRoute(['pick','pack','back','pack','pact']),['pick','pack','pact']);
 const L=globalThis.MEOW_LOGIC,logic=globalThis.MEOW_LOGIC_EDITIONS;
 for(const [date,{suspects,cradle}] of Object.entries(logic)){
  assert(seen.has(date),'Logic puzzle must have a word-puzzle edition');
@@ -35,6 +37,16 @@ for(const [date,{suspects,cradle}] of Object.entries(logic)){
  for(const cl of suspects.clues)assert(cl.text&&[cl.a,cl.b].every(([d,i])=>d>=0&&d<=3&&i>=0&&i<n));
  const sol=L.solveCase(suspects);assert.equal(sol.length,1,date+' mystery must have a unique answer');
  assert(L.caseSolved(suspects,sol[0]));
+ let marks=L.marksFromRows(suspects.names.map(()=>[-1,-1,-1]),n);
+ assert(L.validMarks(suspects,marks,L.rowsFromMarks(marks)));
+ marks=L.cycleMark(marks,0,0,0);assert.equal(marks[0][0][0],1);
+ marks=L.cycleMark(marks,0,0,0);assert.equal(marks[0][0][0],2);
+ marks=L.cycleMark(marks,0,0,1);marks=L.cycleMark(marks,0,0,1);
+ assert.equal(marks[0][0][0],0);assert.equal(L.rowsFromMarks(marks)[0][0],1);
+ marks=L.cycleMark(marks,0,0,1);assert.equal(L.rowsFromMarks(marks)[0][0],-1);
+ const migrated=L.marksFromRows(sol[0],n);
+ assert(L.validMarks(suspects,migrated,sol[0]));assert(L.caseSolved(suspects,L.rowsFromMarks(migrated)));
+ if(date>'2026-12-22')assert.equal(cradle.size,6);
  const bad=sol[0].map(r=>r.slice());bad[0][0]=bad[1][0];assert(!L.caseSolved(suspects,bad));
  const cells=[...cradle.blocks.map(b=>b[0]),...cradle.ends.flat()];
  assert.equal(new Set(cells).size,cells.length);assert(cells.every(v=>v>=0&&v<cradle.size**2));

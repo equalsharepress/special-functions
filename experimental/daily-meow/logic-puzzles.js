@@ -193,33 +193,45 @@ globalThis.MEOW_LOGIC_EDITIONS = {
       ]
     },
     "cradle": {
-      "size": 5,
+      "size": 6,
       "blocks": [
         [
-          5,
-          "yarn"
-        ],
-        [
-          6,
+          0,
           "stool"
         ],
         [
-          9,
+          1,
           "mouse"
         ],
         [
-          22,
-          "book"
+          2,
+          "mouse"
+        ],
+        [
+          8,
+          "stool"
+        ],
+        [
+          11,
+          "mouse"
+        ],
+        [
+          27,
+          "mouse"
+        ],
+        [
+          30,
+          "mouse"
         ]
       ],
       "ends": [
         [
-          0,
-          11
+          5,
+          26
         ],
         [
           24,
-          4
+          19
         ]
       ],
       "title": "Yarn to Be Wild",
@@ -302,29 +314,41 @@ globalThis.MEOW_LOGIC_EDITIONS = {
       ]
     },
     "cradle": {
-      "size": 5,
+      "size": 6,
       "blocks": [
         [
-          0,
+          5,
+          "basket"
+        ],
+        [
+          7,
           "stool"
         ],
         [
-          1,
+          8,
           "mouse"
         ],
         [
-          20,
-          "book"
+          11,
+          "basket"
+        ],
+        [
+          23,
+          "stool"
+        ],
+        [
+          30,
+          "yarn"
         ]
       ],
       "ends": [
         [
           17,
-          14
+          18
         ],
         [
-          19,
-          12
+          24,
+          21
         ]
       ],
       "title": "Plant Parenthood",
@@ -572,29 +596,41 @@ globalThis.MEOW_LOGIC_EDITIONS = {
       ]
     },
     "cradle": {
-      "size": 5,
+      "size": 6,
       "blocks": [
         [
-          6,
-          "book"
+          4,
+          "yarn"
         ],
         [
-          11,
+          5,
           "basket"
         ],
         [
-          14,
+          15,
+          "basket"
+        ],
+        [
+          21,
+          "book"
+        ],
+        [
+          24,
           "plant"
+        ],
+        [
+          25,
+          "yarn"
         ]
       ],
       "ends": [
         [
-          22,
-          12
+          6,
+          30
         ],
         [
-          3,
-          17
+          26,
+          7
         ]
       ],
       "title": "Room for a Nap",
@@ -689,29 +725,37 @@ globalThis.MEOW_LOGIC_EDITIONS = {
       ]
     },
     "cradle": {
-      "size": 5,
+      "size": 6,
       "blocks": [
         [
-          7,
-          "basket"
-        ],
-        [
-          16,
+          2,
           "plant"
         ],
         [
-          24,
+          10,
+          "mouse"
+        ],
+        [
+          21,
+          "yarn"
+        ],
+        [
+          30,
+          "stool"
+        ],
+        [
+          31,
           "yarn"
         ]
       ],
       "ends": [
         [
-          8,
-          2
+          16,
+          6
         ],
         [
-          11,
-          21
+          29,
+          3
         ]
       ],
       "title": "The Sunny Spot",
@@ -963,29 +1007,37 @@ globalThis.MEOW_LOGIC_EDITIONS = {
       ]
     },
     "cradle": {
-      "size": 5,
+      "size": 6,
       "blocks": [
         [
-          2,
+          9,
+          "plant"
+        ],
+        [
+          13,
+          "book"
+        ],
+        [
+          30,
           "yarn"
         ],
         [
-          19,
-          "stool"
+          31,
+          "mouse"
         ],
         [
-          24,
-          "mouse"
+          32,
+          "yarn"
         ]
       ],
       "ends": [
         [
-          20,
-          11
+          12,
+          33
         ],
         [
-          6,
-          17
+          15,
+          28
         ]
       ],
       "title": "A Minor Obstacle",
@@ -1080,29 +1132,45 @@ globalThis.MEOW_LOGIC_EDITIONS = {
       ]
     },
     "cradle": {
-      "size": 5,
+      "size": 6,
       "blocks": [
         [
           0,
           "stool"
         ],
         [
-          22,
+          9,
           "mouse"
         ],
         [
-          23,
+          20,
+          "mouse"
+        ],
+        [
+          21,
+          "mouse"
+        ],
+        [
+          22,
           "book"
+        ],
+        [
+          26,
+          "yarn"
+        ],
+        [
+          30,
+          "basket"
         ]
       ],
       "ends": [
         [
-          6,
-          24
+          23,
+          6
         ],
         [
-          1,
-          9
+          15,
+          17
         ]
       ],
       "title": "Round the Rug",
@@ -1358,33 +1426,37 @@ globalThis.MEOW_LOGIC_EDITIONS = {
       ]
     },
     "cradle": {
-      "size": 5,
+      "size": 6,
       "blocks": [
         [
-          6,
-          "book"
+          4,
+          "stool"
         ],
         [
-          11,
-          "basket"
-        ],
-        [
-          12,
+          7,
           "plant"
         ],
         [
-          20,
-          "yarn"
+          15,
+          "basket"
+        ],
+        [
+          18,
+          "book"
+        ],
+        [
+          33,
+          "stool"
         ]
       ],
       "ends": [
         [
-          17,
-          3
+          19,
+          10
         ],
         [
-          7,
-          22
+          5,
+          30
         ]
       ],
       "title": "New Year, Same Nap",
@@ -1479,29 +1551,45 @@ globalThis.MEOW_LOGIC_EDITIONS = {
       ]
     },
     "cradle": {
-      "size": 5,
+      "size": 6,
       "blocks": [
         [
-          7,
+          2,
+          "book"
+        ],
+        [
+          16,
           "basket"
         ],
         [
-          8,
+          20,
           "plant"
         ],
         [
-          13,
-          "yarn"
+          22,
+          "mouse"
+        ],
+        [
+          28,
+          "plant"
+        ],
+        [
+          30,
+          "basket"
+        ],
+        [
+          31,
+          "basket"
         ]
       ],
       "ends": [
         [
-          16,
-          14
+          3,
+          34
         ],
         [
-          10,
-          18
+          26,
+          13
         ]
       ],
       "title": "Paws and Reflect",

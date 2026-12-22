@@ -14,6 +14,20 @@ function clueFits(rows,c){
   throw Error('Unknown clue '+c.op);
 }
 function validCaseRows(p,rows){const n=p.names.length;return Array.isArray(rows)&&rows.length===n&&rows.every(r=>Array.isArray(r)&&r.length===3&&r.every(v=>Number.isInteger(v)&&v>=-1&&v<n))}
+// Scratchpad marks: 0 undecided, 1 crossed out, 2 confirmed.
+function marksFromRows(rows,n){return rows.map(row=>row.map(v=>Array.from({length:n},(_,j)=>v===j?2:0)))}
+function rowsFromMarks(marks){return marks.map(row=>row.map(cell=>cell.indexOf(2)))}
+function validMarks(p,marks,rows){
+ const n=p.names.length;
+ return Array.isArray(marks)&&marks.length===n&&marks.every(row=>Array.isArray(row)&&row.length===3&&row.every(cell=>Array.isArray(cell)&&cell.length===n&&cell.every(v=>[0,1,2].includes(v))&&cell.filter(v=>v===2).length<=1))&&JSON.stringify(rowsFromMarks(marks))===JSON.stringify(rows)
+}
+function cycleMark(marks,i,d,j){
+ const next=marks.map(row=>row.map(cell=>cell.slice())),cell=next[i][d],v=(cell[j]+1)%3;
+ // An affirmative selection replaces only the previous affirmative mark in this
+ // cell. Cross-outs elsewhere are the player's own deductions, never auto-filled.
+ if(v===2)for(let k=0;k<cell.length;k++)if(cell[k]===2)cell[k]=0;
+ cell[j]=v;return next
+}
 function completeCase(p,rows){return validCaseRows(p,rows)&&[0,1,2].every(d=>rows.every(r=>r[d]>=0)&&new Set(rows.map(r=>r[d])).size===p.names.length)}
 function caseSolved(p,rows){return completeCase(p,rows)&&p.clues.every(c=>clueFits(rows,c))}
 function solveCase(p,limit=2){
@@ -66,5 +80,5 @@ function trailStep(p,paths,active,cell,begin=false){
  if(active<0||!adjacent(paths[active].at(-1),cell,p.size)||paths[active].at(-1)===p.ends[active][1]||p.ends[1-active].includes(cell))return null;
  const next=paths.map(a=>a.slice());next[active].push(cell);return {paths:next,active};
 }
-globalThis.MEOW_LOGIC={clueFits,validCaseRows,completeCase,caseSolved,solveCase,adjacent,neighbors,validTrails,trailsSolved,solveTrails,trailStep};
+globalThis.MEOW_LOGIC={marksFromRows,rowsFromMarks,validMarks,cycleMark,clueFits,validCaseRows,completeCase,caseSolved,solveCase,adjacent,neighbors,validTrails,trailsSolved,solveTrails,trailStep};
 })();

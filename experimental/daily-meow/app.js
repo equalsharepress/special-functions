@@ -16,7 +16,8 @@ const names={purr:'Purrmutations',dink:'Dink',suspects:'The Usual Suspects',crad
 const gameKeys=Object.keys(names), gamesFor=(e=edition())=>e?gameKeys.filter(g=>e[g]):[];
 const artClasses={purr:'purr-art',dink:'dink-art',suspects:'suspects-art',cradle:'cradle-art'};
 const intro={purr:'Tap two letter columns to swap them. Solve both clues.',dink:'Change one letter per shot to reach the target word.',suspects:'Match each suspect to an object, a room and a time.',cradle:'Find two trails that cover the entire floor.'};
-let activeTrail=-1,drag=null;
+let activeTrail=-1,drag=null,trailStyle='lines';
+try{if(localStorage.getItem('daily-meow:trail-style')==='paws')trailStyle='paws'}catch{}
 const completed=s=>!!s?.finished;
 // Preserve already published puzzles and discard only incompatible future preview progress.
 function puzzleKey(g,e=edition()){
@@ -29,13 +30,16 @@ function stateFor(g){
 }
 function fresh(g){
   const base={moves:0,hints:0,undos:0,finished:false,puzzleKey:puzzleKey(g)};
-  if(g==='suspects')return {...base,rows:edition().suspects.names.map(()=>[-1,-1,-1]),checks:0};
+  if(g==='suspects'){
+    const n=edition().suspects.names.length,rows=edition().suspects.names.map(()=>[-1,-1,-1]);
+    return {...base,rows,marks:L.marksFromRows(rows,n),checks:0};
+  }
   if(g==='cradle')return {...base,paths:edition().cradle.ends.map(pair=>[pair[0]])};
   return g==='purr'?{...base,order:edition().purr.order.slice(),history:[]}:{...base,path:[edition().dink[0]]};
 }
 function validState(g,s){
   if(!edition()?.[g]||!s||(s.puzzleKey?s.puzzleKey!==puzzleKey(g):date>'2026-12-22')||!Number.isInteger(s.moves)||s.moves<0||!Number.isInteger(s.hints)||s.hints<0||!Number.isInteger(s.undos)||s.undos<0)return false;
-  if(g==='suspects')return s.puzzleKey===puzzleKey(g)&&L.validCaseRows(edition().suspects,s.rows)&&Number.isInteger(s.checks)&&s.checks>=0&&(!s.finished||L.caseSolved(edition().suspects,s.rows));
+  if(g==='suspects')return s.puzzleKey===puzzleKey(g)&&L.validCaseRows(edition().suspects,s.rows)&&Number.isInteger(s.checks)&&s.checks>=0&&(!s.marks||L.validMarks(edition().suspects,s.marks,s.rows))&&(!s.finished||L.caseSolved(edition().suspects,s.rows));
   if(g==='cradle')return s.puzzleKey===puzzleKey(g)&&L.validTrails(edition().cradle,s.paths)&&!!s.finished===L.trailsSolved(edition().cradle,s.paths);
   if(g==='purr'){
     const n=edition().purr.order.length, validOrder=o=>Array.isArray(o)&&o.length===n&&new Set(o).size===n&&o.every(v=>Number.isInteger(v)&&v>=0&&v<n);
@@ -47,6 +51,8 @@ function state(g=game){
   const b=bucket();b[date]??={};const s=b[date][g];
   if(!validState(g,s))b[date][g]=fresh(g);
   else if(!s.puzzleKey)s.puzzleKey=puzzleKey(g);
+  // Carry old dropdown selections into confirmed marks without losing progress.
+  if(g==='suspects'&&!b[date][g].marks)b[date][g].marks=L.marksFromRows(b[date][g].rows,edition().suspects.names.length);
   return b[date][g];
 }
 function newButton(text,cls,callback){
@@ -141,6 +147,7 @@ function renderDink(s){
     for(const l of row){const b=newButton(l.toUpperCase(),'key',()=>shoot(l));b.disabled=s.finished;b.setAttribute('aria-label','Change selected letter to '+l.toUpperCase());r.append(b)}
     keyboard.append(r);
   }
+  $('reverseBar').hidden=s.finished;$('reverseShot').disabled=s.finished||E.rallyRoute(s.path).length<2;
   const path=$('path');path.hidden=s.finished;path.replaceChildren();
   s.path.forEach((w,i)=>{if(i)path.append(el('span','path-arrow','→'));path.append(el('span','chip',w.toUpperCase()))});
 }
@@ -154,39 +161,55 @@ function shoot(letter){
   // The word graph is undirected: backtracking is legal, but each shot counts.
   s.path.push(next);s.moves++;message='';bad=false;finishIfSolved(s);save();render();
 }
-// Detective notebook: the selects are the player's editable hypotheses, not hints.
-function catClass(name){return name==='Marigold'?'marigold':name==='Winston'?'winston':'human'}
+$('reverseShot').addEventListener('click',()=>{
+  if(game!=='dink')return;
+  const s=state(),route=E.rallyRoute(s.path);if(s.finished||route.length<2)return;
+  const previous=route.at(-2),current=s.path.at(-1);
+  selected=[...current].findIndex((c,i)=>c!==previous[i]);
+  s.path.push(previous);s.moves++;message='Reversed one shot.';bad=false;finishIfSolved(s);save();render();
+});
+// The scratchpad records deductions, never evaluates individual marks.
 function buildCase(){
   const p=edition().suspects;
   $('caseTitle').textContent=p.title;$('caseStory').textContent=p.story+' Each suspect moved a different object, in a different room, at a different time.';
   $('caseClues').replaceChildren(...p.clues.map(c=>el('li','',c.text)));
-  const types={Pickleball:'ball',Ball:'ball',Yarn:'yarn',Sock:'sock',Ribbon:'ribbon',Spoon:'spoon',Tape:'tape','Gift tag':'tag',Bell:'bell',Bow:'ribbon',Card:'book',Mitten:'sock',Cracker:'cracker',Napkin:'paper','Seed packet':'tag','Watering can':'mug',Glove:'sock',Paddle:'paddle',Towel:'paper',Cap:'cap',Swatch:'paper',Mug:'mug',Coaster:'cracker',Teaspoon:'spoon','Paper hat':'cap',Confetti:'confetti',Clock:'clock',Notebook:'book',Pencil:'pencil',Calendar:'book',Slipper:'sock',Scarf:'ribbon',Blanket:'paper',Bookmark:'tag',Glasses:'glasses',Book:'book'};
-  $('caseEvidence').replaceChildren(...p.items.map(item=>{const x=el('div','evidence-item');const icon=el('i','evidence-doodle '+(types[item]||'paper'));icon.setAttribute('aria-hidden','true');x.append(icon,el('span','',item));return x}));
   const form=$('caseForm');form.replaceChildren();
+  const table=el('table','scratch-table'),thead=el('thead'),head=el('tr'),tbody=el('tbody');
+  const empty=el('th','suspect-column','');empty.setAttribute('scope','col');head.append(empty);
   const categories=[['Object',p.items],['Room',p.rooms],['Time',p.times]];
+  for(const [label] of categories){const th=el('th','',label);th.setAttribute('scope','col');head.append(th)}
+  thead.append(head);table.append(thead,tbody);
   p.names.forEach((name,i)=>{
-    const row=el('div','suspect-row'),heading=el('div','suspect-heading');
-    const mark=el('span','suspect-mark '+catClass(name));mark.setAttribute('aria-hidden','true');
-    if(catClass(name)==='human')mark.textContent=name[0];
-    heading.append(mark,el('strong','',name));row.append(heading);
-    const fields=el('div','suspect-fields');
+    const row=el('tr'),heading=el('th','scratch-suspect');heading.setAttribute('scope','row');heading.setAttribute('aria-label',name);
+    const full=el('span','suspect-full',name),initial=el('abbr','suspect-initial',name[0]);initial.title=name;
+    heading.append(full,initial);row.append(heading);
     categories.forEach(([label,values],d)=>{
-      const wrap=el('label','case-field');wrap.append(el('span','field-label',label));
-      const select=el('select','case-select');select.dataset.row=i;select.dataset.col=d;select.setAttribute('aria-label',name+' — '+label);
-      const blank=el('option','','—');blank.value='-1';select.append(blank);
-      values.forEach((v,j)=>{const o=el('option','',v);o.value=String(j);select.append(o)});
-      select.addEventListener('change',()=>{const s=state();if(s.finished)return;s.rows[i][d]=Number(select.value);s.moves++;message='';bad=false;save();render()});
-      wrap.append(select);fields.append(wrap);
-    });row.append(fields);form.append(row);
+      const cell=el('td','scratch-cell');
+      values.forEach((value,j)=>{
+        const b=newButton(value,'scratch-choice',()=>markChoice(i,d,j));
+        b.dataset.row=i;b.dataset.col=d;b.dataset.choice=j;
+        cell.append(b);
+      });row.append(cell);
+    });tbody.append(row);
   });
+  form.append(table);
+}
+function markChoice(i,d,j){
+  const s=state();if(s.finished)return;
+  s.marks=L.cycleMark(s.marks,i,d,j);s.rows=L.rowsFromMarks(s.marks);s.moves++;
+  message='';bad=false;save();render();
 }
 function renderCase(s){
   const p=edition().suspects,filled=s.rows.flat().filter(v=>v>=0).length;
   $('scoreLabel').textContent=p.names.length+' suspects · '+p.clues.length+' clues';
-  $('parLabel').textContent=filled+' / '+p.names.length*3+' entries';
-  for(const select of $('caseForm').querySelectorAll('select')){
-    const i=Number(select.dataset.row),d=Number(select.dataset.col);
-    select.value=String(s.rows[i][d]);select.disabled=s.finished;
+  $('parLabel').textContent=filled+' / '+p.names.length*3+' confirmed';
+  const cats=['Object','Room','Time'],values=[p.items,p.rooms,p.times];
+  for(const b of $('caseForm').querySelectorAll('.scratch-choice')){
+    const i=Number(b.dataset.row),d=Number(b.dataset.col),j=Number(b.dataset.choice),v=s.marks[i][d][j];
+    b.classList.toggle('choice-crossed',v===1);
+    b.classList.toggle('choice-confirmed',v===2);
+    b.setAttribute('aria-label',p.names[i]+', '+cats[d]+': '+values[d][j]+' — '+['possible, tap to rule out','ruled out, tap to confirm','confirmed, tap to clear'][v]);
+    b.disabled=s.finished;
   }
   $('caseCheck').hidden=s.finished;$('caseCheck').disabled=filled<p.names.length*3;
   $('caseForm').classList.toggle('case-closed',s.finished);
@@ -203,6 +226,9 @@ $('caseCheck').addEventListener('click',()=>{
 // drawn with CSS on the tiles, and pointer capture lets a finger draw continuously.
 const obstacleLabels={plant:'Houseplant',yarn:'Ball of yarn',stool:'Stool',mouse:'Toy mouse',book:'Book',basket:'Basket'};
 const catNames=['Marigold','Winston'];
+function piece(name){
+  const img=el('img','board-piece piece-'+name);img.src='assets/pieces-'+name+'.webp';img.alt='';img.draggable=false;return img
+}
 function buildCradle(){
   const p=edition().cradle,board=$('cradleBoard');
   $('cradleTitle').textContent=p.title;$('cradleCaption').textContent=p.caption;
@@ -211,11 +237,11 @@ function buildCradle(){
     const block=p.blocks.find(b=>b[0]===i),b=newButton('','floor-tile',e=>{if(!e.detail)moveTrail(i,true)});
     b.dataset.cell=i;
     const contents=el('span','tile-contents');b.append(contents);
-    if(block){b.classList.add('obstacle-tile');b.disabled=true;contents.append(el('i','obstacle '+block[1]));}
+    if(block){b.classList.add('obstacle-tile');b.disabled=true;contents.append(piece(block[1]));}
     else{
       const start=p.ends.findIndex(pair=>pair[0]===i),bed=p.ends.findIndex(pair=>pair[1]===i);
-      if(start>=0)contents.append(el('i','floor-cat '+(start?'winston':'marigold')));
-      if(bed>=0)contents.append(el('i','floor-bed '+(bed?'winston':'marigold')));
+      if(start>=0)contents.append(piece(start?'winston':'marigold'));
+      if(bed>=0)contents.append(piece(bed?'black-bed':'orange-bed'));
     }
     board.append(b);
   }
@@ -224,10 +250,12 @@ function renderCradle(s){
   const p=edition().cradle,board=$('cradleBoard'),used=s.paths[0].length+s.paths[1].length,open=p.size*p.size-p.blocks.length;
   $('scoreLabel').textContent=used+' / '+open+' tiles';
   $('parLabel').textContent=s.paths.filter((q,k)=>q.at(-1)===p.ends[k][1]).length+' / 2 cats home';
+  board.classList.toggle('paw-mode',trailStyle==='paws');
+  $('trailLines').setAttribute('aria-pressed',String(trailStyle==='lines'));$('trailPaws').setAttribute('aria-pressed',String(trailStyle==='paws'));
   for(const b of board.children){
     const i=Number(b.dataset.cell),block=p.blocks.find(b=>b[0]===i),contents=b.lastElementChild;
     if(block){b.setAttribute('aria-label',obstacleLabels[block[1]]+', row '+(Math.floor(i/p.size)+1)+', column '+(i%p.size+1));continue}
-    for(const t of [...b.querySelectorAll('.trail-line,.trail-dot')])t.remove();
+    for(const t of [...b.querySelectorAll('.trail-line,.trail-dot,.trail-paw')])t.remove();
     b.classList.remove('trail-orange','trail-black','trail-active','trail-tip');
     const k=s.paths.findIndex(q=>q.includes(i)),start=p.ends.findIndex(pair=>pair[0]===i),bed=p.ends.findIndex(pair=>pair[1]===i);
     let label=start>=0?catNames[start]+' start':bed>=0?catNames[bed]+' bed':'Open floor';
@@ -237,7 +265,21 @@ function renderCradle(s){
       if(activeTrail===k&&!s.finished)b.classList.add('trail-active');
       if(q.at(-1)===i&&!s.finished)b.classList.add('trail-tip');
       for(const v of links){const dir=v===i-p.size?'north':v===i+p.size?'south':v===i-1?'west':'east';b.insertBefore(el('span','trail-line '+dir),contents)}
-      if(start<0&&bed<0)b.insertBefore(el('span','trail-dot'),contents);
+      if(start<0&&bed<0){
+        b.insertBefore(el('span','trail-dot'),contents);
+        // Stagger two prints on the incoming/outgoing halves of each tile.
+        // Their toes follow the direction of walking, including at corners.
+        const vectors={north:[0,-1,0],east:[1,0,90],south:[0,1,180],west:[-1,0,270]};
+        function paw(v,incoming){
+          const dir=v===i-p.size?'north':v===i+p.size?'south':v===i-1?'west':'east';
+          const [x,y,angle]=vectors[dir],mark=el('span','trail-paw');
+          mark.style.setProperty('--paw-x',(50+x*22-y*8)+'%');mark.style.setProperty('--paw-y',(50+y*22+x*8)+'%');
+          mark.style.setProperty('--paw-angle',(angle+(incoming?180:0))+'deg');
+          b.insertBefore(mark,contents);
+        }
+        if(q[j-1]!==undefined)paw(q[j-1],true);
+        if(q[j+1]!==undefined)paw(q[j+1],false);
+      }
       label+=(start<0&&bed<0?', '+catNames[k]+' trail':'');
     }
     b.setAttribute('aria-label',label+', row '+(Math.floor(i/p.size)+1)+', column '+(i%p.size+1));
@@ -245,6 +287,11 @@ function renderCradle(s){
   }
   board.classList.toggle('cradle-solved',s.finished);$('cradleInstructions').hidden=s.finished;
 }
+for(const [id,mode] of [['trailLines','lines'],['trailPaws','paws']])$(id).addEventListener('click',()=>{
+  if(game!=='cradle')return;trailStyle=mode;
+  try{localStorage.setItem('daily-meow:trail-style',mode)}catch{}
+  renderCradle(state());
+});
 function moveTrail(cell,begin){
   if(game!=='cradle')return false;
   const s=state(),p=edition().cradle;if(s.finished)return false;

@@ -62,5 +62,15 @@
   const localDate=(date=new Date())=>[date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-');
   const dateShift=(date,n)=>{const d=new Date(date+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
   const displayDate=(date)=>new Date(date+'T12:00:00').toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
-  globalThis.MEOW_ENGINE={dictionary,neighbors,distances,route,swap,cyclePar,isSolved,changeCount,localDate,dateShift,displayDate};
+  // Replay the rally into a route stack. Immediate reversals pop the stack,
+  // but the complete rally remains unchanged so every shot is counted.
+  function rallyRoute(path){
+    const trail=[];
+    for(const word of path){
+      if(trail.length>1&&word===trail.at(-2))trail.pop();
+      else trail.push(word);
+    }
+    return trail;
+  }
+  globalThis.MEOW_ENGINE={rallyRoute,dictionary,neighbors,distances,route,swap,cyclePar,isSolved,changeCount,localDate,dateShift,displayDate};
 })();
