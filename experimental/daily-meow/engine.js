@@ -29,17 +29,25 @@
     }
     cache.set(target,dist); return dist;
   };
+  // Among equally short paths, prefer one whose least familiar intermediate
+  // word is still familiar; break ties by total log popularity.
   const route=(start,target)=>{
     const d=distances(target);
     if(!d.has(start)) return null;
-    const path=[start];
-    while(path.at(-1)!==target){
-      const w=path.at(-1);
-      const options=neighbors(w).filter(n=>d.get(n)===d.get(w)-1)
-        .sort((a,b)=>(popularity[b]||0)-(popularity[a]||0)||a.localeCompare(b));
-      path.push(options[0]);
+    const memo=new Map([[target,{path:[target],floor:Infinity,score:0}]]);
+    function best(w){
+      if(memo.has(w))return memo.get(w);
+      let winner=null;
+      for(const n of neighbors(w)){
+        if(d.get(n)!==d.get(w)-1)continue;
+        const suffix=best(n),p=n===target?Infinity:(popularity[n]||0);
+        const option={path:[w,...suffix.path],floor:Math.min(p,suffix.floor),score:suffix.score+(n===target?0:Math.log1p(p))};
+        if(!winner||option.floor>winner.floor||option.floor===winner.floor&&(option.score>winner.score||option.score===winner.score&&option.path.join().localeCompare(winner.path.join())<0))winner=option;
+      }
+      memo.set(w,winner);
+      return winner;
     }
-    return path;
+    return best(start).path;
   };
   function swap(order, i, j){const a=order.slice();[a[i],a[j]]=[a[j],a[i]];return a}
   function cyclePar(order) {

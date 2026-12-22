@@ -21,6 +21,7 @@ for(let i=0;i<editions.length;i++){
  assert.equal(route[0],e.dink[0]);assert.equal(route.at(-1),e.dink[1]);
  assert(route.every((w,i)=>!i||E.changeCount(w,route[i-1])===1));
  assert.equal(route.length-1,E.distances(e.dink[1]).get(e.dink[0]));
+ if(e.date>'2026-12-22')assert(route.length-1>=4,'Revised editions must be Par 4 or above');
  console.log(e.date+'  Purr par '+swaps+'  Dink par '+(route.length-1)+'  '+route.join(' → '));
 }
 console.log(editions.length+' editions verified.');

@@ -108,3 +108,18 @@ dialog::backdrop{background:#28282290}
 @media(min-width:600px){.app{max-width:760px}.poster-body{padding:15px}.poster-description{min-height:0}.editor-note{grid-template-columns:110px 1fr}.game-header{grid-template-columns:115px 1fr}.game-open{max-width:570px}.key{height:48px}.court-half{min-height:114px}}
 @media(max-width:360px){.app{padding-inline:10px}.poster-grid{gap:9px}.poster-body{padding:8px}.poster-title{font-size:15px}.poster-description{font-size:12px}.edition-progress{font-size:11px}.dot{width:11px;height:11px}.game-header{grid-template-columns:65px 1fr}.scorebar{gap:5px;font-size:13px}.pair{padding:2px;gap:3px}.columns{gap:3px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+/* Compact completion: the keyboard and input feedback collapse when Dink is solved. */
+.result{margin-top:13px}
+.result .optimal{overflow-wrap:anywhere}
+.result-actions .action{flex:1}
+.game-open .path{max-height:100px;overflow:auto}
+@media(max-width:480px){
+ .game-header{margin-block:10px 11px}
+ .scorebar{margin-bottom:10px}
+ .court{padding:8px;margin-bottom:10px}
+ .court-half{min-height:87px;gap:6px}
+ .result{padding:12px;margin-top:12px}
+ .result h2{font-size:25px}
+ .result-top{grid-template-columns:58px 1fr;gap:9px}
+}
