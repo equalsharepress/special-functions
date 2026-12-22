@@ -101,8 +101,8 @@ resumed=harness(JSON.parse(store['fox-and-fern.high-lake.v1']));
 assert.equal(resumed.run('state.sound'),true);
 assert.equal(resumed.run('state.activeTrail'),'shore');
 assert.equal(resumed.run('state.round.found[0]'),wildlifeId);
-run('renderTrails()');assert.equal(get('trail-list').children.length,9);
-assert.equal(get('trail-list').children.filter(b=>b.disabled).length,5);
+run('renderTrails()');assert.equal(get('trail-list').children.length,7);
+assert.equal(get('trail-list').children.filter(b=>b.disabled).length,3);
 assert.equal(run('switchTrail("winter")'),false);
 // All three new habitats purchase and show visitors only after purchase.
 run('state.leaves=500;renderHaven()');
@@ -412,3 +412,53 @@ assert(reloadedGod.run('testMode&&state.leaves>=10000'));assert.equal(reloadedGo
 assert.equal(reloadedGod.run('toggleTestMode()'),false);assert.equal(reloadedGod.run('state.leaves'),27);assert.equal(reloadedGod.run('state.built.length'),0);
 assert.equal(reloadedGod.store['fox-and-fern.high-lake.v1'],norm);assert.equal(Object.keys(god.session).length,0);
 console.log('v0.9: new trail unlocks/iris and shoreline positions, default settings, seasonal crops and recipes, greenhouse and flower yields, all habitat upgrades, bouquet consume-on-finish and persistence, reversible isolated testing sandbox passed.');
+
+// 1.0: keep late surprises hidden, preserve seasonal tree ownership, and let scenery motion be independent.
+const h10=harness(),r10=h10.run,g10=h10.get;
+r10('renderTrails();renderHaven()');
+assert.equal(g10('trail-list').children.length,4);assert.equal(g10('trail-list').children.filter(b=>b.disabled).length,3);
+assert.equal(g10('buildings').children.length,7);assert.equal(g10('haven-progress').textContent,'0 / 7 built');
+assert(!g10('buildings').children.some(b=>b.id==='build-friendship-tree'));
+for(let walks=0;walks<=20;walks++){
+ r10('state.trips='+walks+';renderTrails()');
+ const open=r10('trails.filter(trailUnlocked).length'),locked=g10('trail-list').children.filter(b=>b.disabled).length;
+ assert.equal(locked,Math.min(3,9-open));assert.equal(g10('trail-list').children.length,open+locked);
+}
+r10('state.trips=11;state.leaves=400;renderHaven()');assert(!g10('buildings').children.some(b=>b.id==='build-friendship-tree'));
+r10('state.trips=12;setSeason("winter")');const treeRow=g10('buildings').children.find(b=>b.id==='build-friendship-tree');
+assert(treeRow);assert.equal(treeRow.children[1].children[0].textContent,'Christmas tree');assert.equal(g10('haven-progress').textContent,'0 / 8 built');
+assert(!g10('haven-world').children.some(b=>b.dataset.build==='friendship-tree'));treeRow.children[2].onclick();
+assert.equal(r10('state.leaves'),280);treeRow.children[2].onclick();assert.equal(r10('state.leaves'),280);
+let tree=g10('haven-world').children.find(b=>b.dataset.build==='friendship-tree');
+assert.equal(tree.children[0].dataset.sprite,'winter-friendship-tree');assert.equal(tree.querySelectorAll('.tree-light').length,8);
+assert.equal(tree.style.left,'61%');assert.equal(tree.style.top,'28%');
+r10('setSeason("summer")');
+tree=g10('haven-world').children.find(b=>b.dataset.build==='friendship-tree');assert.equal(tree.children[0].dataset.sprite,'friendship-tree');
+assert.equal(tree.querySelectorAll('.tree-light').length,0);assert.equal(g10('buildings').children.find(b=>b.id==='build-friendship-tree').children[1].children[0].textContent,'Friendship tree');
+const re10=harness(JSON.parse(h10.store['fox-and-fern.high-lake.v1']));assert(re10.run('state.built.includes("friendship-tree")&&state.scenery'));
+r10('switchTrail("winter");setSeason("winter");renderForest()');
+assert.equal(g10('forest-world').querySelectorAll('.flake').length,18);
+assert.equal(g10('haven-world').querySelectorAll('.flake').length,18);
+g10('scenery-toggle').onclick();assert(r10('!state.scenery&&state.motion&&state.ambient&&state.sound'));
+assert.equal(g10('forest-world').querySelectorAll('.ambient-layer').length,0);assert.equal(g10('haven-world').querySelectorAll('.ambient-layer').length,0);
+assert.equal(g10('haven-world').dataset.scenery,'off');
+assert(!harness(JSON.parse(h10.store['fox-and-fern.high-lake.v1'])).run('state.scenery'));
+g10('scenery-toggle').onclick();assert(r10('state.scenery'));assert.equal(g10('forest-world').querySelectorAll('.flake').length,18);
+r10('state.activeTrail="mosswood";state.round=freshRound();renderForest()');
+assert.equal(g10('forest-world').querySelectorAll('.fall-leaf').length,5);
+// The scene uses a winter-only window overlay and individual stems attached to a fixed-mouth vessel.
+r10('state.built.push("clinic");state.flowers={violet:2,susan:2,clover:2,aster:2};openTab("refuge");addFlower("violet");addFlower("susan");addFlower("aster")');
+let w=g10('refuge-world');assert.equal(w.querySelectorAll('.refuge-window').length,1);
+assert.equal(w.querySelectorAll('.refuge-window')[0].src,'refuge-winter-window.webp');
+assert.equal(w.querySelectorAll('.refuge-vase')[0].dataset.sprite,'refuge-vase');
+assert.equal(w.querySelectorAll('.bouquet-stem').length,3);
+assert.deepEqual(w.querySelectorAll('.bouquet-stem').map(e=>e.dataset.sprite),['stem-violet','stem-susan','stem-aster']);
+assert(r10('finishBouquet()'));r10('setSeason("summer");openTab("refuge")');
+assert.equal(w.querySelectorAll('.refuge-window').length,0);assert.equal(w.querySelectorAll('.bouquet-stem').length,3);
+assert.equal(r10('state.bouquets'),1);assert.equal(r10('state.lastBouquet.length'),3);
+const old10=JSON.parse(h10.store['fox-and-fern.high-lake.v1']);delete old10.scenery;
+assert(harness(old10).run('state.scenery'));
+for(const asset of ['refuge-room.webp','refuge-winter-window.webp','refuge-vase.webp','friendship-tree.webp','bouquet-stems.webp']){
+ const data=fs.readFileSync(require('path').join(__dirname,'..',asset));assert.equal(data.toString('ascii',0,4),'RIFF');assert.equal(data.toString('ascii',8,12),'WEBP');
+}
+console.log('1.0: progressive locked-trail reveal at every stage, hidden tree, exact-once build and seasonal skins, separate persisted scenery settings, winter refuge view and anchored flower sprites, persisted bouquet, and new WebP assets passed.');
