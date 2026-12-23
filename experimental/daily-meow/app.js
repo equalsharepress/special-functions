@@ -17,8 +17,6 @@ const gameKeys=Object.keys(names), gamesFor=(e=edition())=>e?gameKeys.filter(g=>
 const artClasses={purr:'purr-art',dink:'dink-art',suspects:'suspects-art',cradle:'cradle-art'};
 const intro={purr:'Tap two letter columns to swap them. Solve both clues.',dink:'Change one letter per shot to reach the target word.',suspects:'Match each suspect to an object, a room and a time.',cradle:'Find two trails that cover the entire floor.'};
 let activeTrail=-1,drag=null;
-// Temporary visual comparisons are confined to the separate preview mode.
-let previewConfirmShape='pill';
 const completed=s=>!!s?.finished;
 // Preserve already published puzzles and discard only incompatible future preview progress.
 function puzzleKey(g,e=edition()){
@@ -28,7 +26,7 @@ function puzzleKey(g,e=edition()){
 function keyMatches(g,s,e=edition()){
   if(!e?.[g]||!s)return false;
   if(!s.puzzleKey)return false;
-  return (g==='cradle'?L.normalizeCradleKey(s.puzzleKey):s.puzzleKey)===puzzleKey(g,e);
+  return (g==='cradle'?L.normalizeCradleKey(s.puzzleKey):g==='suspects'?L.normalizeCaseKey(s.puzzleKey):s.puzzleKey)===puzzleKey(g,e);
 }
 function stateFor(g){
   const s=bucket()[date]?.[g];
@@ -45,7 +43,7 @@ function fresh(g){
 }
 function validState(g,s){
   if(!edition()?.[g]||!s||!keyMatches(g,s)||!Number.isInteger(s.moves)||s.moves<0||!Number.isInteger(s.hints)||s.hints<0||!Number.isInteger(s.undos)||s.undos<0)return false;
-  if(g==='suspects')return s.puzzleKey===puzzleKey(g)&&L.validCaseRows(edition().suspects,s.rows)&&Number.isInteger(s.checks)&&s.checks>=0&&(!s.marks||L.validMarks(edition().suspects,s.marks,s.rows))&&(!s.finished||L.caseSolved(edition().suspects,s.rows));
+  if(g==='suspects')return L.validCaseRows(edition().suspects,s.rows)&&Number.isInteger(s.checks)&&s.checks>=0&&(!s.marks||L.validMarks(edition().suspects,s.marks,s.rows))&&(!s.finished||L.caseSolved(edition().suspects,s.rows));
   if(g==='cradle')return L.validTrails(edition().cradle,s.paths)&&!!s.finished===L.trailsSolved(edition().cradle,s.paths);
   if(g==='purr'){
     const n=edition().purr.order.length, validOrder=o=>Array.isArray(o)&&o.length===n&&new Set(o).size===n&&o.every(v=>Number.isInteger(v)&&v>=0&&v<n);
@@ -177,7 +175,7 @@ $('reverseShot').addEventListener('click',()=>{
 // The scratchpad records deductions, never evaluates individual marks.
 function buildCase(){
   const p=edition().suspects;
-  $('caseStyleTest').hidden=!preview;applyConfirmationShape();
+  $('scratchpad').classList.remove('deduction-no');
   $('caseTitle').textContent=p.title;$('caseStory').textContent=p.story+' Each suspect moved a different object, in a different room, at a different time.';
   $('caseClues').replaceChildren(...p.clues.map(c=>el('li','',c.text)));
   const form=$('caseForm');form.replaceChildren();
@@ -203,6 +201,7 @@ function buildCase(){
 }
 function markChoice(i,d,j){
   const s=state();if(s.finished)return;
+  $('scratchpad').classList.remove('deduction-no');
   s.marks=L.cycleMark(s.marks,i,d,j);s.rows=L.rowsFromMarks(s.marks);s.moves++;
   message='';bad=false;save();render();
 }
@@ -219,23 +218,27 @@ function renderCase(s){
     b.disabled=s.finished;
   }
   $('caseCheck').hidden=s.finished;$('caseCheck').disabled=filled<p.names.length*3;
-  $('caseForm').classList.toggle('case-closed',s.finished);
+  $('scratchpad').classList.toggle('case-closed',s.finished);
+}
+let shakeTimer;
+function shakeDeductions(){
+  const pad=$('scratchpad');
+  clearTimeout(shakeTimer);
+  pad.classList.remove('deduction-no');
+  void pad.offsetWidth; // Restart the short animation on consecutive checks.
+  pad.classList.add('deduction-no');
+  shakeTimer=setTimeout(()=>pad.classList.remove('deduction-no'),360);
 }
 $('caseCheck').addEventListener('click',()=>{
   if(game!=='suspects')return;const s=state(),p=edition().suspects;if(s.finished)return;
-  if(!L.completeCase(p,s.rows)){feedback('Each object, room and time must be used exactly once.',true);return}
+  if(!L.completeCase(p,s.rows)){feedback('Each object, room and time must be used exactly once.',true);shakeDeductions();return}
   s.checks++;
-  if(L.caseSolved(p,s.rows)){s.finished=true;s.finishedAt=new Date().toISOString();s.perfect=false;message='';bad=false}
-  else {message='Not quite. One or more clues do not fit your deductions.';bad=true}
+  if(L.caseSolved(p,s.rows)){
+    $('scratchpad').classList.remove('deduction-no');
+    s.finished=true;s.finishedAt=new Date().toISOString();s.perfect=false;message='';bad=false
+  }
+  else {message='Not quite. One or more clues do not fit your deductions.';bad=true;shakeDeductions()}
   save();render();
-});
-function applyConfirmationShape(){
-  const oval=preview&&previewConfirmShape==='oval';
-  document.querySelector('.scratchpad').classList.toggle('oval-confirmations',oval);
-  $('confirmOval').checked=oval;$('confirmPill').checked=!oval;
-}
-for(const [id,shape] of [['confirmPill','pill'],['confirmOval','oval']])$(id).addEventListener('change',()=>{
-  if(!preview||game!=='suspects'||!$(id).checked)return;previewConfirmShape=shape;applyConfirmationShape();
 });
 // The board keeps real buttons for keyboard and tap accessibility; directional
 // pawprints mark the trails, and pointer capture lets a finger draw continuously.

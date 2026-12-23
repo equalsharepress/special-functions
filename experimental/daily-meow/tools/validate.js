@@ -38,7 +38,10 @@ const L=globalThis.MEOW_LOGIC,logic=globalThis.MEOW_LOGIC_EDITIONS;
 for(const [date,{suspects,cradle}] of Object.entries(logic)){
  assert(seen.has(date),'Logic puzzle must have a word-puzzle edition');
  const n=suspects.names.length;
- assert([3,4].includes(n));
+ assert.equal(n,3,date+" must have three suspects");
+ assert.deepEqual(suspects.times,["Breakfast","Lunch","Dinner"]);
+ const legacy={...suspects,times:["Breakfast","Lunch","Evening"],clues:suspects.clues.map(c=>({...c,text:c.text.replace(/at dinner/g,"in the evening")}))};
+ assert.equal(L.normalizeCaseKey(JSON.stringify(legacy)),JSON.stringify(suspects));
  for(const list of [suspects.names,suspects.items,suspects.rooms,suspects.times])assert.equal(new Set(list).size,n);
  for(const cl of suspects.clues)assert(cl.text&&[cl.a,cl.b].every(([d,i])=>d>=0&&d<=3&&i>=0&&i<n));
  const sol=L.solveCase(suspects);assert.equal(sol.length,1,date+' mystery must have a unique answer');
@@ -52,9 +55,7 @@ for(const [date,{suspects,cradle}] of Object.entries(logic)){
  marks=L.cycleMark(marks,0,0,1);assert.equal(L.rowsFromMarks(marks)[0][0],-1);
  const migrated=L.marksFromRows(sol[0],n);
  assert(L.validMarks(suspects,migrated,sol[0]));assert(L.caseSolved(suspects,L.rowsFromMarks(migrated)));
- if(date>='2026-12-25'&&date<='2026-12-31')assert.equal(n,3,'Opening week uses three suspects');
- if(['2027-01-02','2027-01-12','2027-01-22','2027-02-01','2027-02-11','2027-02-21'].includes(date))assert.equal(cradle.size,7,'Experimental larger board');
- else if(date>'2026-12-22')assert.equal(cradle.size,6);
+ assert.equal(cradle.size,6,date+" must have a 6×6 board");
  const geometry=L.cradleKey(cradle);
  assert.equal(L.normalizeCradleKey(JSON.stringify(cradle)),geometry,'Migrate legacy full-puzzle keys');
  const decoration={...cradle,title:'Different title',caption:'Different caption',blocks:cradle.blocks.map(([i])=>[i,'turtle'])};

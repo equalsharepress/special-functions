@@ -185,15 +185,16 @@ dialog::backdrop{background:#28282290}
 .scratch-choice+ .scratch-choice{margin-top:2px}
 .choice-crossed{color:#827b6b!important;text-decoration:line-through;text-decoration-thickness:1.7px;text-decoration-color:#9c7861;font-weight:400}
 .choice-confirmed{color:#224e48!important;border-color:#39766d!important;border-radius:999px!important;background:#e1ead8!important;font-weight:800!important}
-.scratchpad.oval-confirmations .choice-confirmed{border-radius:48% 52% 49% 51% / 52% 48% 52% 48%!important}
 .scratch-choice:focus:not(:focus-visible){outline:none}
 .scratch-choice:disabled{opacity:1}
-.case-style-test{margin:10px 0 0;color:#655d4c;font-size:12px;text-align:center}
-.case-style-test summary{cursor:pointer;font-weight:700;padding:6px 0;min-height:28px}
-.shape-options{display:flex;gap:20px;justify-content:center;margin:6px 0}
-.shape-options label{display:flex;align-items:center;gap:6px;min-height:30px}
-.shape-options input{width:17px;height:17px;accent-color:var(--teal)}
 .case-check{width:100%}
+/* Correct deductions get a quiet, dark-ink finish. The incorrect check
+   shakes every confirmation as one set; it conveys no per-cell hints. */
+.case-closed .choice-confirmed{color:#fff6e4!important;border-color:#224e48!important;background:#224e48!important}
+@media(prefers-reduced-motion:no-preference){
+ .scratchpad.deduction-no .choice-confirmed{animation:deduction-no .32s ease-in-out}
+}
+@keyframes deduction-no{0%,100%{transform:translateX(0)}12.5%,62.5%{transform:translateX(-2px)}37.5%,87.5%{transform:translateX(2px)}}
 .case-closed .scratch-choice:not(.choice-confirmed){opacity:.7}
 @media(max-width:520px){
  .suspect-column{width:35px}

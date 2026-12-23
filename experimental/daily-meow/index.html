@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#f6eedd"/>
 <meta name="description" content="A little daily wordplay and logic with Marigold and Winston."/>
 <title>The Daily Meow</title>
-<link rel="stylesheet" href="style.css?v=6.1"/>
+<link rel="stylesheet" href="style.css?v=7"/>
 </head>
 <body>
 <main id="app" class="app">
@@ -79,19 +79,12 @@
         <ol id="caseClues" class="case-clues"></ol>
         
       </article>
-      <section class="scratchpad" aria-labelledby="scratchTitle">
+      <section id="scratchpad" class="scratchpad" aria-labelledby="scratchTitle">
         <div class="scratch-header"><img class="scratch-icon" src="assets/pieces-pencil.webp" alt=""><div><h2 id="scratchTitle">Scratchpad</h2><p class="scratch-instructions">Tap a choice to cycle through:</p></div></div>
         <div class="scratch-key" aria-hidden="true"><span>Possible</span><span class="choice-crossed">Ruled out</span><span class="choice-confirmed">Confirmed</span></div>
         <div id="caseForm" class="case-form"></div>
       </section>
       <button id="caseCheck" class="action case-check" type="button">Check deductions</button>
-      <details id="caseStyleTest" class="case-style-test" hidden>
-        <summary>Compare confirmation shapes</summary>
-        <div class="shape-options">
-          <label><input type="radio" name="confirm-shape" id="confirmPill" value="pill" checked> Pill</label>
-          <label><input type="radio" name="confirm-shape" id="confirmOval" value="oval"> Oval</label>
-        </div>
-      </details>
     </div>
     <div id="cradlePanel" hidden>
       <div class="cradle-story"><h2 id="cradleTitle"></h2><p id="cradleCaption"></p></div>
@@ -109,8 +102,8 @@
 <script src="lexicon.js"></script>
 <script src="engine.js?v=6"></script>
 <script src="puzzles.js?v=6"></script>
-<script src="logic.js?v=6"></script>
-<script src="logic-puzzles.js?v=6"></script>
-<script src="app.js?v=6.1"></script>
+<script src="logic.js?v=7"></script>
+<script src="logic-puzzles.js?v=7"></script>
+<script src="app.js?v=7"></script>
 </body>
 </html>

@@ -22,7 +22,7 @@ const cap=s=>s[0].toUpperCase()+s.slice(1);
 function clueText(p,c){
  const [da,ia]=c.a,[db,ib]=c.b;
  const person=i=>p.names[i], item=i=>'the '+p.items[i].toLowerCase(), room=i=>'the '+p.rooms[i].toLowerCase();
- const time=i=>p.times[i]==='Evening'?'in the evening':'at '+p.times[i].toLowerCase();
+ const time=i=>'at '+p.times[i].toLowerCase();
  const incident=([d,i])=>d===0?person(i)+"'s caper":d===1?'the '+p.items[i].toLowerCase()+' incident':'the incident in '+room(i);
  if(c.op==='same'||c.op==='not'){
   const neg=c.op==='not',verb=neg?'was not':'was';
@@ -38,8 +38,9 @@ function clueText(p,c){
 }
 const permutations=n=>{const out=[];function recur(a,l){if(!l.length){out.push(a);return}for(const i of l)recur([...a,i],l.filter(j=>i!==j))}recur([],Array.from({length:n},(_,i)=>i));return out};
 function makeCase(title,story,human,items,rooms,index){
- const names=human==='Both'?['Marigold','Winston','Barb','Gary']:['Marigold','Winston',human],n=names.length;
- const p={title,story,names,items,rooms,times:n===4?['Breakfast','Lunch','Tea time','Evening']:['Breakfast','Lunch','Evening'],clues:[]};
+ assert(['Barb','Gary'].includes(human));
+ const names=['Marigold','Winston',human],n=names.length;
+ const p={title,story,names,items,rooms,times:['Breakfast','Lunch','Dinner'],clues:[]};
  assert.equal(items.length,n);assert.equal(rooms.length,n);
  const perms=permutations(n),all=[];for(const a of perms)for(const b of perms)for(const c of perms)all.push(a.map((v,i)=>[v,b[i],c[i]]));
  const solution=all[Math.floor(rand()*all.length)],refs=Array.from({length:4*n},(_,i)=>[Math.floor(i/n),i%n]),pool=[];
@@ -48,11 +49,11 @@ function makeCase(title,story,human,items,rooms,index){
   if(a[0]<3&&b[0]<3&&a!==b)for(const op of ['before','next']){const c={op,a,b};if(L.clueFits(solution,c))pool.push(c)}
  }
  let left=all,anchor=null;
- if(index%3!==2||n===4){const anchors=pool.filter(c=>c.op==='same'&&c.a[0]===0);anchor=anchors[Math.floor(rand()*anchors.length)];p.clues.push(anchor);left=left.filter(r=>L.clueFits(r,anchor))}
+ if(index%3!==2){const anchors=pool.filter(c=>c.op==='same'&&c.a[0]===0);anchor=anchors[Math.floor(rand()*anchors.length)];p.clues.push(anchor);left=left.filter(r=>L.clueFits(r,anchor))}
  while(left.length>1){
   let best=null;for(const c of pool){if(p.clues.includes(c))continue;
    const fit=left.filter(r=>L.clueFits(r,c));if(fit.length===left.length)continue;
-   const score=Math.abs(fit.length/left.length-(n===3?.42:.49))+(c.op==='same'?.025:c.op==='next'?.025:0)+rand()*.20;
+   const score=Math.abs(fit.length/left.length-.42)+(c.op==='same'?.025:c.op==='next'?.025:0)+rand()*.20;
    if(!best||score<best.score)best={c,fit,score};
   }
   assert(best);p.clues.push(best.c);left=best.fit;
@@ -95,9 +96,9 @@ function makeBoard(size,title,caption,required,index){
  }
  throw Error('No unique board for '+title)
 }
+if(require.main===module){
 // New Year's Eve is still opening week. Keep the holiday setting but use three suspects.
 outLogic['2026-12-31'].suspects=makeCase('Midnight Mischief','Three party objects went on unauthorized outings. The editors refuse to make resolutions.','Gary',['Bell','Paper hat','Clock'],['Hall','Den','Kitchen'],0);
-const bigDays=new Set(['2027-01-12','2027-01-22','2027-02-01','2027-02-11','2027-02-21']);
 for(let i=0;i<wordRows.length;i++){
  const date=E.dateShift('2027-01-04',i),[a,b,c,d,start,target]=wordRows[i];
  assert.equal(a.length,b.length,date+' word lengths');
@@ -106,7 +107,7 @@ for(let i=0;i<wordRows.length;i++){
  let order;do{order=shuffle(Array.from({length:a.length},(_,j)=>j))}while(E.cyclePar(order)<Math.max(3,a.length-3));
  outWords.push({date,purr:{words:[a,b],clues:[c,d],order},dink:[start,target]});
  const [title,story,human,items,rooms,boardTitle,caption,required]=logicRows[i];
- const suspects=makeCase(title,story,human,items.split(','),rooms.split(','),i),cradle=makeBoard(bigDays.has(date)?7:6,boardTitle,caption,required,i);
+ const suspects=makeCase(title,story,human,items.split(','),rooms.split(','),i),cradle=makeBoard(6,boardTitle,caption,required,i);
  outLogic[date]={suspects,cradle};console.log(date,a+'/'+b,route.length-1,suspects.names.length,suspects.clues.length,cradle.size);
 }
 assert.equal(outWords.at(-1).date,end);
@@ -115,3 +116,6 @@ if(process.argv.includes('--write')){
  fs.writeFileSync(__dirname+'/../puzzles.js','/* Curated calendar: Christmas launch through February 2027. */\nglobalThis.MEOW_EDITIONS = [\n'+outWords.map(e=>'  '+JSON.stringify(e)).join(',\n')+'\n];\n');
  fs.writeFileSync(__dirname+'/../logic-puzzles.js','/* Curated, solver-verified daily mysteries and floor plans. */\nglobalThis.MEOW_LOGIC_EDITIONS = {\n'+Object.entries(outLogic).map(([date,e])=>'  '+JSON.stringify(date)+':'+JSON.stringify(e)).join(',\n')+'\n};\n')
 }
+
+}
+module.exports={makeCase,makeBoard,canonical,boardKeys};
