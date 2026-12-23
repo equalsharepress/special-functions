@@ -183,11 +183,16 @@ dialog::backdrop{background:#28282290}
 .scratch-cell{vertical-align:top}
 .scratch-choice{display:block;width:100%;min-height:36px;border:1.8px solid transparent;border-radius:2px;background:transparent;color:var(--ink);font:inherit;font-size:13px;line-height:1.14;font-weight:600;text-align:center;padding:5px 3px;white-space:normal;overflow-wrap:normal;touch-action:manipulation;transition:color .1s,background .1s}
 .scratch-choice+ .scratch-choice{margin-top:2px}
-.scratch-choice:hover:not(:disabled){background:#efe0bf}
-.scratch-choice:active{background:#e6d6b2}
 .choice-crossed{color:#827b6b!important;text-decoration:line-through;text-decoration-thickness:1.7px;text-decoration-color:#9c7861;font-weight:400}
-.choice-confirmed{color:#224e48!important;border-color:#39766d!important;border-radius:48% 52% 49% 51% / 52% 48% 52% 48%!important;background:#e1ead8!important;font-weight:800!important}
+.choice-confirmed{color:#224e48!important;border-color:#39766d!important;border-radius:999px!important;background:#e1ead8!important;font-weight:800!important}
+.scratchpad.oval-confirmations .choice-confirmed{border-radius:48% 52% 49% 51% / 52% 48% 52% 48%!important}
+.scratch-choice:focus:not(:focus-visible){outline:none}
 .scratch-choice:disabled{opacity:1}
+.case-style-test{margin:10px 0 0;color:#655d4c;font-size:12px;text-align:center}
+.case-style-test summary{cursor:pointer;font-weight:700;padding:6px 0;min-height:28px}
+.shape-options{display:flex;gap:20px;justify-content:center;margin:6px 0}
+.shape-options label{display:flex;align-items:center;gap:6px;min-height:30px}
+.shape-options input{width:17px;height:17px;accent-color:var(--teal)}
 .case-check{width:100%}
 .case-closed .scratch-choice:not(.choice-confirmed){opacity:.7}
 @media(max-width:520px){
@@ -211,17 +216,9 @@ dialog::backdrop{background:#28282290}
 .piece-orange-bed,.piece-black-bed{width:96%;height:96%;inset:2%}
 .piece-yarn,.piece-stool,.piece-mouse,.piece-book,.piece-basket,.piece-turtle{width:92%;height:92%;inset:4%}
 .trail-orange{--trail:#d78943}.trail-black{--trail:#303330}
-/* Pawprints are the sole path representation. Tints are purely cosmetic. */
+/* Pawprints are the sole path representation. Every floor tile has the same paper color. */
 .trail-tip.trail-active::after{content:'';width:48%;height:48%;position:absolute;z-index:3;border:2px dashed #2e716b;border-radius:50%;pointer-events:none}
 .trail-paw{display:block;position:absolute;z-index:1;pointer-events:none;left:var(--paw-x);top:var(--paw-y);width:35%;height:35%;transform:translate(-50%,-50%) rotate(var(--paw-angle));background-color:var(--trail);mask:url('assets/paw.svg') center / contain no-repeat;-webkit-mask:url('assets/paw.svg') center / contain no-repeat}
-.shade-obstacles .floor-tile.obstacle-tile{background:#e9ddc3}
-.shade-trails .floor-tile.trail-orange:not(.endpoint-tile),.shade-endpoints .floor-tile.endpoint-orange{background:#fae8cc}
-.shade-trails .floor-tile.trail-black:not(.endpoint-tile),.shade-endpoints .floor-tile.endpoint-black{background:#e1ded1}
-.cradle-style-test{margin:13px auto 0;max-width:465px;color:#655d4c;font-size:12px}
-.cradle-style-test summary{cursor:pointer;font-weight:700;min-height:28px;padding:5px 0;text-align:center}
-.shading-options{display:flex;flex-wrap:wrap;gap:7px 12px;justify-content:center;padding:5px 3px 8px}
-.shading-options label{display:flex;align-items:center;gap:4px;min-height:30px}
-.shading-options input{width:17px;height:17px;accent-color:#32675e}
 .cradle-instructions{font-size:13px;text-align:center;line-height:1.35;color:#605c50;max-width:435px;margin:7px auto 0}
 @media(max-width:380px){.edition-bar{gap:4px}.edition-progress{font-size:11px;gap:3px}.edition-progress .dot{width:9px;height:9px}.case-notebook{padding:11px 10px 8px}.case-clues{font-size:13px}}
 .suspects-art,.cradle-art{aspect-ratio:1 / 1;background-size:200% auto}

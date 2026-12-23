@@ -3,7 +3,7 @@
 const E=globalThis.MEOW_ENGINE, L=globalThis.MEOW_LOGIC;
 const editions=globalThis.MEOW_EDITIONS.map(e=>({...e,...globalThis.MEOW_LOGIC_EDITIONS[e.date]}));
 const byDate=new Map(editions.map(x=>[x.date,x]));
-const KEY='daily-meow:edition-v1';
+const KEY='daily-meow:launch-2026';
 const $=id=>document.getElementById(id);
 let saved={real:{},preview:{}};
 try{const x=JSON.parse(localStorage.getItem(KEY)||'null');if(x&&typeof x==='object'&&x.real&&x.preview)saved=x}catch{}
@@ -18,7 +18,7 @@ const artClasses={purr:'purr-art',dink:'dink-art',suspects:'suspects-art',cradle
 const intro={purr:'Tap two letter columns to swap them. Solve both clues.',dink:'Change one letter per shot to reach the target word.',suspects:'Match each suspect to an object, a room and a time.',cradle:'Find two trails that cover the entire floor.'};
 let activeTrail=-1,drag=null;
 // Temporary visual comparisons are confined to the separate preview mode.
-const previewShading={obstacles:false,endpoints:false,trails:true};
+let previewConfirmShape='pill';
 const completed=s=>!!s?.finished;
 // Preserve already published puzzles and discard only incompatible future preview progress.
 function puzzleKey(g,e=edition()){
@@ -27,7 +27,7 @@ function puzzleKey(g,e=edition()){
 }
 function keyMatches(g,s,e=edition()){
   if(!e?.[g]||!s)return false;
-  if(!s.puzzleKey)return e.date<='2026-12-22'&&['purr','dink'].includes(g);
+  if(!s.puzzleKey)return false;
   return (g==='cradle'?L.normalizeCradleKey(s.puzzleKey):s.puzzleKey)===puzzleKey(g,e);
 }
 function stateFor(g){
@@ -81,7 +81,7 @@ function showHome(){
     $('completion').append(el('span','',finished+' / '+games.length+' solved'));$('completion').setAttribute('aria-label',finished+' of '+games.length+' puzzles solved');
   }
   $('posters').hidden=!edition();$('noEdition').hidden=!!edition();
-  if(!edition())$('noEdition').textContent='No edition for this date yet. Visit the Archive to play earlier puzzles or preview test editions.';
+  if(!edition())$('noEdition').textContent=date<editions[0].date?'The first Daily Meow arrives on Christmas Day, December 25! Visit the Archive and enable Test mode to preview the puzzles.':'No edition for this date yet. Visit the Archive to play earlier puzzles or preview test editions.';
   for(const g of gameKeys){document.querySelector('[data-game='+g+']').hidden=!games.includes(g);$(g+'Status').textContent=status(g)}
   window.scrollTo(0,0);
 }
@@ -177,6 +177,7 @@ $('reverseShot').addEventListener('click',()=>{
 // The scratchpad records deductions, never evaluates individual marks.
 function buildCase(){
   const p=edition().suspects;
+  $('caseStyleTest').hidden=!preview;applyConfirmationShape();
   $('caseTitle').textContent=p.title;$('caseStory').textContent=p.story+' Each suspect moved a different object, in a different room, at a different time.';
   $('caseClues').replaceChildren(...p.clues.map(c=>el('li','',c.text)));
   const form=$('caseForm');form.replaceChildren();
@@ -228,18 +229,25 @@ $('caseCheck').addEventListener('click',()=>{
   else {message='Not quite. One or more clues do not fit your deductions.';bad=true}
   save();render();
 });
+function applyConfirmationShape(){
+  const oval=preview&&previewConfirmShape==='oval';
+  document.querySelector('.scratchpad').classList.toggle('oval-confirmations',oval);
+  $('confirmOval').checked=oval;$('confirmPill').checked=!oval;
+}
+for(const [id,shape] of [['confirmPill','pill'],['confirmOval','oval']])$(id).addEventListener('change',()=>{
+  if(!preview||game!=='suspects'||!$(id).checked)return;previewConfirmShape=shape;applyConfirmationShape();
+});
 // The board keeps real buttons for keyboard and tap accessibility; directional
 // pawprints mark the trails, and pointer capture lets a finger draw continuously.
 const obstacleLabels={plant:'Houseplant',yarn:'Ball of yarn',stool:'Stool',mouse:'Toy mouse',book:'Book',basket:'Basket',turtle:'Toy terrapin'};
 const catNames=['Marigold','Winston'];
 function piece(name){
-  const img=el('img','board-piece piece-'+name);img.src='assets/pieces-'+name+'.webp';img.alt='';img.draggable=false;return img
+  const img=el('img','board-piece piece-'+name);img.src='assets/pieces-'+name+'.webp'+(name==='turtle'?'?v=6':'');img.alt='';img.draggable=false;return img
 }
 function buildCradle(){
   const p=edition().cradle,board=$('cradleBoard');
   $('cradleTitle').textContent=p.title;$('cradleCaption').textContent=p.caption;
   board.replaceChildren();board.style.setProperty('--size',p.size);
-  $('cradleStyleTest').hidden=!preview;applyCradleShading();
   for(let i=0;i<p.size*p.size;i++){
     const block=p.blocks.find(b=>b[0]===i),b=newButton('','floor-tile',e=>{if(!e.detail)moveTrail(i,true)});
     b.dataset.cell=i;
@@ -291,16 +299,6 @@ function renderCradle(s){
   }
   board.classList.toggle('cradle-solved',s.finished);$('cradleInstructions').hidden=s.finished;
 }
-function applyCradleShading(){
-  const b=$('cradleBoard');
-  const options=preview?previewShading:{obstacles:false,endpoints:false,trails:true};
-  for(const [key,id] of [['obstacles','shadeObstacles'],['endpoints','shadeEndpoints'],['trails','shadeTrails']]){
-    b.classList.toggle('shade-'+key,options[key]);$(id).checked=options[key];
-  }
-}
-for(const [key,id] of [['obstacles','shadeObstacles'],['endpoints','shadeEndpoints'],['trails','shadeTrails']])$(id).addEventListener('change',()=>{
-  if(!preview||game!=='cradle')return;previewShading[key]=$(id).checked;applyCradleShading();
-});
 function moveTrail(cell,begin){
   if(game!=='cradle')return false;
   const s=state(),p=edition().cradle;if(s.finished)return false;

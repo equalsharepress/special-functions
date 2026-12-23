@@ -2,7 +2,10 @@
 const assert=require('node:assert/strict');
 require('../lexicon.js');require('../engine.js');require('../puzzles.js');require('../logic.js');require('../logic-puzzles.js');
 const E=globalThis.MEOW_ENGINE, editions=globalThis.MEOW_EDITIONS;
-const seen=new Set();
+const seen=new Set(), dinkPairs=new Set(), purrPairs=new Set();
+assert.equal(editions.length,66);
+assert.equal(editions[0].date,"2026-12-25");
+assert.equal(editions.at(-1).date,"2027-02-28");
 for(let i=0;i<editions.length;i++){
  const e=editions[i],p=e.purr;
  assert(!seen.has(e.date));seen.add(e.date);
@@ -16,6 +19,8 @@ for(let i=0;i<editions.length;i++){
  while(!E.isSolved(order)){const i=order.findIndex((n,i)=>n!==i);order=E.swap(order,i,order.indexOf(i));swaps++}
  assert.equal(swaps,E.cyclePar(p.order));
  assert(e.dink.every(w=>E.dictionary.has(w)));
+ const dinkKey=[...e.dink].sort().join("|");assert(!dinkPairs.has(dinkKey));dinkPairs.add(dinkKey);
+ const purrKey=[...p.words].sort().join("|");assert(!purrPairs.has(purrKey));purrPairs.add(purrKey);
  const route=E.route(...e.dink);
  assert(route?.length>1);
  assert.equal(route[0],e.dink[0]);assert.equal(route.at(-1),e.dink[1]);
@@ -47,8 +52,8 @@ for(const [date,{suspects,cradle}] of Object.entries(logic)){
  marks=L.cycleMark(marks,0,0,1);assert.equal(L.rowsFromMarks(marks)[0][0],-1);
  const migrated=L.marksFromRows(sol[0],n);
  assert(L.validMarks(suspects,migrated,sol[0]));assert(L.caseSolved(suspects,L.rowsFromMarks(migrated)));
- if(date>='2026-12-22'&&date<='2026-12-28')assert.equal(n,3,'Opening week uses three suspects');
- if(date==='2027-01-02')assert.equal(cradle.size,7,'Experimental larger board');
+ if(date>='2026-12-25'&&date<='2026-12-31')assert.equal(n,3,'Opening week uses three suspects');
+ if(['2027-01-02','2027-01-12','2027-01-22','2027-02-01','2027-02-11','2027-02-21'].includes(date))assert.equal(cradle.size,7,'Experimental larger board');
  else if(date>'2026-12-22')assert.equal(cradle.size,6);
  const geometry=L.cradleKey(cradle);
  assert.equal(L.normalizeCradleKey(JSON.stringify(cradle)),geometry,'Migrate legacy full-puzzle keys');
@@ -72,5 +77,5 @@ for(const [date,{suspects,cradle}] of Object.entries(logic)){
  const shorter=L.trailStep(cradle,paths[0],1,paths[0][1][0],true);assert(shorter.paths[1].length===1&&!L.trailsSolved(cradle,shorter.paths));
  console.log(date+'  Mystery '+n+' suspects / '+suspects.clues.length+' clues  Cradle '+cradle.size+'×'+cradle.size+' / '+(cradle.size**2-cradle.blocks.length)+' tiles');
 }
-assert.equal(Object.keys(logic).length,editions.length-1);
+assert.equal(Object.keys(logic).length,editions.length);
 console.log(Object.keys(logic).length+' logic editions verified; each has exactly one solution per game.');

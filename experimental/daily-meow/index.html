@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#f6eedd"/>
 <meta name="description" content="A little daily wordplay and logic with Marigold and Winston."/>
 <title>The Daily Meow</title>
-<link rel="stylesheet" href="style.css?v=5"/>
+<link rel="stylesheet" href="style.css?v=6"/>
 </head>
 <body>
 <main id="app" class="app">
@@ -85,18 +85,17 @@
         <div id="caseForm" class="case-form"></div>
       </section>
       <button id="caseCheck" class="action case-check" type="button">Check deductions</button>
+      <details id="caseStyleTest" class="case-style-test" hidden>
+        <summary>Compare confirmation shapes</summary>
+        <div class="shape-options">
+          <label><input type="radio" name="confirm-shape" id="confirmPill" value="pill" checked> Pill</label>
+          <label><input type="radio" name="confirm-shape" id="confirmOval" value="oval"> Oval</label>
+        </div>
+      </details>
     </div>
     <div id="cradlePanel" hidden>
       <div class="cradle-story"><h2 id="cradleTitle"></h2><p id="cradleCaption"></p></div>
       <div id="cradleBoard" class="cradle-board" aria-label="Cat's Cradle floor plan"></div>
-      <details id="cradleStyleTest" class="cradle-style-test" hidden>
-        <summary>Compare board shading</summary>
-        <div class="shading-options">
-          <label><input id="shadeObstacles" type="checkbox"> Obstacles</label>
-          <label><input id="shadeEndpoints" type="checkbox"> Cats and beds</label>
-          <label><input id="shadeTrails" type="checkbox" checked> Pawprint trails</label>
-        </div>
-      </details>
       <p id="cradleInstructions" class="cradle-instructions">Tap or drag from a cat (or the tip of its trail) to its matching bed. Cover every open tile without crossing trails. Tap an earlier tile to shorten a trail.</p>
     </div>
     <p id="feedback" class="feedback" role="status" aria-live="polite"></p>
@@ -108,10 +107,10 @@
   <div id="dialogContent"></div>
 </dialog>
 <script src="lexicon.js"></script>
-<script src="engine.js?v=5"></script>
-<script src="puzzles.js?v=5"></script>
-<script src="logic.js?v=5"></script>
-<script src="logic-puzzles.js?v=5"></script>
-<script src="app.js?v=5"></script>
+<script src="engine.js?v=6"></script>
+<script src="puzzles.js?v=6"></script>
+<script src="logic.js?v=6"></script>
+<script src="logic-puzzles.js?v=6"></script>
+<script src="app.js?v=6"></script>
 </body>
 </html>
