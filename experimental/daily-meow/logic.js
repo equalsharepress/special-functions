@@ -37,6 +37,12 @@ function solveCase(p,limit=2){
 }
 const adjacent=(a,b,n)=>Math.abs(Math.floor(a/n)-Math.floor(b/n))+Math.abs(a%n-b%n)===1;
 function neighbors(i,n){return [i-n,i+n,i%n?i-1:-1,i%n<n-1?i+1:-1].filter(j=>j>=0&&j<n*n)}
+// Only geometry is part of a Cradle puzzle's identity. Art and story edits
+// are cosmetic, so an existing trail remains valid even when a mouse becomes yarn.
+function cradleKey(p){return JSON.stringify([p.size,p.blocks.map(b=>b[0]).sort((a,b)=>a-b),p.ends])}
+function normalizeCradleKey(key){
+ try{const p=JSON.parse(key);return Array.isArray(p)?key:cradleKey(p)}catch{return null}
+}
 function validTrails(p,paths){
  const n=p.size,blocks=new Set(p.blocks.map(b=>b[0]));
  if(!Array.isArray(paths)||paths.length!==2)return false;
@@ -80,5 +86,5 @@ function trailStep(p,paths,active,cell,begin=false){
  if(active<0||!adjacent(paths[active].at(-1),cell,p.size)||paths[active].at(-1)===p.ends[active][1]||p.ends[1-active].includes(cell))return null;
  const next=paths.map(a=>a.slice());next[active].push(cell);return {paths:next,active};
 }
-globalThis.MEOW_LOGIC={marksFromRows,rowsFromMarks,validMarks,cycleMark,clueFits,validCaseRows,completeCase,caseSolved,solveCase,adjacent,neighbors,validTrails,trailsSolved,solveTrails,trailStep};
+globalThis.MEOW_LOGIC={marksFromRows,rowsFromMarks,validMarks,cycleMark,clueFits,validCaseRows,completeCase,caseSolved,solveCase,adjacent,neighbors,cradleKey,normalizeCradleKey,validTrails,trailsSolved,solveTrails,trailStep};
 })();

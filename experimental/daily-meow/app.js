@@ -16,13 +16,19 @@ const names={purr:'Purrmutations',dink:'Dink',suspects:'The Usual Suspects',crad
 const gameKeys=Object.keys(names), gamesFor=(e=edition())=>e?gameKeys.filter(g=>e[g]):[];
 const artClasses={purr:'purr-art',dink:'dink-art',suspects:'suspects-art',cradle:'cradle-art'};
 const intro={purr:'Tap two letter columns to swap them. Solve both clues.',dink:'Change one letter per shot to reach the target word.',suspects:'Match each suspect to an object, a room and a time.',cradle:'Find two trails that cover the entire floor.'};
-let activeTrail=-1,drag=null,trailStyle='lines';
-try{if(localStorage.getItem('daily-meow:trail-style')==='paws')trailStyle='paws'}catch{}
+let activeTrail=-1,drag=null;
+// Temporary visual comparisons are confined to the separate preview mode.
+const previewShading={obstacles:false,endpoints:false,trails:true};
 const completed=s=>!!s?.finished;
 // Preserve already published puzzles and discard only incompatible future preview progress.
 function puzzleKey(g,e=edition()){
   if(!e?.[g])return null;
-  return JSON.stringify(g==='purr'?[e.purr.words,e.purr.order]:e[g]);
+  return g==='cradle'?L.cradleKey(e.cradle):JSON.stringify(g==='purr'?[e.purr.words,e.purr.order]:e[g]);
+}
+function keyMatches(g,s,e=edition()){
+  if(!e?.[g]||!s)return false;
+  if(!s.puzzleKey)return e.date<='2026-12-22'&&['purr','dink'].includes(g);
+  return (g==='cradle'?L.normalizeCradleKey(s.puzzleKey):s.puzzleKey)===puzzleKey(g,e);
 }
 function stateFor(g){
   const s=bucket()[date]?.[g];
@@ -38,9 +44,9 @@ function fresh(g){
   return g==='purr'?{...base,order:edition().purr.order.slice(),history:[]}:{...base,path:[edition().dink[0]]};
 }
 function validState(g,s){
-  if(!edition()?.[g]||!s||(s.puzzleKey?s.puzzleKey!==puzzleKey(g):date>'2026-12-22')||!Number.isInteger(s.moves)||s.moves<0||!Number.isInteger(s.hints)||s.hints<0||!Number.isInteger(s.undos)||s.undos<0)return false;
+  if(!edition()?.[g]||!s||!keyMatches(g,s)||!Number.isInteger(s.moves)||s.moves<0||!Number.isInteger(s.hints)||s.hints<0||!Number.isInteger(s.undos)||s.undos<0)return false;
   if(g==='suspects')return s.puzzleKey===puzzleKey(g)&&L.validCaseRows(edition().suspects,s.rows)&&Number.isInteger(s.checks)&&s.checks>=0&&(!s.marks||L.validMarks(edition().suspects,s.marks,s.rows))&&(!s.finished||L.caseSolved(edition().suspects,s.rows));
-  if(g==='cradle')return s.puzzleKey===puzzleKey(g)&&L.validTrails(edition().cradle,s.paths)&&!!s.finished===L.trailsSolved(edition().cradle,s.paths);
+  if(g==='cradle')return L.validTrails(edition().cradle,s.paths)&&!!s.finished===L.trailsSolved(edition().cradle,s.paths);
   if(g==='purr'){
     const n=edition().purr.order.length, validOrder=o=>Array.isArray(o)&&o.length===n&&new Set(o).size===n&&o.every(v=>Number.isInteger(v)&&v>=0&&v<n);
     return validOrder(s.order)&&Array.isArray(s.history)&&s.history.every(validOrder)&&s.moves>=s.history.length&&!!s.finished===E.isSolved(s.order);
@@ -50,7 +56,7 @@ function validState(g,s){
 function state(g=game){
   const b=bucket();b[date]??={};const s=b[date][g];
   if(!validState(g,s))b[date][g]=fresh(g);
-  else if(!s.puzzleKey)s.puzzleKey=puzzleKey(g);
+  else if(s.puzzleKey!==puzzleKey(g))s.puzzleKey=puzzleKey(g);
   // Carry old dropdown selections into confirmed marks without losing progress.
   if(g==='suspects'&&!b[date][g].marks)b[date][g].marks=L.marksFromRows(b[date][g].rows,edition().suspects.names.length);
   return b[date][g];
@@ -180,7 +186,7 @@ function buildCase(){
   for(const [label] of categories){const th=el('th','',label);th.setAttribute('scope','col');head.append(th)}
   thead.append(head);table.append(thead,tbody);
   p.names.forEach((name,i)=>{
-    const row=el('tr'),heading=el('th','scratch-suspect');heading.setAttribute('scope','row');heading.setAttribute('aria-label',name);
+    const row=el('tr'),heading=el('th','scratch-suspect');heading.setAttribute('scope','row');heading.setAttribute('aria-label',name);heading.dataset.suspect=name.toLowerCase();
     const full=el('span','suspect-full',name),initial=el('abbr','suspect-initial',name[0]);initial.title=name;
     heading.append(full,initial);row.append(heading);
     categories.forEach(([label,values],d)=>{
@@ -222,9 +228,9 @@ $('caseCheck').addEventListener('click',()=>{
   else {message='Not quite. One or more clues do not fit your deductions.';bad=true}
   save();render();
 });
-// The board keeps real buttons for keyboard and tap accessibility; the yarn is
-// drawn with CSS on the tiles, and pointer capture lets a finger draw continuously.
-const obstacleLabels={plant:'Houseplant',yarn:'Ball of yarn',stool:'Stool',mouse:'Toy mouse',book:'Book',basket:'Basket'};
+// The board keeps real buttons for keyboard and tap accessibility; directional
+// pawprints mark the trails, and pointer capture lets a finger draw continuously.
+const obstacleLabels={plant:'Houseplant',yarn:'Ball of yarn',stool:'Stool',mouse:'Toy mouse',book:'Book',basket:'Basket',turtle:'Toy terrapin'};
 const catNames=['Marigold','Winston'];
 function piece(name){
   const img=el('img','board-piece piece-'+name);img.src='assets/pieces-'+name+'.webp';img.alt='';img.draggable=false;return img
@@ -233,6 +239,7 @@ function buildCradle(){
   const p=edition().cradle,board=$('cradleBoard');
   $('cradleTitle').textContent=p.title;$('cradleCaption').textContent=p.caption;
   board.replaceChildren();board.style.setProperty('--size',p.size);
+  $('cradleStyleTest').hidden=!preview;applyCradleShading();
   for(let i=0;i<p.size*p.size;i++){
     const block=p.blocks.find(b=>b[0]===i),b=newButton('','floor-tile',e=>{if(!e.detail)moveTrail(i,true)});
     b.dataset.cell=i;
@@ -242,6 +249,7 @@ function buildCradle(){
       const start=p.ends.findIndex(pair=>pair[0]===i),bed=p.ends.findIndex(pair=>pair[1]===i);
       if(start>=0)contents.append(piece(start?'winston':'marigold'));
       if(bed>=0)contents.append(piece(bed?'black-bed':'orange-bed'));
+      if(start>=0||bed>=0)b.classList.add('endpoint-tile',(start>=0?start:bed)?'endpoint-black':'endpoint-orange');
     }
     board.append(b);
   }
@@ -250,23 +258,19 @@ function renderCradle(s){
   const p=edition().cradle,board=$('cradleBoard'),used=s.paths[0].length+s.paths[1].length,open=p.size*p.size-p.blocks.length;
   $('scoreLabel').textContent=used+' / '+open+' tiles';
   $('parLabel').textContent=s.paths.filter((q,k)=>q.at(-1)===p.ends[k][1]).length+' / 2 cats home';
-  board.classList.toggle('paw-mode',trailStyle==='paws');
-  $('trailLines').setAttribute('aria-pressed',String(trailStyle==='lines'));$('trailPaws').setAttribute('aria-pressed',String(trailStyle==='paws'));
   for(const b of board.children){
     const i=Number(b.dataset.cell),block=p.blocks.find(b=>b[0]===i),contents=b.lastElementChild;
     if(block){b.setAttribute('aria-label',obstacleLabels[block[1]]+', row '+(Math.floor(i/p.size)+1)+', column '+(i%p.size+1));continue}
-    for(const t of [...b.querySelectorAll('.trail-line,.trail-dot,.trail-paw')])t.remove();
+    for(const t of [...b.querySelectorAll('.trail-paw')])t.remove();
     b.classList.remove('trail-orange','trail-black','trail-active','trail-tip');
     const k=s.paths.findIndex(q=>q.includes(i)),start=p.ends.findIndex(pair=>pair[0]===i),bed=p.ends.findIndex(pair=>pair[1]===i);
     let label=start>=0?catNames[start]+' start':bed>=0?catNames[bed]+' bed':'Open floor';
     if(k>=0){
-      const q=s.paths[k],j=q.indexOf(i),links=[q[j-1],q[j+1]].filter(v=>v!==undefined);
+      const q=s.paths[k],j=q.indexOf(i);
       b.classList.add(k?'trail-black':'trail-orange');
       if(activeTrail===k&&!s.finished)b.classList.add('trail-active');
       if(q.at(-1)===i&&!s.finished)b.classList.add('trail-tip');
-      for(const v of links){const dir=v===i-p.size?'north':v===i+p.size?'south':v===i-1?'west':'east';b.insertBefore(el('span','trail-line '+dir),contents)}
       if(start<0&&bed<0){
-        b.insertBefore(el('span','trail-dot'),contents);
         // Stagger two prints on the incoming/outgoing halves of each tile.
         // Their toes follow the direction of walking, including at corners.
         const vectors={north:[0,-1,0],east:[1,0,90],south:[0,1,180],west:[-1,0,270]};
@@ -287,10 +291,15 @@ function renderCradle(s){
   }
   board.classList.toggle('cradle-solved',s.finished);$('cradleInstructions').hidden=s.finished;
 }
-for(const [id,mode] of [['trailLines','lines'],['trailPaws','paws']])$(id).addEventListener('click',()=>{
-  if(game!=='cradle')return;trailStyle=mode;
-  try{localStorage.setItem('daily-meow:trail-style',mode)}catch{}
-  renderCradle(state());
+function applyCradleShading(){
+  const b=$('cradleBoard');
+  const options=preview?previewShading:{obstacles:false,endpoints:false,trails:true};
+  for(const [key,id] of [['obstacles','shadeObstacles'],['endpoints','shadeEndpoints'],['trails','shadeTrails']]){
+    b.classList.toggle('shade-'+key,options[key]);$(id).checked=options[key];
+  }
+}
+for(const [key,id] of [['obstacles','shadeObstacles'],['endpoints','shadeEndpoints'],['trails','shadeTrails']])$(id).addEventListener('change',()=>{
+  if(!preview||game!=='cradle')return;previewShading[key]=$(id).checked;applyCradleShading();
 });
 function moveTrail(cell,begin){
   if(game!=='cradle')return false;
@@ -360,7 +369,7 @@ function archive(){
       const b=newButton('','archive-row'+(date===e.date&&preview===check.checked?' current':''),()=>{preview=check.checked;date=e.date;closeDialog();showHome()});
       b.append(el('span','',E.displayDate(e.date)));
       const data=(check.checked?saved.preview:saved.real)[e.date]||{};
-      b.append(el('span','tiny',gamesFor(e).filter(g=>completed(data[g])&&(data[g].puzzleKey?data[g].puzzleKey===puzzleKey(g,e):e.date<='2026-12-22'&&['purr','dink'].includes(g))).length+'/'+gamesFor(e).length));
+      b.append(el('span','tiny',gamesFor(e).filter(g=>completed(data[g])&&keyMatches(g,data[g],e)).length+'/'+gamesFor(e).length));
       wrap.append(b);
     }
   }
@@ -370,8 +379,8 @@ function archive(){
 }
 function stats(){
   const real=saved.real,today=E.localDate();
-  const daily=d=>{const games=gamesFor(byDate.get(d));return !!games.length&&games.every(g=>completed(real[d]?.[g]))};
-  const finished=Object.entries(real).filter(([d])=>d<=today).flatMap(([d,v])=>gamesFor(byDate.get(d)).map(g=>v[g]).filter(completed));
+  const daily=d=>{const games=gamesFor(byDate.get(d));return !!games.length&&games.every(g=>completed(real[d]?.[g])&&keyMatches(g,real[d][g],byDate.get(d)))};
+  const finished=Object.entries(real).filter(([d])=>d<=today).flatMap(([d,v])=>gamesFor(byDate.get(d)).filter(g=>completed(v[g])&&keyMatches(g,v[g],byDate.get(d))).map(g=>v[g]));
   let d=today,streak=0;if(!daily(d))d=E.dateShift(d,-1);
   while(daily(d)){streak++;d=E.dateShift(d,-1)}
   const grid=el('div','stats-grid');

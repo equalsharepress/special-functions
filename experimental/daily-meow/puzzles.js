@@ -13,5 +13,5 @@ globalThis.MEOW_EDITIONS = [
   {date:'2026-12-31',purr:{words:['EVENING','REVELRY'],clues:['When the sun clocks out and the lamps clock in','Good cheer that keeps the neighbors awake'],order:[3,0,4,6,1,2,5]},dink:['game','goal']},
   {date:'2027-01-01',purr:{words:['ORANGES','PEACHES'],clues:['Fruits with a shade named after them','Fruits that double as compliments'],order:[2,0,4,1,6,3,5]},dink:['hope','fear']},
   {date:'2027-01-02',purr:{words:['RIVERS','CLOUDS'],clues:['They run for miles but never learn to walk','They have silver linings without a jeweler'],order:[4,2,3,0,5,1]},dink:['lake','pool']},
-  {date:'2027-01-03',purr:{words:['LEMONS','OLIVES'],clues:['Car buyers regret them; cooks squeeze them','Fruits whose branches offer peace'],order:[3,2,4,1,5,0]},dink:['book','tale']}
+  {date:'2027-01-03',purr:{words:['LEMONS','OLIVES'],clues:['Car buyers regret them; cooks squeeze them','Fruits whose branches offer peace'],order:[3,2,4,1,5,0]},dink:['dink','soft']}
 ];

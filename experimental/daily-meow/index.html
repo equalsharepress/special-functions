@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#f6eedd"/>
 <meta name="description" content="A little daily wordplay and logic with Marigold and Winston."/>
 <title>The Daily Meow</title>
-<link rel="stylesheet" href="style.css?v=4"/>
+<link rel="stylesheet" href="style.css?v=5"/>
 </head>
 <body>
 <main id="app" class="app">
@@ -62,9 +62,11 @@
     </div>
     <div id="dinkPanel" hidden>
       <div class="court">
-        <div class="court-half"><span class="court-label">OPPOSITE COURT</span><div id="target" class="court-word"></div></div>
-        <div class="net" aria-hidden="true"></div>
-        <div class="court-half"><span class="court-label">YOUR SHOT</span><div id="current" class="court-word"></div></div>
+        <div class="court-field">
+          <div class="court-half court-opposite"><span class="court-label">OPPOSITE COURT</span><div id="target" class="court-word"></div></div>
+          <div class="net" aria-hidden="true"></div>
+          <div class="court-half court-own"><span class="court-label">YOUR SHOT</span><div id="current" class="court-word"></div></div>
+        </div>
       </div>
       <div id="keyboard" class="keyboard" aria-label="Letter keyboard"></div>
       <div class="reverse-bar" id="reverseBar"><button id="reverseShot" class="reverse-shot" type="button" title="Backtrack one word; counts as a shot"><span aria-hidden="true">↶</span> Reverse shot <span class="reverse-cost">+1</span></button></div>
@@ -87,7 +89,14 @@
     <div id="cradlePanel" hidden>
       <div class="cradle-story"><h2 id="cradleTitle"></h2><p id="cradleCaption"></p></div>
       <div id="cradleBoard" class="cradle-board" aria-label="Cat's Cradle floor plan"></div>
-      <div class="trail-options" aria-label="Trail appearance"><span>Trails</span><div class="trail-switch"><button type="button" id="trailLines" aria-pressed="true">Lines</button><button type="button" id="trailPaws" aria-pressed="false">Pawprints</button></div></div>
+      <details id="cradleStyleTest" class="cradle-style-test" hidden>
+        <summary>Compare board shading</summary>
+        <div class="shading-options">
+          <label><input id="shadeObstacles" type="checkbox"> Obstacles</label>
+          <label><input id="shadeEndpoints" type="checkbox"> Cats and beds</label>
+          <label><input id="shadeTrails" type="checkbox" checked> Pawprint trails</label>
+        </div>
+      </details>
       <p id="cradleInstructions" class="cradle-instructions">Tap or drag from a cat (or the tip of its trail) to its matching bed. Cover every open tile without crossing trails. Tap an earlier tile to shorten a trail.</p>
     </div>
     <p id="feedback" class="feedback" role="status" aria-live="polite"></p>
@@ -99,10 +108,10 @@
   <div id="dialogContent"></div>
 </dialog>
 <script src="lexicon.js"></script>
-<script src="engine.js?v=4"></script>
-<script src="puzzles.js?v=3"></script>
-<script src="logic.js?v=4"></script>
-<script src="logic-puzzles.js?v=4"></script>
-<script src="app.js?v=4"></script>
+<script src="engine.js?v=5"></script>
+<script src="puzzles.js?v=5"></script>
+<script src="logic.js?v=5"></script>
+<script src="logic-puzzles.js?v=5"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>

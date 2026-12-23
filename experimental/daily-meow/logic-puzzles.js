@@ -201,7 +201,7 @@ globalThis.MEOW_LOGIC_EDITIONS = {
         ],
         [
           1,
-          "mouse"
+          "yarn"
         ],
         [
           2,
@@ -213,7 +213,7 @@ globalThis.MEOW_LOGIC_EDITIONS = {
         ],
         [
           11,
-          "mouse"
+          "yarn"
         ],
         [
           27,
@@ -221,7 +221,7 @@ globalThis.MEOW_LOGIC_EDITIONS = {
         ],
         [
           30,
-          "mouse"
+          "yarn"
         ]
       ],
       "ends": [
@@ -318,7 +318,7 @@ globalThis.MEOW_LOGIC_EDITIONS = {
       "blocks": [
         [
           5,
-          "basket"
+          "plant"
         ],
         [
           7,
@@ -330,7 +330,7 @@ globalThis.MEOW_LOGIC_EDITIONS = {
         ],
         [
           11,
-          "basket"
+          "plant"
         ],
         [
           23,
@@ -358,46 +358,30 @@ globalThis.MEOW_LOGIC_EDITIONS = {
   "2026-12-25": {
     "suspects": {
       "title": "A Very Merry Mix-up",
-      "story": "Four holiday objects migrated across the house. Nobody admits to sleighing the decorations.",
+      "story": "Three holiday objects migrated across the house. Nobody admits to sleighing the decorations.",
       "names": [
         "Marigold",
         "Winston",
-        "Barb",
-        "Gary"
+        "Barb"
       ],
       "items": [
         "Bell",
         "Bow",
-        "Card",
         "Mitten"
       ],
       "rooms": [
         "Hall",
         "Den",
-        "Kitchen",
-        "Porch"
+        "Kitchen"
       ],
       "times": [
         "Breakfast",
         "Lunch",
-        "Tea time",
         "Evening"
       ],
       "clues": [
         {
-          "op": "not",
-          "a": [
-            1,
-            0
-          ],
-          "b": [
-            2,
-            1
-          ],
-          "text": "No bells were moved in the den."
-        },
-        {
-          "op": "next",
+          "op": "before",
           "a": [
             0,
             1
@@ -406,7 +390,19 @@ globalThis.MEOW_LOGIC_EDITIONS = {
             1,
             1
           ],
-          "text": "The bow's little adventure was immediately after Winston's."
+          "text": "Winston's caper preceded the wandering bow."
+        },
+        {
+          "op": "not",
+          "a": [
+            0,
+            1
+          ],
+          "b": [
+            2,
+            2
+          ],
+          "text": "Winston was nowhere near the kitchen when his mischief occurred."
         },
         {
           "op": "before",
@@ -416,57 +412,33 @@ globalThis.MEOW_LOGIC_EDITIONS = {
           ],
           "b": [
             1,
-            3
+            2
           ],
           "text": "Marigold's caper was earlier than the mitten's."
         },
         {
-          "op": "before",
+          "op": "same",
           "a": [
-            2,
-            3
+            1,
+            2
           ],
           "b": [
+            2,
+            1
+          ],
+          "text": "The mitten went walkabout in the den — a handy piece of evidence."
+        },
+        {
+          "op": "same",
+          "a": [
             1,
             0
           ],
-          "text": "The porch caper came before the bell was moved."
-        },
-        {
-          "op": "before",
-          "a": [
+          "b": [
             2,
             2
           ],
-          "b": [
-            0,
-            2
-          ],
-          "text": "Barb's incident was later than the one in the kitchen."
-        },
-        {
-          "op": "next",
-          "a": [
-            2,
-            2
-          ],
-          "b": [
-            0,
-            1
-          ],
-          "text": "The kitchen incident was immediately before Winston's."
-        },
-        {
-          "op": "before",
-          "a": [
-            1,
-            3
-          ],
-          "b": [
-            0,
-            1
-          ],
-          "text": "The mitten went walkabout before Winston's caper."
+          "text": "The jingle in the kitchen was the bell."
         }
       ]
     },
@@ -764,116 +736,76 @@ globalThis.MEOW_LOGIC_EDITIONS = {
   },
   "2026-12-28": {
     "suspects": {
-      "title": "The Dink Incident",
-      "story": "There has been a disturbance in the racket department. The cats claim it was a fair serve.",
+      "title": "The Purr-fect Page Turner",
+      "story": "Things were borrowed from the reading nook and not returned. Winston has booked an alibi.",
       "names": [
         "Marigold",
         "Winston",
-        "Barb",
         "Gary"
       ],
       "items": [
-        "Paddle",
-        "Ball",
-        "Towel",
-        "Cap"
+        "Bookmark",
+        "Glasses",
+        "Book"
       ],
       "rooms": [
-        "Hall",
-        "Porch",
         "Den",
+        "Sunroom",
         "Kitchen"
       ],
       "times": [
         "Breakfast",
         "Lunch",
-        "Tea time",
         "Evening"
       ],
       "clues": [
         {
           "op": "before",
           "a": [
-            0,
-            3
-          ],
-          "b": [
-            1,
-            1
-          ],
-          "text": "Gary's incident preceded the case of the missing ball."
-        },
-        {
-          "op": "before",
-          "a": [
-            1,
-            2
-          ],
-          "b": [
-            0,
-            1
-          ],
-          "text": "The towel was moved before Winston's caper."
-        },
-        {
-          "op": "not",
-          "a": [
-            1,
-            1
-          ],
-          "b": [
             2,
             1
           ],
-          "text": "The ball wasn't moved on the porch."
-        },
-        {
-          "op": "before",
-          "a": [
-            1,
-            0
-          ],
-          "b": [
-            0,
-            0
-          ],
-          "text": "Marigold's caper followed the paddle's disappearance."
-        },
-        {
-          "op": "before",
-          "a": [
-            2,
-            0
-          ],
           "b": [
             1,
             2
           ],
-          "text": "The hall caper was earlier than the towel incident."
+          "text": "The sunroom caper came before the book went missing."
         },
         {
           "op": "before",
           "a": [
-            0,
-            0
-          ],
-          "b": [
             1,
             2
           ],
-          "text": "Marigold's incident preceded the towel's."
+          "b": [
+            0,
+            2
+          ],
+          "text": "The book was moved before Gary's incident."
         },
         {
           "op": "next",
           "a": [
+            1,
+            1
+          ],
+          "b": [
+            0,
+            1
+          ],
+          "text": "The glasses went walkabout immediately before Winston's caper."
+        },
+        {
+          "op": "before",
+          "a": [
             2,
             2
           ],
           "b": [
             0,
-            3
+            2
           ],
-          "text": "The den caper was immediately before Gary's."
+          "text": "The kitchen incident was earlier than Gary's."
         }
       ]
     },
@@ -1140,7 +1072,7 @@ globalThis.MEOW_LOGIC_EDITIONS = {
         ],
         [
           9,
-          "mouse"
+          "turtle"
         ],
         [
           20,
@@ -1148,7 +1080,7 @@ globalThis.MEOW_LOGIC_EDITIONS = {
         ],
         [
           21,
-          "mouse"
+          "turtle"
         ],
         [
           22,
@@ -1173,8 +1105,8 @@ globalThis.MEOW_LOGIC_EDITIONS = {
           17
         ]
       ],
-      "title": "Round the Rug",
-      "caption": "The rug has already had enough traffic."
+      "title": "Shell Game",
+      "caption": "Barb collects turtles. Marigold is studying gravity."
     }
   },
   "2026-12-31": {
@@ -1551,22 +1483,24 @@ globalThis.MEOW_LOGIC_EDITIONS = {
       ]
     },
     "cradle": {
-      "size": 6,
+      "title": "Slow and Steady",
+      "caption": "Even a terrapin would be home by now, says Winston.",
+      "size": 7,
       "blocks": [
         [
-          2,
+          10,
+          "turtle"
+        ],
+        [
+          15,
           "book"
         ],
         [
-          16,
-          "basket"
+          19,
+          "turtle"
         ],
         [
-          20,
-          "plant"
-        ],
-        [
-          22,
+          26,
           "mouse"
         ],
         [
@@ -1574,64 +1508,66 @@ globalThis.MEOW_LOGIC_EDITIONS = {
           "plant"
         ],
         [
-          30,
+          45,
           "basket"
         ],
         [
-          31,
-          "basket"
+          48,
+          "yarn"
         ]
       ],
       "ends": [
         [
-          3,
-          34
+          4,
+          33
         ],
         [
-          26,
-          13
+          14,
+          31
         ]
-      ],
-      "title": "Paws and Reflect",
-      "caption": "A little detour builds character. Apparently."
+      ]
     }
   },
   "2027-01-03": {
     "suspects": {
-      "title": "The Purr-fect Page Turner",
-      "story": "Things were borrowed from the reading nook and not returned. Winston has booked an alibi.",
+      "title": "The Dink Incident",
+      "story": "There has been a disturbance in the racket department. The cats claim it was a fair serve.",
       "names": [
         "Marigold",
         "Winston",
+        "Barb",
         "Gary"
       ],
       "items": [
-        "Bookmark",
-        "Glasses",
-        "Book"
+        "Paddle",
+        "Ball",
+        "Towel",
+        "Cap"
       ],
       "rooms": [
+        "Hall",
+        "Porch",
         "Den",
-        "Sunroom",
         "Kitchen"
       ],
       "times": [
         "Breakfast",
         "Lunch",
+        "Tea time",
         "Evening"
       ],
       "clues": [
         {
           "op": "before",
           "a": [
-            2,
-            1
+            0,
+            3
           ],
           "b": [
             1,
-            2
+            1
           ],
-          "text": "The sunroom caper came before the book went missing."
+          "text": "Gary's incident preceded the case of the missing ball."
         },
         {
           "op": "before",
@@ -1641,33 +1577,69 @@ globalThis.MEOW_LOGIC_EDITIONS = {
           ],
           "b": [
             0,
+            1
+          ],
+          "text": "The towel was moved before Winston's caper."
+        },
+        {
+          "op": "not",
+          "a": [
+            1,
+            1
+          ],
+          "b": [
+            2,
+            1
+          ],
+          "text": "The ball wasn't moved on the porch."
+        },
+        {
+          "op": "before",
+          "a": [
+            1,
+            0
+          ],
+          "b": [
+            0,
+            0
+          ],
+          "text": "Marigold's caper followed the paddle's disappearance."
+        },
+        {
+          "op": "before",
+          "a": [
+            2,
+            0
+          ],
+          "b": [
+            1,
             2
           ],
-          "text": "The book was moved before Gary's incident."
+          "text": "The hall caper was earlier than the towel incident."
+        },
+        {
+          "op": "before",
+          "a": [
+            0,
+            0
+          ],
+          "b": [
+            1,
+            2
+          ],
+          "text": "Marigold's incident preceded the towel's."
         },
         {
           "op": "next",
           "a": [
-            1,
-            1
-          ],
-          "b": [
-            0,
-            1
-          ],
-          "text": "The glasses went walkabout immediately before Winston's caper."
-        },
-        {
-          "op": "before",
-          "a": [
             2,
             2
           ],
           "b": [
             0,
-            2
+            3
           ],
-          "text": "The kitchen incident was earlier than Gary's."
+          "text": "The den caper was immediately before Gary's."
         }
       ]
     },

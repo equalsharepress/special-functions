@@ -24,6 +24,7 @@ for(let i=0;i<editions.length;i++){
  if(e.date>'2026-12-22')assert(route.length-1>=4,'Revised editions must be Par 4 or above');
  console.log(e.date+'  Purr par '+swaps+'  Dink par '+(route.length-1)+'  '+route.join(' → '));
 }
+assert.deepEqual(editions.find(e=>e.date==='2027-01-03').dink,['dink','soft']);
 console.log(editions.length+' editions verified.');
 
 assert.deepEqual(E.rallyRoute(['pick','pack','back','pack','pick']),['pick']);
@@ -46,7 +47,18 @@ for(const [date,{suspects,cradle}] of Object.entries(logic)){
  marks=L.cycleMark(marks,0,0,1);assert.equal(L.rowsFromMarks(marks)[0][0],-1);
  const migrated=L.marksFromRows(sol[0],n);
  assert(L.validMarks(suspects,migrated,sol[0]));assert(L.caseSolved(suspects,L.rowsFromMarks(migrated)));
- if(date>'2026-12-22')assert.equal(cradle.size,6);
+ if(date>='2026-12-22'&&date<='2026-12-28')assert.equal(n,3,'Opening week uses three suspects');
+ if(date==='2027-01-02')assert.equal(cradle.size,7,'Experimental larger board');
+ else if(date>'2026-12-22')assert.equal(cradle.size,6);
+ const geometry=L.cradleKey(cradle);
+ assert.equal(L.normalizeCradleKey(JSON.stringify(cradle)),geometry,'Migrate legacy full-puzzle keys');
+ const decoration={...cradle,title:'Different title',caption:'Different caption',blocks:cradle.blocks.map(([i])=>[i,'turtle'])};
+ assert.equal(L.cradleKey(decoration),geometry,'Cosmetic edits must preserve progress');
+ assert.notEqual(L.cradleKey({...cradle,size:cradle.size+1}),geometry,'Geometry edits must invalidate progress');
+ assert(cradle.blocks.every(([,type])=>['plant','yarn','stool','mouse','book','basket','turtle'].includes(type)));
+ if(/yarn/i.test(cradle.title))assert(cradle.blocks.some(([,t])=>t==='yarn'));
+ if(/plant/i.test(cradle.title))assert(cradle.blocks.some(([,t])=>t==='plant'));
+ if(/shell|slow and steady/i.test(cradle.title))assert(cradle.blocks.some(([,t])=>t==='turtle'));
  const bad=sol[0].map(r=>r.slice());bad[0][0]=bad[1][0];assert(!L.caseSolved(suspects,bad));
  const cells=[...cradle.blocks.map(b=>b[0]),...cradle.ends.flat()];
  assert.equal(new Set(cells).size,cells.length);assert(cells.every(v=>v>=0&&v<cradle.size**2));
