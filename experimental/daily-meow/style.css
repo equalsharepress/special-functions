@@ -114,7 +114,7 @@ dialog::backdrop{background:#28282290}
 .close{font-size:26px;padding:0 8px}
 .archive-row{background:transparent;border:none;border-bottom:1px solid var(--line);width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;padding:14px 2px;font-size:14px;font-weight:700}
 .archive-row.current{color:#165f5d}.archive-row .tiny{white-space:nowrap}
-.test-options{border-top:1px solid var(--line);padding-top:10px;margin-top:13px;font-size:13px;line-height:1.4}
+.test-options{border-bottom:1px solid var(--line);padding-bottom:10px;margin-top:4px;font-size:13px;line-height:1.4}
 .test-options label{display:flex;gap:9px;align-items:center;font-weight:700}
 .test-options input{width:19px;height:19px;accent-color:var(--teal)}
 .stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}

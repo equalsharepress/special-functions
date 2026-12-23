@@ -361,7 +361,8 @@ function archive(){
   const check=document.createElement('input');check.type='checkbox';check.checked=preview;label.append(check,document.createTextNode('Test mode: preview future editions'));options.append(label,el('p','tiny','Test mode uses separate saved progress and never counts toward real statistics.'));
   function fill(){
     wrap.replaceChildren();
-    const allowed=editions.filter(e=>check.checked||e.date<=today).slice().reverse();
+    const allowed=editions.filter(e=>check.checked||e.date<=today);
+    if(!check.checked)allowed.reverse();
     if(!allowed.length)wrap.append(el('p','dialog-copy','No editions have been released yet.'));
     for(const e of allowed){
       const b=newButton('','archive-row'+(date===e.date&&preview===check.checked?' current':''),()=>{preview=check.checked;date=e.date;closeDialog();showHome()});
@@ -373,7 +374,7 @@ function archive(){
   }
   check.addEventListener('change',fill);fill();
   const todayButton=newButton('Return to today','action secondary',()=>{date=today;preview=false;closeDialog();showHome()});
-  todayButton.style.marginTop='12px';openDialog('Puzzle archive',[wrap,options,todayButton]);
+  todayButton.style.marginTop='12px';openDialog('Puzzle archive',[options,todayButton,wrap]);
 }
 function stats(){
   const real=saved.real,today=E.localDate();
