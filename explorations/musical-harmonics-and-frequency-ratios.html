@@ -324,7 +324,7 @@ const harmonicsV2 = await (async () => {
         line-height: 1.35;
       }
 
-      .hv2-staff-wrap,
+      .hv2-staff-wrap {background:white;overflow-x:auto;}
       .hv2-wave-wrap {
         border: 1px solid #ddd;
         border-radius: 10px;
@@ -342,7 +342,11 @@ const harmonicsV2 = await (async () => {
       .hv2-note {
         cursor: pointer;
         touch-action: manipulation;
+        -webkit-tap-highlight-color:transparent;
       }
+      .hv2-note[aria-disabled="true"] {pointer-events:none;cursor:default;}
+      .hv2-note:focus {outline:none;}
+      .hv2-note:focus-visible:not([aria-disabled="true"]) .selection-halo {opacity:.8;stroke-width:2.5;stroke-dasharray:3 3;}
 
       .hv2-note .hit-area {
         fill: transparent;
@@ -366,14 +370,6 @@ const harmonicsV2 = await (async () => {
         font-weight: 700;
       }
 
-      .hv2-mode-note {
-        min-height: 1.25rem;
-        margin-top: 0.42rem;
-        text-align: center;
-        color: #666;
-        font-size: 0.82rem;
-        line-height: 1.35;
-      }
 
       .hv2-readout {
         min-height: 6.2rem;
@@ -435,10 +431,25 @@ const harmonicsV2 = await (async () => {
         }
       }
       .hv2-head{margin:0 2px 10px;text-align:left}.hv2-head h1{font-size:18px;letter-spacing:-.025em;line-height:1.25;margin:0;font-weight:620}.hv2-head p{font-size:12px;color:#666;margin:3px 0 0}.hv2-instruction{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;min-height:38px}.hv2-clear[hidden]{display:none!important}
+
+.help-toggle,.help-close{display:grid;place-items:center;flex:none;width:36px;height:36px;min-height:36px;padding:0;border:1px solid #b8cbd1;border-radius:9px;background:#f7fafb;color:#294e60;font:600 18px/1 system-ui,sans-serif;cursor:pointer}
+.help-dialog{box-sizing:border-box;position:fixed;max-width:min(560px,calc(100% - 24px));width:100%;max-height:calc(100% - 32px);max-height:calc(100dvh - 32px);padding:18px;color:#25353d;background:#fff;border:1px solid #d4e0e2;border-radius:14px;overflow:auto;box-shadow:0 14px 46px #10293844;font:14px/1.55 system-ui,sans-serif}
+.help-dialog::backdrop{background:#10222e99}
+.help-dialog .help-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 10px}
+.help-dialog h2{font:650 19px/1.25 system-ui,sans-serif;margin:0}
+.help-dialog h3{font:650 15px/1.4 system-ui,sans-serif;margin:16px 0 4px}
+.help-dialog p{margin:8px 0}
+.help-dialog .help-math{text-align:center;font:18px/1.7 Cambria,Georgia,serif;margin:8px 0;overflow-wrap:anywhere}
+.help-dialog .help-close{font-size:22px}
+.help-toggle:focus-visible,.help-close:focus-visible{outline:2px solid #32799b;outline-offset:2px}
+
+      .hv2-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+      .hv2-head .help-toggle{margin-left:auto;}
+      .help-dialog h3{margin-top:12px}
     </style>
 
     <div class="hv2">
-      <header class="hv2-head"><h1>Musical Harmonics and Frequency Ratios</h1><p>Explore pitch, tuning, and the superposition of musical tones</p></header>
+      <header class="hv2-head"><div><h1>Musical Harmonics and Frequency Ratios</h1><p>Explore pitch, tuning, and the superposition of musical tones</p></div><button type="button" id="helpToggle" class="help-toggle" aria-label="About this exploration" aria-haspopup="dialog" title="About this exploration">?</button></header>
       <div class="hv2-controls">
         <div class="hv2-control-row">
           <div class="hv2-control-label">Pitch set</div>
@@ -464,7 +475,6 @@ const harmonicsV2 = await (async () => {
         <svg class="hv2-staff" aria-label="Interactive musical staff"></svg>
       </div>
 
-      <div class="hv2-mode-note"></div>
 
       <div class="hv2-readout">
         <div class="hv2-chord">Select a note</div>
@@ -480,12 +490,20 @@ const harmonicsV2 = await (async () => {
       </div>
 
     </div>
+    <dialog id="helpDialog" class="help-dialog" aria-labelledby="helpTitle"><div class="help-head"><h2 id="helpTitle">Pitch sets and tuning</h2><button type="button" id="helpClose" class="help-close" aria-label="Close explanation" autofocus>×</button></div><h3>Diatonic</h3><p><strong>Just:</strong> C-major just intonation.</p><p><strong>Equal:</strong> 12-tone equal temperament: each semitone multiplies frequency by 2<sup>1/12</sup>.</p>
+<h3>Harmonic series</h3><p>The integers under the notes are harmonic numbers; f<sub>n</sub> = n f<sub>0</sub> with f<sub>0</sub> = C₂ = 65.41 Hz.</p><p>*Harmonic 7 is the harmonic seventh: about 31 cents flatter than equal-tempered B♭₄. The lowest pure sine tones may be inaudible on small phone speakers; headphones or external speakers reproduce them better.</p>
+<h3>Chromatic</h3><p><strong>Just:</strong> C-centered 5-limit just tuning. Enharmonic choices are not unique; this is one consistent chromatic realization.</p><p><strong>Equal:</strong> 12-tone equal temperament: each semitone multiplies frequency by 2<sup>1/12</sup>.</p></dialog>
   `;
 
   const staffSVG = root.querySelector(".hv2-staff");
   const waveSVG = root.querySelector(".hv2-waves");
   const tuningRow = root.querySelector(".hv2-tuning-row");
-  const modeNote = root.querySelector(".hv2-mode-note");
+  const $ = id => root.querySelector("#"+id);
+  const helpDialog=$('helpDialog'),helpToggle=$('helpToggle');
+helpToggle.addEventListener('click',()=>{if(!helpDialog.open)helpDialog.showModal();});
+$('helpClose').addEventListener('click',()=>helpDialog.close());
+helpDialog.addEventListener('close',()=>helpToggle.focus({preventScroll:true}));
+
 
   const chordText = root.querySelector(".hv2-chord");
   const ratioText = root.querySelector(".hv2-ratio");
@@ -866,12 +884,16 @@ const harmonicsV2 = await (async () => {
         ? 13
         : 14;
 
+    const isSelected=state.selected.has(index);
+    const disabled=state.selected.size>=3&&!isSelected;
     const group = svgElement("g", {
-      class: `hv2-note${state.selected.has(index) ? " selected" : ""}`,
+      class: `hv2-note${isSelected ? " selected" : ""}`,
       "data-note-index": index,
-      tabindex: 0,
+      tabindex: disabled ? -1 : 0,
       role: "button",
-      "aria-label": note.label
+      "aria-label": note.label,
+      "aria-pressed": String(isSelected),
+      "aria-disabled": String(disabled)
     });
 
     const hitWidth = state.pitchSet === "diatonic"
@@ -1542,36 +1564,10 @@ const harmonicsV2 = await (async () => {
     tuningRow.style.display = state.pitchSet === "harmonic" ? "none" : "flex";
   }
 
-  function renderModeNote() {
-    if (state.pitchSet === "harmonic") {
-      modeNote.textContent =
-        "The integers under the notes are harmonic numbers; fₙ = n f₀ with f₀ = C₂ = 65.41 Hz. " +
-        "*Harmonic 7 is the harmonic seventh: about 31 cents flatter than equal-tempered B♭₄. " +
-        "The lowest pure sine tones may be inaudible on small phone speakers; headphones or external speakers reproduce them better.";
-      return;
-    }
-
-    if (state.pitchSet === "chromatic" && state.tuning === "just") {
-      modeNote.textContent =
-        "C-centered 5-limit just tuning. Enharmonic choices are not unique; " +
-        "this is one consistent chromatic realization.";
-      return;
-    }
-
-    if (state.tuning === "equal") {
-      modeNote.textContent =
-        "12-tone equal temperament: each semitone multiplies frequency by 2^(1/12).";
-      return;
-    }
-
-    modeNote.textContent = "C-major just intonation.";
-  }
-
   function renderAll() {
     clearButton.hidden=state.selected.size===0;
     renderControls();
     renderStaff();
-    renderModeNote();
     renderReadout();
     renderWaves();
   }
@@ -1585,7 +1581,7 @@ const harmonicsV2 = await (async () => {
     }
   }
 
-  async function toggleNote(index) {
+  async function toggleNote(index, keyboard=false) {
     statusText.textContent = "";
 
     if (state.selected.has(index)) {
@@ -1600,8 +1596,11 @@ const harmonicsV2 = await (async () => {
       state.selected.add(index);
     }
 
-    await syncVoices();
+    // Repaint selected/disabled states immediately, before audio resumes.
     renderAll();
+    if(keyboard)staffSVG.querySelector(`[data-note-index="${index}"]`)?.focus({preventScroll:true});
+    try {await syncVoices();}
+    catch(error){console.warn('Audio unavailable',error);statusText.textContent="Audio unavailable on this device.";}
   }
 
   pitchButtons.forEach(button => {
@@ -1632,7 +1631,7 @@ const harmonicsV2 = await (async () => {
 
   staffSVG.addEventListener("click", event => {
     const group = event.target.closest("[data-note-index]");
-    if (!group) return;
+    if (!group || group.getAttribute("aria-disabled")==="true") return;
 
     toggleNote(Number(group.dataset.noteIndex));
   });
@@ -1644,7 +1643,8 @@ const harmonicsV2 = await (async () => {
     if (!group) return;
 
     event.preventDefault();
-    toggleNote(Number(group.dataset.noteIndex));
+    if(group.getAttribute("aria-disabled")==="true")return;
+    toggleNote(Number(group.dataset.noteIndex),true);
   });
 
   clearButton.addEventListener("click", () => {

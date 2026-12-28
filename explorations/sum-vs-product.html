@@ -112,19 +112,33 @@ button:focus-visible,input:focus-visible,summary:focus-visible {outline:2px soli
  #mathNote {font-size:10px;}
 }
 @media(prefers-reduced-motion:reduce) { * {scroll-behavior:auto!important;} }
+
+.help-toggle,.help-close{display:grid;place-items:center;flex:none;width:36px;height:36px;min-height:36px;padding:0;border:1px solid #b8cbd1;border-radius:9px;background:#f7fafb;color:#294e60;font:600 18px/1 system-ui,sans-serif;cursor:pointer}
+.help-dialog{box-sizing:border-box;position:fixed;max-width:min(560px,calc(100% - 24px));width:100%;max-height:calc(100% - 32px);max-height:calc(100dvh - 32px);padding:18px;color:#25353d;background:#fff;border:1px solid #d4e0e2;border-radius:14px;overflow:auto;box-shadow:0 14px 46px #10293844;font:14px/1.55 system-ui,sans-serif}
+.help-dialog::backdrop{background:#10222e99}
+.help-dialog .help-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 10px}
+.help-dialog h2{font:650 19px/1.25 system-ui,sans-serif;margin:0}
+.help-dialog h3{font:650 15px/1.4 system-ui,sans-serif;margin:16px 0 4px}
+.help-dialog p{margin:8px 0}
+.help-dialog .help-math{text-align:center;font:18px/1.7 Cambria,Georgia,serif;margin:8px 0;overflow-wrap:anywhere}
+.help-dialog .help-close{font-size:22px}
+.help-toggle:focus-visible,.help-close:focus-visible{outline:2px solid #32799b;outline-offset:2px}
+#selectorPanel .panelHead{flex-wrap:wrap;gap:4px}
+#sValue{font-size:14px;margin-left:auto}
+@media(max-width:680px){#sValue{font-size:15px}}
 </style>
 </head>
 <body>
 <div id="app">
   <header>
     <div class="brand">Two paths to <span class="math">ζ(s)</span></div>
-    <div id="sValue" aria-live="off">s = 1.50 + 6.00i</div>
+    <button type="button" id="helpToggle" class="help-toggle" aria-label="About this exploration" aria-haspopup="dialog" title="About this exploration">?</button>
   </header>
   <main id="workspace">
     <section id="selectorPanel" aria-label="Choose a complex exponent">
-      <div class="panelHead"><span class="heading">Choose <span class="math">s = σ + it</span></span><span class="subtle">σ &gt; 1</span></div>
+      <div class="panelHead"><span class="heading">Choose <span class="math">s = σ + it</span></span><output id="sValue" aria-live="off">s = 1.50 + 6.00i</output></div>
       <div class="chart" id="sFrame"><canvas id="sCanvas" aria-label="Drag to choose a complex exponent s, with real part between 1.15 and 3 and imaginary part between 0 and 20"></canvas></div>
-      <div id="selectorHint">Drag <i>s</i>, or tap a hollow point to try a suggested exponent.</div>
+      <div id="selectorHint">Drag or tap to choose <i>s</i>.</div>
     </section>
     <section id="orbitPanel" aria-label="Orbits in the complex zeta plane">
       <div class="panelHead"><div class="legend"><span class="legendItem"><span class="legendStroke"></span>Dirichlet series</span><span class="legendItem"><span class="legendStroke rust"></span>Euler product</span></div>
@@ -150,6 +164,12 @@ button:focus-visible,input:focus-visible,summary:focus-visible {outline:2px soli
     <div id="mathNote">Dots are discrete approximations; smooth connecting curves only guide the eye. Double-tap or double-click to refit.</div>
   </footer>
 </div>
+<dialog id="helpDialog" class="help-dialog" aria-labelledby="helpTitle"><div class="help-head"><h2 id="helpTitle">Two paths to the Riemann zeta function</h2><button type="button" id="helpClose" class="help-close" aria-label="Close explanation" autofocus>×</button></div><p>Choose a complex exponent <i>s</i> = σ + <i>it</i>, with σ &gt; 1. In this half-plane both the Dirichlet series and the Euler product converge absolutely to the same complex value.</p>
+<h3>Dirichlet series · blue</h3><div class="help-math">ζ(s) = ∑<sub>n=1</sub><sup>∞</sup> n<sup>−s</sup></div>
+<p>Each term adds a complex vector. The blue points are the successive partial sums, through the shared cutoff <i>N</i>.</p>
+<h3>Euler product · rust</h3><div class="help-math">ζ(s) = ∏<sub>p prime</sub> (1 − p<sup>−s</sup>)<sup>−1</sup></div>
+<p>Each prime contributes a complex factor. The rust points are the successive partial products, over primes p ≤ N. Unique factorization connects the product to the series: expanding the geometric factors produces exactly one term for each positive integer.</p>
+<p>Move <i>s</i> and change <i>N</i>. The two paths may spiral very differently, but approach the same point as <i>N</i> increases. The convergence can be slow near σ = 1. Replay traces the paths; pinch or drag the image to inspect their approach.</p></dialog>
 <script>
 (()=>{'use strict';
 const MAX_N=10000;
@@ -161,6 +181,11 @@ for(let p=2;p*p<=MAX_N;p++)if(sieve[p])for(let m=p*p;m<=MAX_N;m+=p)sieve[m]=0;
 const primes=[];const primePrefix=new Uint16Array(MAX_N+1);let pc=0;
 for(let n=1;n<=MAX_N;n++){if(sieve[n]){primes.push(n);pc++;}primePrefix[n]=pc;}
 const $=id=>document.getElementById(id);
+const helpDialog=$('helpDialog'),helpToggle=$('helpToggle');
+helpToggle.addEventListener('click',()=>{if(!helpDialog.open)helpDialog.showModal();});
+$('helpClose').addEventListener('click',()=>helpDialog.close());
+helpDialog.addEventListener('close',()=>helpToggle.focus({preventScroll:true}));
+
 const sCanvas=$('sCanvas'),orbitCanvas=$('orbitCanvas'),slider=$('cutoff');
 const sc=sCanvas.getContext('2d'),oc=orbitCanvas.getContext('2d');
 const dotSizeSlider=$('dotRadius'),contrastSlider=$('dotContrast');
@@ -186,7 +211,6 @@ let zeta={re:0,im:0}, nCutoff=250, showN=250,traceAnim=0,pressS=null, orbitPoint
 let animProgress=0, animCameraPath=null, lastTap=null;
 let wCamera={cx:0,cy:0,span:1}; // span = horizontal world units across the plot
 let canvasW={w:1,h:1},canvasS={w:1,h:1};
-const PRESETS=[{re:2,im:0,name:'A real baseline'},{re:1.5,im:6,name:'Clear spiraling'},{re:1.2,im:15,name:'Near the boundary'}];
 const prefersReduced=window.matchMedia('(prefers-reduced-motion: reduce)');
 const twopi=Math.PI*2;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -259,17 +283,11 @@ function drawSelector(){
  for(const v of [1,2,3])paintLabel(c,String(v),sx(v),H-12,COLOR.muted,'center',11);
  for(const v of [0,10,20])paintLabel(c,String(v),box.l-9,sy(v),COLOR.muted,'right',11);
  paintLabel(c,'t',13,H/2,COLOR.muted,'center',12);paintLabel(c,'σ',W-11,13,COLOR.muted,'right',13);
- for(const preset of PRESETS){
-   const x=sx(preset.re),y=sy(preset.im);c.beginPath();c.arc(x,y,5.3,0,twopi);c.fillStyle='#fff';c.fill();c.lineWidth=1.5;c.strokeStyle='#9caeb4';c.stroke();
- }
  const px=sx(exponent.re),py=sy(exponent.im);c.strokeStyle='#87aab7';c.lineWidth=1;c.setLineDash([3,4]);c.beginPath();c.moveTo(px,box.b);c.lineTo(px,py);c.lineTo(box.l,py);c.stroke();c.setLineDash([]);
  c.beginPath();c.arc(px,py,8,0,twopi);c.fillStyle='white';c.fill();c.strokeStyle=COLOR.blue;c.lineWidth=3;c.stroke();
  c.beginPath();c.arc(px,py,3.8,0,twopi);c.fillStyle=COLOR.blue;c.fill();
  c._selectorBox=box; c._selectorSX=sx;c._selectorSY=sy;
 }
-function hitPreset(e){const r=sCanvas.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top;
- for(const p of PRESETS)if(Math.hypot(px-sc._selectorSX(p.re),py-sc._selectorSY(p.im))<=16)return p;
- return null;}
 function selectorPoint(e){const r=sCanvas.getBoundingClientRect(),b=sc._selectorBox,x=e.clientX-r.left,y=e.clientY-r.top;
  return {re:clamp(1+(x-b.l)/(b.r-b.l)*(3.05-1),1.15,3),im:clamp(20*(b.b-y)/(b.b-b.t),0,20)};
 }
@@ -446,13 +464,13 @@ function beginTrace(){
 }
 function updateCutoff(n){cancelTrace();nCutoff=clamp(n,1,MAX_N);showN=nCutoff;syncCutoffDisplay(nCutoff);drawW();}
 slider.value=String(toSlider(nCutoff));slider.addEventListener('input',()=>updateCutoff(powN(+slider.value)));
-// Tap to move / choose a preset and, optionally, automatically trace.
+// Tap to move and, optionally, automatically trace.
 // Drags remain immediate, with no animation until pointer release.
 sCanvas.addEventListener('pointerdown',e=>{
  if(e.button!==0&&e.pointerType==='mouse')return;
  cancelTrace();sCanvas.setPointerCapture(e.pointerId);
- pressS={x:e.clientX,y:e.clientY,moved:false,preset:hitPreset(e)};
- if(!pressS.preset){const p=selectorPoint(e);setExponent(p.re,p.im);}
+ pressS={x:e.clientX,y:e.clientY,moved:false};
+ const p=selectorPoint(e);setExponent(p.re,p.im);
 });
 sCanvas.addEventListener('pointermove',e=>{
  if(!pressS)return;
@@ -463,8 +481,7 @@ function stopSelect(e){
  if(!pressS)return;
  const a=pressS;pressS=null;
  if(e.type==='pointercancel')return;
- if(!a.moved){if(a.preset)setExponent(a.preset.re,a.preset.im);
-   else {const p=selectorPoint(e);setExponent(p.re,p.im);}}
+ if(!a.moved){const p=selectorPoint(e);setExponent(p.re,p.im);}
  if($('autoTrace').checked)beginTrace();
 }
 sCanvas.addEventListener('pointerup',stopSelect);sCanvas.addEventListener('pointercancel',stopSelect);
