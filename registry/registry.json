@@ -678,10 +678,10 @@
         {
           "id": "euler-mascheroni-constant-003",
           "description": "Move \"Rectangles and wedges\" closer to top of the plot.",
-          "status": "pending",
+          "status": "ready-for-review",
           "created": "2026-12-28",
-          "resolution": "",
-          "pullRequest": ""
+          "resolution": "2026-12-28 — Reduced the title-to-SVG margin from 10 to 3 px and the SVG's top plot inset from 34 to 13 px, bringing Rectangles and wedges (and Magnified when applicable) roughly 28 px closer to the plot. Maintained axes, clipping, numerical calculations and magnification behavior. Mocked geometry checks passed for three viewport sizes and three rectangle counts. JavaScript syntax check passed; proposed in PR #19. Phone visual review pending.",
+          "pullRequest": "https://github.com/equalsharepress/special-functions/pull/19"
         }
       ]
     },
@@ -1580,10 +1580,10 @@
         {
           "id": "gecko-004",
           "description": "Add outer boxes back around the two axes.",
-          "status": "pending",
+          "status": "ready-for-review",
           "created": "2026-12-28",
-          "resolution": "",
-          "pullRequest": ""
+          "resolution": "2026-12-28 — Restored the original thin #394653 rectangular coordinate outline around each z- and w-plane, aligned with the existing clipping bounds. Left the larger decorative figure-card frames removed, as distinct from the coordinate boxes. Mocked draw checks confirmed the restored rectangles match each clipping boundary. JavaScript syntax check passed; proposed in PR #19. Phone visual review pending.",
+          "pullRequest": "https://github.com/equalsharepress/special-functions/pull/19"
         }
       ]
     },
