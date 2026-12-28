@@ -41,6 +41,14 @@
           "created": "2026-12-15",
           "resolution": "2026-12-15 — Added options ellipsis and Reset, default one-finger drag for complex offset and two-finger pinch for radius with restrained sensitivity and original range/step bounds; slider fallback and keyboard/wheel controls. Removed extent captions. Common menu/CSS idea transferred to common planning log; QR already implemented in workbench v0.4 (PR #4). Review on a physical phone, particularly gesture sensitivity.",
           "pullRequest": "https://github.com/equalsharepress/special-functions/pull/5"
+        },
+        {
+          "id": "joukowsky-mapping-002",
+          "description": "Layer \"r_0 = ...\" and \"c_0 = ...\" across two lines on the top right of the z-plane plot instead of the line above the plot.",
+          "status": "pending",
+          "created": "2026-12-28",
+          "resolution": "",
+          "pullRequest": ""
         }
       ]
     },
@@ -88,7 +96,7 @@
         {
           "id": "conformal-microscope-002",
           "description": "Remove the text \"Drag anywhere in the left plane to move z₀.\"  The glyph associated with \"Orientation cue\" in the legend is not quite right. The current glyph shows a dot and a line segment (but neither are aligned). The glyph (to match the plot) should be a line segment aligned with a circle (with a dot in the center of the circle).\nLet's remove the paragraph at the bottom which says \"Ball-and-stick markers remain fixed....\". Instead, I think we should include an overlay description of the exploration that can be obtained by clicking a button in the options menu.---similar to the overlay that appears in spectral-fingerprint.html that explains the exploration to the reader---something about the first-order approximation to the image f(z_0 + \\Delta z)  \\approx f(z_0) + \\Delta z f('z_0) and taking a square centered at z_0 with corners at z_0 + \\Delta z is mapped to a square at f(z_0) with corners at \\Delta z f'(z_0). The derivative stretches and rotates the square. The exact image is not square---although closer to a square as \\Delta z is smaller. Also, mention that the right angles of the preimage square are maintained under the conformal map.\nLet's move the slider for square size and keep it permanently displayed (instead of tucked under extra controls)---square size is a primary feature of the exploration.",
-          "status": "ready-for-review",
+          "status": "accepted",
           "created": "2026-12-15",
           "resolution": "2026-12-15 — Moved Square size back to the primary controls and left Stick length, Density, and Quasi-random behind Extra controls; retained accepted defaults. Removed drag instruction and bottom paragraph; replaced the Orientation cue with an aligned red line, dark-outlined circle and central dot matching the plot. Added About this exploration to Options, opening a dismissible native dialog with first-order Taylor formula, stretch/rotation, and convergence of the image shape as the square shrinks. Corrected the approximate image corners to f(z₀) + Δz f′(z₀); qualified right-angle preservation to holomorphic points with nonzero derivative, not critical points or poles. Preserved concise field-scale guidance in the dialog. Tabled disposition unchanged. Structural checks passed; review dialog layout and dismissal on phone.",
           "pullRequest": "https://github.com/equalsharepress/special-functions/pull/7"
@@ -177,7 +185,17 @@
       "releaseVersion": "",
       "releasePath": "",
       "publicationUrl": "",
-      "backlog": ""
+      "backlog": "",
+      "changeRequests": [
+        {
+          "id": "singularities-gallery-001",
+          "description": "Remove the outside framing box.",
+          "status": "pending",
+          "created": "2026-12-28",
+          "resolution": "",
+          "pullRequest": ""
+        }
+      ]
     },
     {
       "id": "integral-transforms",
@@ -215,7 +233,7 @@
         {
           "id": "integral-transforms-001",
           "description": "Move the integral equation, e.g.,  \"F(s) = ∫ f(x)K(x,s) dx\" from the bottom to the title line above the final plot replacing \"F(s)\"",
-          "status": "ready-for-review",
+          "status": "accepted",
           "created": "2026-12-16",
           "resolution": "2026-12-18 — Moved the dynamically updated integral equation into the heading of the final transform plot, replacing the separate F(s) heading and removing the bottom duplicate. Preserved transform-specific kernels, limits, and the finite plot-window qualification; the heading wraps the descriptor/readout onto another line as needed. Review the longest equation on a narrow phone display. JavaScript syntax check passed; proposed in PR #17.",
           "pullRequest": "https://github.com/equalsharepress/special-functions/pull/17"
@@ -309,7 +327,7 @@
         {
           "id": "complex-multiplication-001",
           "description": "Remove the header \"Complex...exploration\"\nChange the font to the title to match conformal-microscope.html",
-          "status": "ready-for-review",
+          "status": "accepted",
           "created": "2026-12-16",
           "resolution": "2026-12-18 — Removed the exploration eyebrow and matched the Conformal Microscope heading to its system-ui sans-serif family, 23–29 px responsive size, 650 weight, −0.042 em tracking, and 1.2 line height. Kept mathematical typography and controls unchanged. Review visual consistency on phone. JavaScript syntax check passed; proposed in PR #17.",
           "pullRequest": "https://github.com/equalsharepress/special-functions/pull/17"
@@ -450,7 +468,7 @@
         {
           "id": "riemann-surfaces-003",
           "description": "Relabel the button \"Principal\" to \"Principal Branch\"",
-          "status": "ready-for-review",
+          "status": "accepted",
           "created": "2026-12-16",
           "resolution": "2026-12-18 — Changed the button label from Principal to Principal Branch without changing the branch selection logic, palette choices, or defaults. Review that the wider label fits the control row on a phone. JavaScript syntax check passed; proposed in PR #17.",
           "pullRequest": "https://github.com/equalsharepress/special-functions/pull/17"
@@ -596,7 +614,17 @@
       "releaseVersion": "",
       "releasePath": "",
       "publicationUrl": "",
-      "backlog": ""
+      "backlog": "",
+      "changeRequests": [
+        {
+          "id": "hurwitz-zeta-function-explorer-001",
+          "description": "The controls might not be obvious to the reader. Add a short note near or above the control about sliding the dot around the s-plane. While the slider for the parameter \"a\" (in Vary s) should be clear to the reader, let's add a similar note to maintain consistencies between views. Add \"s =\" and \"a =\" to the readout of s and a to the top right of the controls. Add the mathematical definition of zeta(s,z) using KaTeX above the controls (centered on the page).",
+          "status": "pending",
+          "created": "2026-12-28",
+          "resolution": "",
+          "pullRequest": ""
+        }
+      ]
     },
     {
       "id": "euler-mascheroni-constant",
@@ -634,10 +662,18 @@
         {
           "id": "euler-mascheroni-constant-001",
           "description": "Remove the header \"Special functions....exploration\"\nChange the font to match the font in conformal-microscope.html\nChange the title to \"Euler-Mascheroni constant\" with the subtitle \"A constant between a sum and an integral\"",
-          "status": "ready-for-review",
+          "status": "accepted",
           "created": "2026-12-16",
           "resolution": "2026-12-18 — Removed the exploration eyebrow; set title to Euler-Mascheroni constant and subtitle to A constant between a sum and an integral. Matched the Conformal Microscope system-ui heading typography and used a 13 px sans-serif subtitle; preserved mathematical typography. Review heading wrapping on phone. JavaScript syntax check passed; proposed in PR #17.",
           "pullRequest": "https://github.com/equalsharepress/special-functions/pull/17"
+        },
+        {
+          "id": "euler-mascheroni-constant-002",
+          "description": "Remove the text \"Full rectangle height\" and \"Local magnification\" along with the zoom amount that appears with \"Rectangles and wedges.\" Instead, just state \"Magnified\" when the plot is magnified (and nothing when it is not magnified). \nRemove the outside box around the entire exploration and the box around the plot.",
+          "status": "pending",
+          "created": "2026-12-28",
+          "resolution": "",
+          "pullRequest": ""
         }
       ]
     },
@@ -677,7 +713,7 @@
         {
           "id": "fractional-derivatives-001",
           "description": "Remove the header \"Gamma function...exploration\"\nChange \"Riemann–Liouville definition · lower terminal 0 · x ≥ 0 where defined\" to sanserif font",
-          "status": "ready-for-review",
+          "status": "accepted",
           "created": "2026-12-16",
           "resolution": "2026-12-18 — Removed the Gamma function exploration eyebrow and changed the Riemann–Liouville definition note to the page's sans-serif font. Mathematical formulas and calculations are unchanged. JavaScript syntax check passed; proposed in PR #17.",
           "pullRequest": "https://github.com/equalsharepress/special-functions/pull/17"
@@ -748,7 +784,17 @@
       "releaseVersion": "",
       "releasePath": "",
       "publicationUrl": "",
-      "backlog": ""
+      "backlog": "",
+      "changeRequests": [
+        {
+          "id": "sum-vs-product-001",
+          "description": "Remove the three key location markers on the s-plane.\nAdd a layered explainer about the two paths (the Dirichlet series and the Euler product) accessible via a \"?\" menu button in the top right of the screen. The reader should be able to close the explainer layer using an x button. Move the readout of \"s\" (which is now in the top right) down to the location above the s-plane to where (\\sigma>1) is now and delete the note about  \\sigma > 1.",
+          "status": "pending",
+          "created": "2026-12-28",
+          "resolution": "",
+          "pullRequest": ""
+        }
+      ]
     },
     {
       "id": "mapping-vertical-lines",
@@ -781,7 +827,17 @@
       "releaseVersion": "",
       "releasePath": "",
       "publicationUrl": "",
-      "backlog": ""
+      "backlog": "",
+      "changeRequests": [
+        {
+          "id": "mapping-vertical-lines-001",
+          "description": "Remove the play button---I think that the reader would likely slide the dot up and down to change t instead of using the play button.\nMove the \\sigma readout down from the top line to be on the same line as the t readout. And move the sigma = 1/2 button down to where the play button is currently located.\nAdd a \"?\" menu in the top right that opens an explainer layer that explains to the reader what they should expect to see when sliding the vertical line through sigma = 1/2.",
+          "status": "pending",
+          "created": "2026-12-28",
+          "resolution": "",
+          "pullRequest": ""
+        }
+      ]
     },
     {
       "id": "zeta-analytic-landscape",
@@ -819,7 +875,7 @@
         {
           "id": "zeta-analytic-landscape-001",
           "description": "Remove the axes dimensions overlay text on the display. \nRemove the text \"True height...coordinates\" below the display.",
-          "status": "ready-for-review",
+          "status": "accepted",
           "created": "2026-12-16",
           "resolution": "2026-12-18 — Removed the axes-dimensions overlay and the True height explanatory paragraph, including obsolete styles. Confirmed the embedded numerical data is byte-for-byte identical; rendering calculations are unchanged. Review the display in a WebGL-capable browser on phone. JavaScript syntax check passed; proposed in PR #17.",
           "pullRequest": "https://github.com/equalsharepress/special-functions/pull/17"
@@ -1090,6 +1146,14 @@
           "created": "2026-12-15",
           "resolution": "2026-12-15 — Added title and subtitle, simplified instruction to Select up to three notes, and placed Clear to its right; Clear appears only while a note is selected. Browser/physical-phone review pending.",
           "pullRequest": "https://github.com/equalsharepress/special-functions/pull/6"
+        },
+        {
+          "id": "musical-harmonics-and-frequency-ratios-002",
+          "description": "When notes are selected, a rectangle appears momentarily around the note and note values before a circle appears around the note. However, once three notes are selected, the rectangle still appears and remains. Only allow rectangles to appear when there are less than three notes selected (unless unselecting a current note).\nRemove the box that goes around the musical staff (to provide a little more room).\nEach of the Pitch Sets and Tunings has a different set of notes that appear below the staff and above \"Select a note.\" These notes are important but they can cause the exploration to no longer fit on the screen. Move these an explainer layer that can be accessed through a \"?\" menu button in the top right of the screen. It should be fine to have all the notes on the same layer, demarcated by pitch set.",
+          "status": "pending",
+          "created": "2026-12-28",
+          "resolution": "",
+          "pullRequest": ""
         }
       ]
     },
@@ -1256,10 +1320,18 @@
         {
           "id": "spherical-harmonics-explorer-002",
           "description": "Remove the overlay \"Real/complex Harmonic * n = , m = \" that appears on the display.\nRemove the text \"red and blue distinguish the sign\"",
-          "status": "ready-for-review",
+          "status": "accepted",
           "created": "2026-12-16",
           "resolution": "2026-12-18 — Removed the dynamic Real/Complex harmonic n,m label and its JavaScript update, and removed the red and blue distinguish the sign phrase. Preserved the mode controls, n/m sliders, sign legend, and rendering. Review the resulting overlay on phone. JavaScript syntax check passed; proposed in PR #17.",
           "pullRequest": "https://github.com/equalsharepress/special-functions/pull/17"
+        },
+        {
+          "id": "spherical-harmonics-explorer-003",
+          "description": "Add an immersive fullscreen viewing mode to suitable interactive visualizations. Provide a small fullscreen toggle in the upper-right corner of the visualization. When activated, expand the visualization to fill the screen, hide all other UI controls, and preserve existing gestures, animation, and mathematical settings. Provide an unobtrusive exit-fullscreen icon. Preserve camera state and support orientation changes. Use the native Fullscreen API where supported, with a viewport-filling CSS fallback elsewhere.",
+          "status": "pending",
+          "created": "2026-12-28",
+          "resolution": "",
+          "pullRequest": ""
         }
       ]
     },
@@ -1488,6 +1560,14 @@
           "created": "2026-12-15",
           "resolution": "2026-12-15 — Renamed visible heading, browser title, registry display title and exploration-index entry to Complex Mappings; permanent ID gecko and filename gecko.html unchanged. Moved overlaid captions inward and down (21 px from figure edges) to clear the plot outline; unchanged mapping and equal axis scaling. Review spacing particularly on narrow phones.",
           "pullRequest": "https://github.com/equalsharepress/special-functions/pull/7"
+        },
+        {
+          "id": "gecko-003",
+          "description": "Remove the framing outside framing boxes that go around the two axes.\nRemove the Reset button in the top right. In its place, move mapping drop down list to the right of the title (and remove the description \"Mapping\" since the title Complex Mappings provides the explanation of the dropdown).\nThe exploration can take up to a few seconds to load. Can you add a loading message?",
+          "status": "pending",
+          "created": "2026-12-28",
+          "resolution": "",
+          "pullRequest": ""
         }
       ]
     },
@@ -1576,7 +1656,7 @@
         {
           "id": "zipf-law-002",
           "description": "When zooming in on the plot, the axis labels no longer remain integers. This is perhaps an artifact of using a log-log axis. However, numbers above 1000 can quite distracting---like 1.0389228k---causing them to no longer fit on the page or overlap on top of one another. One simple fix might be to fix non-integer numbers to one decimal position (or to write out the entire number rather than using the thousands k when zooming in---particularly on the x-axis---where rank is always an integer and for these data sets always less than 10k).",
-          "status": "ready-for-review",
+          "status": "accepted",
           "created": "2026-12-16",
           "resolution": "2026-12-18 — Replaced fractional logarithmic tick generation with integer-domain ticks projected to their exact log10 positions. Initial views retain decades; broad zoom uses 1–2–5 multiples, narrow zoom uses adaptive nice integer intervals. Rank labels are full integers; larger count labels use k/M only when exact to one decimal, otherwise full integers. Label-spacing and clipping checks suppress crowding, with modestly larger margins. Preserved data, fit, equal log-unit scale, and gesture code. Tested 300 mocked plot draws across five viewport widths and five zoom levels, checking 4,161 integer tick values, exact logarithmic placement, and rank label spacing. Real touch/pinch and visual review on phone remain. JavaScript syntax check passed; proposed in PR #17.",
           "pullRequest": "https://github.com/equalsharepress/special-functions/pull/17"
