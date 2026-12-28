@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Spherical harmonics — real and complex</title>
 <style>body{margin:0;min-height:100vh;padding:16px 10px 40px;background:#18222f;color:#e8edf4;font-family:system-ui}#app{max-width:820px;margin:0 auto}</style>
 </head><body><main id="app"></main><script type="module">
@@ -41,6 +41,17 @@ function sphericalHarmonicsExplorer(THREE) {
       }
       .stage canvas {display:block;width:100%;height:100%;touch-action:none;cursor:grab;position:relative;z-index:0;}
       .stage canvas:active {cursor:grabbing;}
+      .fullscreen-toggle {position:absolute;z-index:6;top:10px;right:10px;display:grid;place-items:center;width:36px;height:36px;padding:0;border:1px solid #6e7e905e;border-radius:8px;background:#172433b8;color:#edf4fa;cursor:pointer;touch-action:manipulation;}
+      .fullscreen-toggle svg{width:19px;height:19px;pointer-events:none;}
+      .fullscreen-toggle .exit-icon{display:none;}
+      :host(.immersive) .fullscreen-toggle .enter-icon{display:none;}
+      :host(.immersive) .fullscreen-toggle .exit-icon{display:block;}
+      :host(.immersive) :is(.sh-head,.controls,.caption,.stage-info,.legend){display:none!important;}
+      :host(.immersive) .stage {position:fixed;inset:0;width:100%;height:100vh;height:100dvh;max-width:none;max-height:none;z-index:2147483646;border:0;border-radius:0;}
+      :host(.immersive) .stage:fullscreen {width:100%;height:100%;max-width:none;max-height:none;}
+      :host(.immersive) .stage::after{display:none;}
+      :host(.immersive) .fullscreen-toggle {top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));}
+
       .stage-info {position:absolute;left:14px;top:12px;z-index:2;pointer-events:none;
         max-width:calc(100% - 28px);text-shadow:0 1px 6px #08111fc7;}
 
@@ -93,6 +104,7 @@ function sphericalHarmonicsExplorer(THREE) {
         </div></div></details></header>
     <section class="explorer" aria-label="Interactive spherical harmonics explorer">
       <div class="stage" data-background="drum">
+        <button type="button" class="fullscreen-toggle" aria-label="Enter fullscreen" aria-pressed="false" title="Enter fullscreen"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path class="enter-icon" d="M9 3H3v6 M15 3h6v6 M21 15v6h-6 M9 21H3v-6"/><path class="exit-icon" d="M3 9h6V3 M21 9h-6V3 M15 21v-6h6 M3 15h6v6"/></svg></button>
         <div class="stage-info">
           <div class="hint">Drag to rotate · pinch or scroll to zoom</div>
         </div>
@@ -423,10 +435,76 @@ function sphericalHarmonicsExplorer(THREE) {
     camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false);
     requestRender();
   }
+  // The existing stage, canvas, camera and renderer stay mounted. ResizeObserver
+  // handles both native fullscreen and CSS viewport mode (including rotation).
+  const fullscreenToggle=$(".fullscreen-toggle");
+  let immersive=false,nativeActive=false,requestPending=false,scrollState=null;
+  const stageIsNative=()=>shadow.fullscreenElement===stage || document.fullscreenElement===stage || document.fullscreenElement===root;
+  function setImmersive(active){
+    if(immersive===active)return;
+    immersive=active;
+    pointers.clear();
+    if(active){
+      scrollState={x:window.scrollX,y:window.scrollY,body:document.body.style.overflow,html:document.documentElement.style.overflow};
+      document.body.style.overflow="hidden";
+      document.documentElement.style.overflow="hidden";
+    }
+    root.classList.toggle("immersive",active);
+    fullscreenToggle.setAttribute("aria-pressed",String(active));
+    fullscreenToggle.setAttribute("aria-label",active?"Exit fullscreen":"Enter fullscreen");
+    fullscreenToggle.title=active?"Exit fullscreen":"Enter fullscreen";
+    fullscreenToggle.focus({preventScroll:true});
+    if(!active&&scrollState){
+      document.body.style.overflow=scrollState.body;
+      document.documentElement.style.overflow=scrollState.html;
+      window.scrollTo(scrollState.x,scrollState.y);
+      scrollState=null;
+    }
+    requestAnimationFrame(resize);
+  }
+  async function enterFullscreen(){
+    setImmersive(true); // also the fallback when native fullscreen is unavailable or denied
+    if(typeof stage.requestFullscreen!=="function"||document.fullscreenEnabled===false)return;
+    requestPending=true;
+    try{
+      await stage.requestFullscreen();
+      if(!immersive&&stageIsNative())await document.exitFullscreen();
+      else nativeActive=stageIsNative();
+    }catch(error){/* CSS fallback remains active. */}
+    finally{requestPending=false;requestAnimationFrame(resize);}
+  }
+  async function exitFullscreen(){
+    if(stageIsNative()){
+      try{await document.exitFullscreen();}catch(error){if(stageIsNative())return;}
+    }
+    nativeActive=false;
+    setImmersive(false);
+  }
+  function onFullscreenChange(){
+    if(stageIsNative()){
+      nativeActive=true;
+      if(!immersive)exitFullscreen();
+    }else if(nativeActive){
+      nativeActive=false;
+      setImmersive(false);
+    }
+    requestAnimationFrame(resize);
+  }
+  function onFullscreenKey(e){
+    if(e.key==="Escape"&&immersive&&!stageIsNative()&&!requestPending){e.preventDefault();exitFullscreen();}
+  }
+  function toggleFullscreen(){if(immersive)exitFullscreen();else if(!requestPending)enterFullscreen();}
+  fullscreenToggle.addEventListener("click",toggleFullscreen);
+  document.addEventListener("fullscreenchange",onFullscreenChange);
+  document.addEventListener("keydown",onFullscreenKey);
   const observer=new ResizeObserver(resize);
   observer.observe(stage);
   updateCamera();updateBackground();syncButtons();rebuild();resize();
   function dispose(){
+    if(immersive){if(stageIsNative())document.exitFullscreen().catch(()=>{});setImmersive(false);}
+    document.removeEventListener("fullscreenchange",onFullscreenChange);
+    document.removeEventListener("keydown",onFullscreenKey);
+    fullscreenToggle.removeEventListener("click",toggleFullscreen);
     disposed=true;observer.disconnect();
     cancelAnimationFrame(scheduledBuild);cancelAnimationFrame(scheduledRender);pointers.clear();
     canvas.removeEventListener("pointerdown",onDown);canvas.removeEventListener("pointermove",onMove);
