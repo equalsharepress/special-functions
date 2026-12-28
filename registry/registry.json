@@ -45,10 +45,10 @@
         {
           "id": "joukowsky-mapping-002",
           "description": "Layer \"r_0 = ...\" and \"c_0 = ...\" across two lines on the top right of the z-plane plot instead of the line above the plot.",
-          "status": "ready-for-review",
+          "status": "accepted",
           "created": "2026-12-28",
-          "resolution": "2026-12-28 — Moved the live r₀ and c₀ values to two stacked lines in the upper-right of the z-plane canvas in default gesture mode. Retained the short gesture hint above the plot and existing individual slider readouts in slider mode to avoid duplication. Mocked default, slider-input, keyboard and Reset readouts passed; check text clearance on phone. Inline JavaScript syntax check passed. Proposed in PR #18; physical-device review pending.",
-          "pullRequest": "https://github.com/equalsharepress/special-functions/pull/18"
+          "resolution": "",
+          "pullRequest": ""
         }
       ]
     },
@@ -190,10 +190,10 @@
         {
           "id": "singularities-gallery-001",
           "description": "Remove the outside framing box.",
-          "status": "ready-for-review",
+          "status": "accepted",
           "created": "2026-12-28",
-          "resolution": "2026-12-28 — Removed the outer card gradient, rounded frame, padding and shadow; retained the plot boundary, probe, controls, and phase legend. This interprets the request as removing the surrounding exploration frame, not the plot itself. Inline JavaScript syntax check passed. Proposed in PR #18; physical-device review pending.",
-          "pullRequest": "https://github.com/equalsharepress/special-functions/pull/18"
+          "resolution": "",
+          "pullRequest": ""
         }
       ]
     },
@@ -619,10 +619,10 @@
         {
           "id": "hurwitz-zeta-function-explorer-001",
           "description": "The controls might not be obvious to the reader. Add a short note near or above the control about sliding the dot around the s-plane. While the slider for the parameter \"a\" (in Vary s) should be clear to the reader, let's add a similar note to maintain consistencies between views. Add \"s =\" and \"a =\" to the readout of s and a to the top right of the controls. Add the mathematical definition of zeta(s,z) using KaTeX above the controls (centered on the page).",
-          "status": "ready-for-review",
+          "status": "accepted",
           "created": "2026-12-28",
-          "resolution": "2026-12-28 — Added concise instructions in the two variable-selector control headers, explicit s = and a = prefixes in the live readouts, and a centered KaTeX definition ζ(s,z) = Σ (k+z)⁻ˢ for Re s > 1 above both controls. Included a short qualification about analytic continuation in s and principal powers off the nonpositive real z-axis. Plain mathematical fallback remains if KaTeX fails to load. Core order-selection/rendering code unchanged; check formula and wrapping on phone with CDN available. Inline JavaScript syntax check passed. Proposed in PR #18; physical-device review pending.",
-          "pullRequest": "https://github.com/equalsharepress/special-functions/pull/18"
+          "resolution": "",
+          "pullRequest": ""
         }
       ]
     },
@@ -670,10 +670,18 @@
         {
           "id": "euler-mascheroni-constant-002",
           "description": "Remove the text \"Full rectangle height\" and \"Local magnification\" along with the zoom amount that appears with \"Rectangles and wedges.\" Instead, just state \"Magnified\" when the plot is magnified (and nothing when it is not magnified). \nRemove the outside box around the entire exploration and the box around the plot.",
-          "status": "ready-for-review",
+          "status": "accepted",
           "created": "2026-12-28",
-          "resolution": "2026-12-28 — Displayed Magnified only during the existing local vertical magnification; removed the quantitative zoom text and full-height caption. Removed the outer exploration panel, plot card border/backdrop, and plot-wrap boundary, while retaining the metrics/control card and all plot axes, rectangles and wedges. Mocked magnification threshold and return to full-height label passed. Inline JavaScript syntax check passed. Proposed in PR #18; physical-device review pending.",
-          "pullRequest": "https://github.com/equalsharepress/special-functions/pull/18"
+          "resolution": "",
+          "pullRequest": ""
+        },
+        {
+          "id": "euler-mascheroni-constant-003",
+          "description": "Move \"Rectangles and wedges\" closer to top of the plot.",
+          "status": "pending",
+          "created": "2026-12-28",
+          "resolution": "",
+          "pullRequest": ""
         }
       ]
     },
@@ -789,10 +797,10 @@
         {
           "id": "sum-vs-product-001",
           "description": "Remove the three key location markers on the s-plane.\nAdd a layered explainer about the two paths (the Dirichlet series and the Euler product) accessible via a \"?\" menu button in the top right of the screen. The reader should be able to close the explainer layer using an x button. Move the readout of \"s\" (which is now in the top right) down to the location above the s-plane to where (\\sigma>1) is now and delete the note about  \\sigma > 1.",
-          "status": "ready-for-review",
+          "status": "accepted",
           "created": "2026-12-28",
-          "resolution": "2026-12-28 — Removed the three suggested-exponent markers and their hidden hit targets, retaining free tap/drag and auto trace. Moved the live s readout beside the selector heading, replacing σ > 1 there. Added a ? button and native scrollable explanation dialog with ×/Escape dismissal, Dirichlet-series and Euler-product formulas, shared cutoff, unique factorization and convergence interpretation. Mocked dialog open/close and original-versus-edited numerical equivalence at three representative s,N combinations passed. Inline JavaScript syntax check passed. Proposed in PR #18; physical-device review pending.",
-          "pullRequest": "https://github.com/equalsharepress/special-functions/pull/18"
+          "resolution": "",
+          "pullRequest": ""
         }
       ]
     },
@@ -832,10 +840,10 @@
         {
           "id": "mapping-vertical-lines-001",
           "description": "Remove the play button---I think that the reader would likely slide the dot up and down to change t instead of using the play button.\nMove the \\sigma readout down from the top line to be on the same line as the t readout. And move the sigma = 1/2 button down to where the play button is currently located.\nAdd a \"?\" menu in the top right that opens an explainer layer that explains to the reader what they should expect to see when sliding the vertical line through sigma = 1/2.",
-          "status": "ready-for-review",
+          "status": "accepted",
           "created": "2026-12-28",
-          "resolution": "2026-12-28 — Removed Play and its auto-advance logic; kept direct t manipulation and zoom. Moved σ and t together above the s-plane with the σ = ½ snap button. Added a ? dialog explaining the origin crossings at known zeros, the local first-order approximation, and the distinction from proving RH. The embedded precomputed data and numerical/drawing functions are byte-for-byte unchanged. Check the compact readout row and drag/snap behavior on phone. Inline JavaScript syntax check passed. Proposed in PR #18; physical-device review pending.",
-          "pullRequest": "https://github.com/equalsharepress/special-functions/pull/18"
+          "resolution": "",
+          "pullRequest": ""
         }
       ]
     },
@@ -1150,10 +1158,10 @@
         {
           "id": "musical-harmonics-and-frequency-ratios-002",
           "description": "When notes are selected, a rectangle appears momentarily around the note and note values before a circle appears around the note. However, once three notes are selected, the rectangle still appears and remains. Only allow rectangles to appear when there are less than three notes selected (unless unselecting a current note).\nRemove the box that goes around the musical staff (to provide a little more room).\nEach of the Pitch Sets and Tunings has a different set of notes that appear below the staff and above \"Select a note.\" These notes are important but they can cause the exploration to no longer fit on the screen. Move these an explainer layer that can be accessed through a \"?\" menu button in the top right of the screen. It should be fine to have all the notes on the same layer, demarcated by pitch set.",
-          "status": "ready-for-review",
+          "status": "accepted",
           "created": "2026-12-28",
-          "resolution": "2026-12-28 — Removed the outer staff frame and moved the existing pitch/tuning notes into a single ? dialog, grouped by Diatonic, Harmonic series, and Chromatic. At three selected notes, unselected notes are noninteractive/disabled and removed from the keyboard tab order; selected notes remain deselectable. Suppressed rectangular pointer-focus/tap highlight, retained an accessible elliptical keyboard focus indication, and repaint selection immediately before audio resumes. Mocked three-note cap, deselection/reselection, immediate rendering and disabled attributes passed. Review touch highlighting and sound on phone. Inline JavaScript syntax check passed. Proposed in PR #18; physical-device review pending.",
-          "pullRequest": "https://github.com/equalsharepress/special-functions/pull/18"
+          "resolution": "",
+          "pullRequest": ""
         }
       ]
     },
@@ -1328,10 +1336,10 @@
         {
           "id": "spherical-harmonics-explorer-003",
           "description": "Add an immersive fullscreen viewing mode to suitable interactive visualizations. Provide a small fullscreen toggle in the upper-right corner of the visualization. When activated, expand the visualization to fill the screen, hide all other UI controls, and preserve existing gestures, animation, and mathematical settings. Provide an unobtrusive exit-fullscreen icon. Preserve camera state and support orientation changes. Use the native Fullscreen API where supported, with a viewport-filling CSS fallback elsewhere.",
-          "status": "ready-for-review",
+          "status": "accepted",
           "created": "2026-12-28",
-          "resolution": "2026-12-28 — Added upper-right enter/exit fullscreen icons. Native Fullscreen API is attempted when available; CSS fixed viewport fallback is used if absent or denied (inside an iframe the fallback fills that iframe). Controls, gesture hint, and legends hide during immersive viewing; the existing stage/canvas/renderer, camera distance/orientation, parameters, backgrounds and gestures are preserved. ResizeObserver adjusts aspect ratio on viewport/orientation changes. Mocked native entry/exit, CSS fallback, native denial and external fullscreen exit passed. Actual device and workbench iframe testing of native fullscreen, rotation, pinch and restoration remains. Inline JavaScript syntax check passed. Proposed in PR #18; physical-device review pending.",
-          "pullRequest": "https://github.com/equalsharepress/special-functions/pull/18"
+          "resolution": "",
+          "pullRequest": ""
         }
       ]
     },
@@ -1564,10 +1572,18 @@
         {
           "id": "gecko-003",
           "description": "Remove the framing outside framing boxes that go around the two axes.\nRemove the Reset button in the top right. In its place, move mapping drop down list to the right of the title (and remove the description \"Mapping\" since the title Complex Mappings provides the explanation of the dropdown).\nThe exploration can take up to a few seconds to load. Can you add a loading message?",
-          "status": "ready-for-review",
+          "status": "accepted",
           "created": "2026-12-28",
-          "resolution": "2026-12-28 — Removed both decorative figure frames and the rectangular plot outlines while preserving axes, clipping and branch-cut behavior. Replaced Reset with the mapping selector in the header, removed its Mapping label, and hide the secondary control panel when no controls are relevant. Added a visible loading status and deferred expensive geometry initialization until after a paint; show an error/reload message if initialization fails. Review loading timing and all mapping choices on phone. Inline JavaScript syntax check passed. Proposed in PR #18; physical-device review pending.",
-          "pullRequest": "https://github.com/equalsharepress/special-functions/pull/18"
+          "resolution": "",
+          "pullRequest": ""
+        },
+        {
+          "id": "gecko-004",
+          "description": "Add outer boxes back around the two axes.",
+          "status": "pending",
+          "created": "2026-12-28",
+          "resolution": "",
+          "pullRequest": ""
         }
       ]
     },
