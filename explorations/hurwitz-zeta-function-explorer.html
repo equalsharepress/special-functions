@@ -90,9 +90,15 @@ body{padding:clamp(5px,1.5vw,16px)}
  #unified .u-settings-toggle{width:31px;height:31px}
  #unified :is(.pg-key,.hzs-legend){max-width:316px!important}
 }
-</style></head><body>
+#unified .u-definition{margin:8px 0 10px;text-align:center;color:#e9eef3;font:15px/1.4 Georgia,serif;}
+#unified .u-definition .katex-display{margin:.2em 0;}
+#unified .u-definition .katex{font-size:1.05em}
+#unified .u-definition .domain{display:block;color:#b2c2cd;font:11px/1.3 system-ui,sans-serif;margin-top:3px}
+#unified .hz-order-top label,#unified .hzs-controltop label{line-height:1.25}
+</style><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css"></head><body>
 <main id="unified" class="u-combined">
  <header class="u-bar"><h1 class="u-title">Hurwitz ζ(s,z)</h1><nav class="u-tabbar" role="tablist" aria-label="Variable to explore"><button type="button" class="u-tab" role="tab" aria-selected="true" aria-controls="u-pane-z" id="u-tab-z">Vary z</button><button type="button" class="u-tab" role="tab" aria-selected="false" aria-controls="u-pane-s" id="u-tab-s">Vary s</button></nav><button type="button" id="u-settings-button" class="u-settings-toggle" aria-expanded="false" aria-controls="u-menu" aria-label="Display settings" title="Display settings">⚙</button></header>
+ <div class="u-definition"><div id="u-zeta-definition">ζ(s,z) = ∑<sub>k=0</sub><sup>∞</sup> (k+z)<sup>−s</sup>, &nbsp; Re s &gt; 1</div><span class="domain">Analytic continuation in s; principal powers off the nonpositive real z-axis.</span></div>
  <div id="u-pane-z" class="u-pane" role="tabpanel" aria-labelledby="u-tab-z"></div>
  <div id="u-pane-s" class="u-pane" role="tabpanel" aria-labelledby="u-tab-s" hidden></div>
  <section id="u-menu" class="u-menu" role="group" aria-label="Display settings" hidden>
@@ -265,7 +271,7 @@ const HurwitzCore = (() => {
  <header class="pg-head"><h2>Hurwitz zeta</h2><span>ζ(s, z) in the complex z-plane</span></header>
  <div class="pg-controls"><span class="hz-intro">Choose complex s · explore complex z</span><label class="pg-markings"><input class="pg-markings-toggle" type="checkbox" checked>Markings</label></div>
  <div class="hz-order">
-  <div class="hz-order-top"><label>Order s</label><output class="hz-order-value">2 + 0i</output></div>
+  <div class="hz-order-top"><label>Drag the dot to choose s.</label><output class="hz-order-value">s = 2 + 0i</output></div>
   <div class="hz-swrap">
    <div class="hz-sbox">
     <canvas class="hz-splane" width="320" height="130" tabindex="0" role="img" aria-label="Complex order s selector. Drag the marker to choose real and imaginary parts of s."></canvas>
@@ -767,7 +773,7 @@ const HurwitzCore = (() => {
  function updateLabels(){
   const zoom=Math.pow(10,state.zoom);
   zoomText.textContent=(state.zoom>=2.999?'1,000':zoom<10?zoom.toFixed(state.zoom<.04?0:1):Math.round(zoom).toLocaleString('en-US'))+'×';
-  valueText.textContent=formatS();
+  valueText.textContent='s = '+formatS();
   let caption;
   if(isOrderPole())caption='s = 1 · simple pole in the order parameter, for every z';
   else if(isEntireOrder() && state.sRe===0)caption='ζ(0,z) = ½ − z · entire linear polynomial';
@@ -1519,7 +1525,7 @@ const HurwitzSCore = (()=>{
  </style>
  <header class="hzs-head"><h2>Hurwitz zeta</h2><span>ζ(s, a) in the complex s-plane</span></header>
  <div class="hzs-top"><span class="hzs-instruction">Vary real a · explore complex s</span><label class="hzs-mark"><input class="hzs-mark-toggle" type="checkbox" checked>Markings</label></div>
- <div class="hzs-controls"><div class="hzs-controltop"><label for="hzs-a-range">Parameter a</label><output class="hzs-aval" for="hzs-a-range">1.000</output></div>
+ <div class="hzs-controls"><div class="hzs-controltop"><label for="hzs-a-range">Slide to choose a.</label><output class="hzs-aval" for="hzs-a-range">a = 1.000</output></div>
   <input class="hzs-range" id="hzs-a-range" aria-label="Parameter a" type="range" min="0.5" max="2" step="0.001" value="1">
   <div class="hzs-ticks"><span>0.5</span><span>1</span><span>1.5</span><span>2</span></div>
   <div class="hzs-special">ζ(s,1) = ζ(s) · Riemann zeta</div></div>
@@ -1577,7 +1583,7 @@ const HurwitzSCore = (()=>{
   if(m===0)fText.textContent='0';else if(m>1e6||m<1e-5)fText.textContent=`|f| = 10^${fmt(Math.log10(m))}, arg = ${fmt(Math.atan2(v.im,v.re))} rad`;
   else fText.textContent=complexFmt(v);
  }
- function updateLabels(){aOut.textContent=state.a.toFixed(3);const z=Math.pow(10,state.zoom);reset.textContent=`${state.zoom>2.999?'1,000':z<10?z.toFixed(state.zoom<.01?0:1):Math.round(z).toLocaleString('en-US')}×  ↺`;
+ function updateLabels(){aOut.textContent='a = '+state.a.toFixed(3);const z=Math.pow(10,state.zoom);reset.textContent=`${state.zoom>2.999?'1,000':z<10?z.toFixed(state.zoom<.01?0:1):Math.round(z).toLocaleString('en-US')}×  ↺`;
   if(state.a===1){special.textContent='ζ(s,1) = ζ(s) · Riemann zeta';description.textContent='Riemann zeta · watch the nontrivial zeros';}
   else if(state.a===.5){special.textContent='ζ(s,½) = (2ˢ − 1) ζ(s)';description.textContent='Additional zeros on the imaginary axis';}
   else if(state.a===2){special.textContent='ζ(s,2) = ζ(s) − 1';description.textContent='Zeros move while the pole at s = 1 remains fixed';}
@@ -1998,4 +2004,9 @@ const HurwitzSCore = (()=>{
   // Defaults deliberately minimalist: no overlays, Combined palette, no snap lock.
   setMarkings(false);setFeatures(false);setColor('combined');setSnap(false);changeMode('z');
 })();
+</script>
+<script>
+(()=>{const script=document.createElement('script');script.src='https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js';
+script.onload=()=>{if(window.katex)window.katex.render(String.raw`\zeta(s,z)=\sum_{k=0}^{\infty}(k+z)^{-s},\quad\Re s>1`,document.getElementById('u-zeta-definition'),{displayMode:true,throwOnError:false});};
+document.head.appendChild(script);})();
 </script></body></html>
